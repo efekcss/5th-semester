@@ -1,0 +1,122 @@
+
+UYGULAMA 3
+####SORU-1####
+library(stats)
+install.packages("PMCMRplus")
+library(PMCMRplus)
+
+soru1=read.table(file.choose(),header=TRUE,sep=",")
+attach(soru1)
+head(soru1,3)
+
+boxplot(Sure~Grup)
+
+####ggplot2 paketi ile 
+library(ggplot2)
+ggplot(soru1, aes(x=as.factor(Grup), y=Sure)) + 
+  geom_boxplot(fill="slateblue", alpha=0.2) + 
+  xlab("Grup")
+
+kruskal.test(Sure~Grup,data=soru1)
+#posthoc.kruskal.nemenyi.test(x=soru1$Sure,soru1$Grup, method="Chisq")
+PMCMRplus::kwAllPairsNemenyiTest(x=soru1$Sure,soru1$Grup, method="Chisq")
+
+###SORU-2###
+soru2=read.table(file.choose(),header=T,sep=",")
+print(soru2)
+
+kruskal.test(agirlik~tur,data=soru2)
+
+PMCMRplus::kwAllPairsNemenyiTest(x=soru2$agirlik,soru2$tur, method="Chisq") 
+
+#Friedman Testi#
+
+###SORU-3###
+soru3=read.table(file.choose(),header=T,sep=",")
+head(soru3,4)
+friedman.test(sure~tur|yas,data=soru3)
+
+PMCMRplus::frdAllPairsNemenyiTest(y=soru3$sure,groups=soru3$tur,blocks=soru3$yas)
+
+
+###SORU-4###
+
+soru4=read.table(file.choose(),header=T,sep=",")
+head(soru4,3)
+friedman.test(verim~tur|blok,data=soru4)
+
+
+#Durbin Testi#
+
+###SORU-5###
+soru5=read.table(file.choose(),header=T,sep="\t")
+head(soru5,6)
+
+
+install.packages("agricolae")
+library(agricolae)
+out<-durbin.test(soru5$kisiler,soru5$tur,soru5$begeni,group=TRUE,console=TRUE,main="Durbin Testi")
+
+
+#Cochran-Q Testi#
+
+###SORU-6###
+install.packages("RVAideMemoire")
+library(RVAideMemoire)
+soru6=read.table(file.choose(),header=T,sep=",")
+head(soru6,3)
+
+karar=soru6$karar
+uye=soru6$uye
+aday=soru6$aday
+
+cochran.qtest(karar~uye|aday,alpha=0.05)
+
+#Iliski Katsayilari#
+
+###SORU-7###
+soru7=read.table(file.choose(),header=T,sep=",")
+head(soru7,4)
+
+cor.test(soru7$once,soru7$sonra,method="spearman")
+
+
+ro=rank(soru7$once)
+rs=rank(soru7$sonra)
+d=ro-rs
+dkr=d^2
+sum(dkr)
+1-((6*sum(dkr))/(16*255))
+
+cov(ro,rs)/(sd(ro)*sd(rs))
+
+###SORU-8###
+soru8=read.table(file.choose(),header=T,sep=",")
+head(soru8,5)
+
+
+cor.test(soru8$y,soru8$x,method="kendall")
+cor.test(soru8$y,soru8$z,method="kendall")
+cor.test(soru8$x,soru8$z,method="kendall")
+
+############Korelasyon grafigi
+corr <- round(cor(soru8, method="kendall"), 1)
+corr
+# Plot
+install.packages("ggcorrplot")
+library(ggcorrplot)
+ggcorrplot(corr, hc.order = TRUE, 
+           type = "lower", 
+           lab = TRUE, 
+           lab_size = 3, 
+           method="circle", 
+           colors = c("tomato2", "white", "springgreen3"), 
+           title="Correlogram", 
+           ggtheme=theme_bw)
+
+install.packages("ppcor")
+library(ppcor)
+pcor.test(soru8$x,soru8$z,soru8$y,method="kendall")
+pcor.test(soru8$y,soru8$z,soru8$x,method="kendall")
+
+
