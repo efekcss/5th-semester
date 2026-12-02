@@ -9,5 +9,26 @@ editor: visual
 
 Bu dosya Non-par ödevi için quarto dosyası olucak genel analiz ve R kodlamalarını bu dosya üzerinden yapacağım.
 
-_NOT : CTRL + ALT + I(ya da i) R kod bloğu ekliyor kısayol bilgisi_ 
+*NOT : CTRL + ALT + i (R kod bloğu ekliyor) kısayol bilgisi*
+
+Ben bağımlı değişken ve eğilim analizlerini inceleyeceğim bu yüzden ödevdeki (2,5,7) ve (8) maddelerini inceleyeceğim ve değikenlerim ise :
+
+Bağımlı / Tekrarlı Ölçüm Analizleri (Maddeler 2, 5, 7):
+
+- Birimler: Seçilen ülkeler
+- Tekrarlı Ölçüm Değişkenleri: TFR (Toplam Doğurganlık Hızı) değişkeninin 2000, 2010 ve 2020 yıllarındaki 3 tekrarlı ölçümü (TFR_2000, TFR_2010, TFR_2020)
+
+Eğilim (Trend) Analizi (Madde 8 - Mann-Kendall): - Zaman Serisi: Türkiye'nin ("TUR") 1950–2020 yılları arasındaki TPopulation1July (Toplam Nüfus) zaman serisi verisi.
+
+Öncelikle değişkenlerin parametrik olmamasına dikkat etmek gerekiyor bu yüzden her birisine normallik testi (Shapiro-Wilk) uygulayacağım.
+
+Önce veri tabanını R'a tanımlayalım:
+```{r}
+veri_tabanı <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz")
+```
+
+
+
+
+
 

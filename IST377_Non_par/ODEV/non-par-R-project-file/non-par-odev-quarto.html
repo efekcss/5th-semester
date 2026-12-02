@@ -27,6 +27,41 @@ ul.task-list li input[type="checkbox"] {
   margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
   vertical-align: middle;
 }
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
 </style>
 
 
@@ -79,7 +114,19 @@ ul.task-list li input[type="checkbox"] {
 <section id="non-par-ödevi" class="level1">
 <h1>NON-PAR Ödevi</h1>
 <p>Bu dosya Non-par ödevi için quarto dosyası olucak genel analiz ve R kodlamalarını bu dosya üzerinden yapacağım.</p>
-<p><em>NOT : CTRL + ALT + I(ya da i) R kod bloğu ekliyor kısayol bilgisi</em></p>
+<p><em>NOT : CTRL + ALT + i (R kod bloğu ekliyor) kısayol bilgisi</em></p>
+<p>Ben bağımlı değişken ve eğilim analizlerini inceleyeceğim bu yüzden ödevdeki (2,5,7) ve (8) maddelerini inceleyeceğim ve değikenlerim ise :</p>
+<p>Bağımlı / Tekrarlı Ölçüm Analizleri (Maddeler 2, 5, 7):</p>
+<ul>
+<li>Birimler: Seçilen ülkeler</li>
+<li>Tekrarlı Ölçüm Değişkenleri: TFR (Toplam Doğurganlık Hızı) değişkeninin 2000, 2010 ve 2020 yıllarındaki 3 tekrarlı ölçümü (TFR_2000, TFR_2010, TFR_2020)</li>
+</ul>
+<p>Eğilim (Trend) Analizi (Madde 8 - Mann-Kendall): - Zaman Serisi: Türkiye’nin (“TUR”) 1950–2020 yılları arasındaki TPopulation1July (Toplam Nüfus) zaman serisi verisi.</p>
+<p>Öncelikle değişkenlerin parametrik olmamasına dikkat etmek gerekiyor bu yüzden her birisine normallik testi (Shapiro-Wilk) uygulayacağım.</p>
+<p>Önce veri tabanını R’a tanımlayalım:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>veri_tabanı <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"WPP2024_Demographic_Indicators_Medium_csv.gz"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
 </section>
 
 </main>
