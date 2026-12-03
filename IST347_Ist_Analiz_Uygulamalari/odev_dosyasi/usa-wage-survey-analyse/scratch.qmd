@@ -20,12 +20,14 @@ Veriyi tanıtmak için gerekli paketi kuralım cihaza (paket tek seferlik indiri
 install.packages("AER")
 ```
 
-Verimizin içinde olduğu paketimizi yükleyelim (#\| output: false seçeneği yazdım çünkü çıktısını görmeye gerek yok ancak çalışmasını da istiyorum her bu dosya çalıştırıldığında bu yüzden çıktı saklandı sadece):
+Verimizin içinde olduğu paketimizi yükleyelim (#| output: false seçeneği yazdım çünkü çıktısını görmeye gerek yok ancak çalışmasını da istiyorum bu dosya her çalıştırıldığında bu yüzden çıktı saklandı sadece):
 
 ```{r}
 #| output: false
 library(AER)
 ```
+
+Ben 2. ve 8. maddelerden sorumlu olacağım ve bunları analiz edeceğim.
 
 # Giriş
 
