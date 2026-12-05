@@ -1,0 +1,499 @@
+---
+title: "İST377 Parametrik Olmayan İstatistiksel Yöntemler Bağımsız Analizler"
+subtitle: "2026–2027 Güz Dönemi Ödevi"
+author: "Ahmet Enes Kuzu"
+format:
+  html:
+    toc: true
+    toc-title: "İçindekiler"
+    toc-depth: 3
+    toc-location: right
+lang: tr
+execute:
+  echo: false
+---
+## Giriş
+
+Bu çalışmanın amacı, 2023 yılında bebek ölüm hızının (IMR)
+Afrika, Asya ve Avrupa’daki ülke ve alanlar arasında nasıl farklılaştığını
+incelemektir. IMR, bin canlı doğum başına bir yaşını doldurmadan ölen
+bebek sayısını ifade eder. Göstergenin kaynağı Birleşmiş Milletler
+*World Population Prospects 2024* Medium dosyasıdır (Birleşmiş Milletler, 2024).
+
+Dağılımlar özet istatistikler, grafikler ve Shapiro–Wilk testiyle
+incelenmiştir. Tek örneklem için İşaret Testi ve Wilcoxon işaretli
+sıralar testi, bağımsız gruplar için Mann–Whitney U ve Kruskal–Wallis
+testleri kullanılmıştır (Gamgam ve Altunkaynak, 2012). Analizler
+R ile yürütülmüştür (R Core Team, 2026). Tablolar `knitr` ile üretilmiştir.
+Analiz kodu ve konsol çıktıları ekte sunulmuştur.
+
+```{r}
+#| label: bagimsiz-paketler
+# Kuzunun paket kurulumu
+library(stats)
+library(graphics)
+library(knitr)
+
+bag_sayi <- function(x) formatC(x, format = "f", digits = 3, decimal.mark = ",")
+```
+
+## Madde 1 — Veri seti ve bağımsız gruplar
+
+Gözlem birimi ülke veya alandır. Karşılaştırma, 2023 yılına ait
+Afrika, Asya ve Avrupa kayıtlarıyla sınırlandırılmıştır. Her birim,
+Medium dosyasındaki coğrafi hiyerarşiye göre tek bir grupta yer alır.
+
+### Analiz veri kümesinin hazırlanması
+
+Ülke satırındaki `ParentID` kodu, aynı dosyadaki alt bölge
+satırının `LocID` koduyla eşleştirilmiştir. Alt bölgenin
+`ParentID` kodu Afrika (903), Asya (935) veya Avrupa (908)
+üyeliğini belirlemek için kullanılmıştır. Örneğin Kenya’nın alt bölgesi Doğu Afrika’dır. Doğu Afrika, veri
+dosyasındaki sınıflamaya göre Afrika içinde yer alır.
+
+```{r}
+#| label: bagimsiz-veri-hazirlama
+bag_ham <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz",
+                    fileEncoding = "UTF-8-BOM")
+bag_yil <- subset(bag_ham, Time == 2023 & Variant == "Medium")
+bag_ulke <- subset(bag_yil, LocTypeName == "Country/Area",
+                   select = c(LocID, Location, ParentID, IMR))
+bag_alt <- subset(bag_yil, LocTypeName == "Subregion",
+                  select = c(LocID, ParentID))
+stopifnot(!anyDuplicated(bag_ulke$LocID), !anyDuplicated(bag_alt$LocID))
+
+bag_bolge_kodu <- bag_alt$ParentID[match(bag_ulke$ParentID, bag_alt$LocID)]
+bag_ulke$Bolge <- factor(bag_bolge_kodu, levels = c(903, 935, 908),
+                          labels = c("Afrika", "Asya", "Avrupa"))
+bag_secili <- subset(bag_ulke, !is.na(Bolge))
+bag_eksik_imr <- sum(is.na(bag_secili$IMR))
+bag_veri <- subset(bag_secili, !is.na(IMR))
+bag_grup_sayilari <- table(bag_veri$Bolge)
+```
+
+Analizde Afrika’dan `r bag_grup_sayilari[["Afrika"]]`, Asya’dan
+`r bag_grup_sayilari[["Asya"]]` ve Avrupa’dan
+`r bag_grup_sayilari[["Avrupa"]]` olmak üzere
+`r nrow(bag_veri)` ülke ve alan yer almıştır. Seçilen bölgelerde
+IMR değeri eksik olan kayıt sayısı `r bag_eksik_imr` olarak bulunmuştur.
+
+### Betimsel istatistikler
+
+IMR için her coğrafi grupta geçerli gözlem sayısı, ortalama,
+standart sapma, medyan, çeyrekler, minimum ve maksimum, çeyrekler
+arası açıklık (IQR), moment çarpıklığı ve normal dağılıma göre
+fazlalık basıklığı hesaplanmıştır. Bölgelerin IMR düzeyleri medyanla,
+yayılımları ise standart sapma ve IQR ile karşılaştırılmıştır.
+
+```{r}
+#| label: bagimsiz-betimsel
+
+bag_sekil <- function(x) {
+  merkezli <- x - mean(x)
+  m2 <- mean(merkezli^2)
+  c(Carpiklik = mean(merkezli^3) / m2^(3/2),
+    Basiklik = mean(merkezli^4) / m2^2 - 3)
+}
+
+bag_ozet_hesapla <- function(x) {
+  x <- na.omit(x)
+
+  c(
+    n = length(x),
+    Ortalama = mean(x),
+    SS = sd(x),
+    Medyan = median(x),
+    Q1 = quantile(x, 0.25, names = FALSE),
+    Q3 = quantile(x, 0.75, names = FALSE),
+    IQR = IQR(x), Min = min(x), Maks = max(x),
+    bag_sekil(x), Aykiri = length(boxplot.stats(x)$out)
+  )
+}
+
+bag_imr_ozet <- t(sapply(
+  split(bag_veri$IMR, bag_veri$Bolge), bag_ozet_hesapla
+))
+knitr::kable(bag_imr_ozet[, 1:6], digits = 3,
+             caption = "Tablo 1. Coğrafi gruplara göre IMR özeti")
+knitr::kable(bag_imr_ozet[, 7:12], digits = 3,
+             caption = "Tablo 2. IMR yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
+```
+
+Standart sapmaya göre en geniş yayılım
+`r rownames(bag_imr_ozet)[which.max(bag_imr_ozet[, "SS"])]` bölgesindedir.
+IQR değeri de en yüksek
+`r rownames(bag_imr_ozet)[which.max(bag_imr_ozet[, "IQR"])]` bölgesinde
+bulunmuştur. Üç bölgedeki IMR değerleri binde
+`r bag_sayi(min(bag_imr_ozet[, "Min"]))` ile
+`r bag_sayi(max(bag_imr_ozet[, "Maks"]))` arasındadır.
+Ortalamalar medyanlardan büyüktür ve çarpıklık katsayıları pozitiftir.
+Sağa çarpıklık Afrika’da hafif, Asya ve Avrupa’da daha belirgindir.
+
+### Coğrafi gruplara göre kutu grafiği
+
+Kutu grafiğinde Afrika ve Asya’daki IMR değerleri Avrupa’ya göre
+daha geniş bir aralığa yayılmıştır. Medyan Afrika’da en yüksek,
+Avrupa’da en düşüktür.
+Afrika, Asya ve Avrupa’da bıyıkların dışında kalan gözlem
+sayıları sırasıyla `r paste(bag_imr_ozet[, "Aykiri"], collapse = ", ")` olmuştur.
+Bu gözlemler analizde tutulmuştur.
+
+```{r}
+#| label: bagimsiz-kutu-grafigi
+#| fig-cap: "Şekil 1. Coğrafi gruplara göre IMR. Kutu içindeki çizgi medyanı gösterir."
+boxplot(IMR ~ Bolge, data = bag_veri,
+        xlab = "Coğrafi bölge", ylab = "IMR (binde)")
+```
+
+### Shapiro–Wilk normallik testi
+
+IMR için her coğrafi grupta normallik, Shapiro–Wilk testi ve
+Q–Q grafikleriyle değerlendirilmiştir. Anlamlılık düzeyi 0,05 olarak
+belirlenmiştir.
+
+- **$H₀$** İlgili coğrafi grupta IMR dağılımı normaldir.
+- **$H₁$** İlgili coğrafi grupta IMR dağılımı normal değildir.
+
+```{r}
+#| label: bagimsiz-shapiro
+
+bag_imr_gruplar <- split(bag_veri$IMR, bag_veri$Bolge)
+
+bag_normal_tablo <- do.call(rbind, lapply(names(bag_imr_gruplar), function(grup) {
+  test <- shapiro.test(na.omit(bag_imr_gruplar[[grup]]))
+  data.frame(Bolge = grup, p = test$p.value)
+}))
+bag_normal_tablo$Karar <- ifelse(
+  bag_normal_tablo$p < 0.05, "H₀ reddedildi", "H₀ reddedilemedi"
+)
+
+knitr::kable(
+  transform(bag_normal_tablo, p = format.pval(p, digits = 3)),
+  digits = 3,
+  col.names = c("Bölge", "p-değeri", "Karar"),
+  caption = "Tablo 3. Coğrafi gruplara göre Shapiro–Wilk normallik testleri"
+)
+```
+
+### Q–Q grafikleri
+
+```{r}
+#| label: bagimsiz-qq-grafikleri
+#| fig-cap: "Şekil 2. Coğrafi gruplara göre normal Q–Q grafikleri."
+#| fig-width: 9
+#| fig-height: 6
+
+bag_grafik_onceki <- par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
+
+for (grup in names(bag_imr_gruplar)) {
+  x <- na.omit(bag_imr_gruplar[[grup]])
+  qqnorm(x, main = grup, xlab = "Normal dağılım kantilleri",
+         ylab = "IMR kantilleri")
+  qqline(x, col = "firebrick", lwd = 2)
+}
+
+par(bag_grafik_onceki)
+```
+Shapiro–Wilk testinde incelenen `r nrow(bag_normal_tablo)` bölgenin
+`r sum(bag_normal_tablo$p < 0.05)` tanesinde normallik hipotezi
+%5 anlamlılık düzeyinde reddedilmiştir. Q–Q grafiklerinde özellikle uçlardaki bazı
+gözlemler referans çizgisinden sapmıştır. Bu
+bulgular doğrultusunda karşılaştırmalarda parametrik olmayan
+testler kullanılmıştır.
+
+## Madde 3 — Tek örneklem konum testleri
+
+### İşaret Testi
+
+Tek örneklem konum testleri için Asya seçilmiştir. Bin canlı
+doğum başına 20 bebek ölümü, bu çalışma için karşılaştırma
+değeri olarak alınmıştır. İşaret Testi ile
+referansın altında ve üstünde kalan gözlem sayıları karşılaştırılmıştır.
+
+- **$H₀$** Asya grubunun IMR medyanı binde 20’dir.
+- **$H₁$** Asya grubunun IMR medyanı binde 20’den farklıdır.
+
+```{r}
+#| label: bagimsiz-madde3-imr-isaret
+
+bag_imr_asya <- na.omit(bag_veri$IMR[bag_veri$Bolge == "Asya"])
+bag_imr_ref <- 20
+bag_imr_fark <- bag_imr_asya - bag_imr_ref
+
+bag_imr_alti <- sum(bag_imr_fark < 0)
+bag_imr_ustu <- sum(bag_imr_fark > 0)
+bag_imr_esit <- sum(bag_imr_fark == 0)
+
+bag_imr_isaret <- binom.test(
+  x = bag_imr_ustu,
+  n = bag_imr_alti + bag_imr_ustu,
+  p = 0.5,
+  alternative = "two.sided"
+)
+
+bag_isaret_n <- bag_imr_alti + bag_imr_ustu
+
+knitr::kable(
+  data.frame(bag_imr_alti, bag_imr_ustu, bag_imr_esit, bag_isaret_n,
+             format.pval(bag_imr_isaret$p.value, digits = 3)),
+  col.names = c("Referansın altında", "Referansın üstünde",
+                "Referansa eşit", "Testte kullanılan n", "İki yönlü p"),
+  align = "ccccc",
+  caption = "Tablo 4. Asya grubu için İşaret Testi"
+)
+```
+
+Asya grubunda IMR değeri `r bag_imr_alti` birimde referansın altında,
+`r bag_imr_ustu` birimde üstünde ve `r bag_imr_esit` birimde referansa eşittir.
+H₀ altında, referansa eşit olmayan bir gözlemin referansın altında veya
+üstünde kalma olasılığı aynıdır.
+
+R’de `alternative = "two.sided"` seçeneği iki yönlü p-değerini
+hesapladığından, elde edilen
+`r formatC(bag_imr_isaret$p.value, format = "f", digits = 6, decimal.mark = ",")`
+değeri doğrudan 0,05 ile karşılaştırılmıştır.
+`r if (bag_imr_isaret$p.value < 0.05) "H₀ reddedilmiştir. Asya grubunun IMR medyanının binde 20’den farklı olduğuna dair kanıt vardır." else "H₀ reddedilememiştir. Asya grubunun IMR medyanının binde 20’den farklı olduğuna dair yeterli kanıt bulunamamıştır."`
+
+### Wilcoxon işaretli sıralar testi
+
+Asya grubundaki her ülke ve alanın IMR değerinden binde 20
+çıkarılmıştır. Wilcoxon işaretli sıralar testinde sıfırdan farklı
+farklar, mutlak büyüklüklerine göre sıralanır. Daha sonra pozitif
+farkların sıra numaraları toplanarak V istatistiği elde edilir.
+
+Farkların yaklaşık simetrik olduğu varsayımı altında hipotezler
+medyan üzerinden kurulmuştur.
+
+- **$H₀$** Asya grubunun IMR medyanı binde 20’dir.
+- **$H₁$** Asya grubunun IMR medyanı binde 20’den farklıdır.
+
+```{r}
+#| label: bagimsiz-madde3-fark-grafigi
+#| fig-cap: "Şekil 3. Asya grubunda IMR ile referans değer arasındaki farklar."
+
+hist(
+  bag_imr_fark,
+  breaks = "FD",
+  main = "Asya grubunda IMR farkları",
+  xlab = paste("IMR −", bag_imr_ref, "(binde)"),
+  ylab = "Gözlem sayısı"
+)
+
+abline(v = 0, col = "firebrick", lwd = 2)
+```
+
+Histogramda gözlemlerin çoğu sıfır çizgisinin solunda yer almaktadır.
+Bu da çoğu ülke ve alanın bebek ölüm hızının binde 20’nin altında
+olduğunu göstermektedir. Sağ tarafta daha az gözlem bulunmasına
+rağmen bu gözlemler daha uzağa yayılmaktadır. Farkların çarpıklık
+katsayısı da `r round(bag_sekil(bag_imr_fark)[["Carpiklik"]], 2)`
+olarak hesaplanmıştır. Grafik ve çarpıklık katsayısı birlikte
+değerlendirildiğinde farkların sağa çarpık olduğu görülmektedir.
+
+```{r}
+#| label: bagimsiz-madde3-wilcoxon
+
+bag_imr_wilcoxon <- wilcox.test(
+  bag_imr_fark,
+  mu = 0,
+  alternative = "two.sided",
+  exact = FALSE
+)
+
+knitr::kable(
+  data.frame(
+    sum(bag_imr_fark != 0),
+    unname(bag_imr_wilcoxon$statistic),
+    format.pval(bag_imr_wilcoxon$p.value, digits = 3)
+  ),
+  col.names = c("Testte kullanılan n", "V istatistiği", "İki yönlü p"),
+  align = "ccc",
+  caption = "Tablo 5. Asya grubu için Wilcoxon işaretli sıralar testi"
+)
+```
+
+Wilcoxon testinde V istatistiği `r unname(bag_imr_wilcoxon$statistic)`,
+iki yönlü p-değeri ise
+`r formatC(bag_imr_wilcoxon$p.value, format = "f", digits = 6, decimal.mark = ",")`
+olarak bulunmuştur. Wilcoxon testinin p-değeri 0,05’in altındadır.
+Farklar sağa çarpık olduğu için medyan hakkındaki yorum İşaret
+Testine dayandırılmıştır. İşaret Testi, Asya grubunun IMR medyanının binde
+20’den farklı olduğuna dair kanıt vermiştir. Bu grupta gözlenen
+medyan binde `r bag_sayi(median(bag_imr_asya))` olarak
+hesaplanmıştır.
+
+## Madde 4 — İki bağımsız grubun karşılaştırılması
+
+### Mann–Whitney U testi
+
+2023 yılı bebek ölüm hızı değerleri Afrika ve Avrupa arasında
+Mann–Whitney U testiyle karşılaştırılmıştır.
+
+- **$H₀$** Afrika ve Avrupa gruplarının IMR dağılımları aynıdır.
+- **$H₁$** Afrika ve Avrupa gruplarının IMR dağılımları farklıdır.
+
+```{r}
+#| label: bagimsiz-madde4-mann-whitney
+
+bag_imr_afrika <- bag_imr_gruplar[["Afrika"]]
+bag_imr_avrupa <- bag_imr_gruplar[["Avrupa"]]
+
+bag_mw <- wilcox.test(
+  bag_imr_afrika,
+  bag_imr_avrupa,
+  alternative = "two.sided",
+  exact = FALSE
+)
+
+bag_mw_u <- unname(bag_mw$statistic)
+bag_ustunluk <- bag_mw_u / (length(bag_imr_afrika) * length(bag_imr_avrupa))
+
+knitr::kable(
+  data.frame(
+    length(bag_imr_afrika),
+    length(bag_imr_avrupa),
+    bag_mw_u,
+    round(bag_ustunluk, 3),
+    format.pval(bag_mw$p.value, digits = 3)
+  ),
+  col.names = c("Afrika n", "Avrupa n", "U", "Üstünlük oranı", "İki yönlü p"),
+  align = "ccccc",
+  caption = "Tablo 6. Afrika ve Avrupa için Mann–Whitney U testi"
+)
+```
+Test sonucunda U istatistiği `r bag_mw_u` olarak bulunmuştur.
+P-değeri 0,05’ten küçük olduğundan Afrika ve Avrupa’nın IMR
+dağılımlarının aynı olduğu hipotezi reddedilmiştir. Gözlenen IMR
+medyanı Afrika’da binde `r bag_sayi(median(bag_imr_afrika))`,
+Avrupa’da binde `r bag_sayi(median(bag_imr_avrupa))` olarak
+hesaplanmıştır. Afrika grubundaki IMR değerleri genellikle daha
+yüksek sıralarda yer almıştır. Kutu grafiğinde iki grubun yayılımı
+farklı olduğundan test sonucu sıralar üzerinden yorumlanmıştır.
+
+## Madde 6 — Üç bağımsız grubun karşılaştırılması
+
+### Kruskal–Wallis testi
+
+Afrika, Asya ve Avrupa’nın IMR değerlerini birlikte karşılaştırmak
+için Kruskal–Wallis testi kullanılmıştır. Test, tüm gözlemleri
+birlikte sıralar ve bölgelerin sıralarını karşılaştırır. Gözlemlerin
+bağımsız olduğu varsayılır. Dağılımların yayılımı farklı olduğundan
+sonuç sıra farkı üzerinden yorumlanmıştır.
+
+- **$H₀$** Üç coğrafi grupta IMR dağılımları aynıdır.
+- **$H₁$** En az bir bölgenin IMR dağılımı farklıdır.
+
+```{r}
+#| label: bagimsiz-madde6-kruskal
+
+bag_kw <- kruskal.test(IMR ~ Bolge, data = bag_veri)
+bag_kw_h <- unname(bag_kw$statistic)
+bag_kw_n <- sum(!is.na(bag_veri$IMR))
+bag_epsilon2 <- bag_kw_h / (bag_kw_n - 1)
+
+knitr::kable(
+  data.frame(
+    "Ölçü" = c("H istatistiği", "Serbestlik derecesi",
+               "p-değeri", "Epsilon kare (ε²)"),
+    "Değer" = c(
+      formatC(bag_kw_h, format = "f", digits = 3, decimal.mark = ","),
+      unname(bag_kw$parameter),
+      format.pval(bag_kw$p.value, digits = 3, eps = 0.001),
+      formatC(bag_epsilon2, format = "f", digits = 3, decimal.mark = ",")
+    ),
+    check.names = FALSE
+  ),
+  align = c("l", "c"),
+  caption = "Tablo 7. Kruskal–Wallis testi sonucu"
+)
+```
+
+Kruskal–Wallis sonucunda H(`r unname(bag_kw$parameter)`) =
+`r bag_sayi(bag_kw_h)` ve
+`r if (bag_kw$p.value < 0.001) "p < 0,001" else paste("p =", signif(bag_kw$p.value, 3))` bulunmuştur.
+%5 düzeyinde `r if (bag_kw$p.value < 0.05) "H₀ reddedilmiştir" else "H₀ reddedilememiştir"`.
+
+### Holm düzeltmeli ikili karşılaştırmalar
+
+Genel test anlamlı çıktığı için farkın hangi bölgeler arasında
+olduğunu görmek üzere ikili Mann–Whitney U testleri uygulanmıştır.
+Üç ayrı karşılaştırma yapıldığında en az bir farkı yanlışlıkla
+anlamlı bulma olasılığı arttığı için p-değerlerine Holm düzeltmesi
+uygulanmıştır.
+
+```{r}
+#| label: bagimsiz-madde6-posthoc
+
+if (bag_kw$p.value < 0.05) {
+  bag_holm <- pairwise.wilcox.test(
+    bag_veri$IMR, bag_veri$Bolge,
+    p.adjust.method = "holm", exact = FALSE
+  )
+
+  bag_posthoc <- as.data.frame(as.table(bag_holm$p.value),
+                               responseName = "Holm_p")
+  bag_posthoc <- subset(bag_posthoc, !is.na(Holm_p))
+  names(bag_posthoc)[1:2] <- c("Grup_1", "Grup_2")
+
+  knitr::kable(
+    transform(bag_posthoc, Holm_p = format.pval(Holm_p, digits = 3)),
+    col.names = c("Birinci bölge", "İkinci bölge", "Holm düzeltilmiş p"),
+    row.names = FALSE, caption = "Tablo 8. Holm düzeltmeli ikili karşılaştırmalar"
+  )
+}
+```
+
+`r if (bag_kw$p.value < 0.05) paste0("Holm düzeltmesinden sonra ", sum(bag_posthoc$Holm_p < 0.05), " bölge çiftinde p-değeri 0,05’in altında kalmıştır.") else "Genel test anlamlılık eşiğini geçmediği için ikili testlere geçilmemiştir."`
+Anlamlı bulunan çiftler
+`r if (bag_kw$p.value < 0.05) { secim <- subset(bag_posthoc, Holm_p < 0.05); if (nrow(secim)) paste(paste(secim$Grup_1, secim$Grup_2, sep = "–"), collapse = ", ") else "yok" } else "genel test anlamlı bulunmadığı için değerlendirilmedi"`.
+Grup medyanlarının büyükten küçüğe betimsel sıralaması
+`r paste(names(sort(bag_imr_ozet[, "Medyan"], decreasing = TRUE)), collapse = " > ")`
+şeklindedir.
+
+## Genel sonuç ve sınırlılıklar
+
+2023 verilerinde IMR değerleri üç bölge arasında farklılık
+göstermiştir. Gözlenen medyan Afrika’da en yüksek, Avrupa’da en
+düşük, Asya’da ise bu ikisinin arasındadır. Asya grubunun binde
+20 ile karşılaştırılmasında, farklar sağa çarpık olduğu için
+medyan hakkındaki yorum İşaret Testine dayandırılmıştır.
+
+Bu çalışma 2023’te üç coğrafi bölgedeki ülke ve alanlara eşit
+ağırlık verir. Ülkeler rastgele örneklenmemiştir. Ortak bölgesel
+koşullar gözlemler arasında bağımlılık yaratabilir. Bu nedenle
+sonuçlar incelenen ülke ve alanları betimler. IMR tercihi normallik
+ön incelemesi sonrasında kesinleştiğinden çıkarımlar keşifseldir.
+
+## Kaynakça
+
+- Birleşmiş Milletler, Ekonomik ve Sosyal İşler Dairesi, Nüfus Bölümü. (2024). *World Population Prospects 2024*. [Veri portalı](https://population.un.org/wpp/) adresinden 03 Aralık 2026 tarihinde erişildi.
+- Gamgam, H., & Altunkaynak, B. (2012). *Parametrik olmayan yöntemler: SPSS uygulamalı*. Seçkin Yayıncılık.
+- R Core Team. (2026). *R: A language and environment for statistical computing*. R Foundation for Statistical Computing. [R proje sitesi](https://www.R-project.org/) adresinden 03 Aralık 2026 tarihinde erişildi.
+
+## Ek — R kodu ve konsol çıktıları
+
+### Analiz kodu
+
+```{r}
+#| label: bagimsiz-ek-kod
+#| results: asis
+kodlar <- knitr::knit_code$get()
+for (etiket in setdiff(names(kodlar), c("bagimsiz-ek-kod", "bagimsiz-ek-cikti"))) {
+  cat("\n#### ", etiket, "\n\n```r\n", paste(kodlar[[etiket]], collapse = "\n"),
+      "\n```\n", sep = "")
+}
+```
+
+### Konsol çıktıları
+
+```{r}
+#| label: bagimsiz-ek-cikti
+print(bag_grup_sayilari)
+print(bag_imr_ozet)
+print(bag_normal_tablo)
+print(bag_imr_isaret)
+print(bag_imr_wilcoxon)
+print(bag_mw)
+print(bag_kw)
+if (bag_kw$p.value < 0.05) print(bag_posthoc, row.names = FALSE)
+```

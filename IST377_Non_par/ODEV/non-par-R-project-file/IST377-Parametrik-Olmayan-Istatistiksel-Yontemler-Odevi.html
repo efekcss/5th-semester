@@ -1,0 +1,1867 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="tr" xml:lang="tr"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.10.18">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Hasan Efe Kocasu, Ahmet Enes Kuzu">
+
+<title>İST377 Parametrik Olmayan İstatistiksel Yöntemler Ödevi</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: 1.5em;}
+div.column{flex: auto;}
+@media screen {
+div.columns{gap: min(4vw, 1.5em);}
+div.column{overflow-x: auto;}
+}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/clipboard/clipboard.min.js"></script>
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/quarto.js" type="module"></script>
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/popper.min.js"></script>
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/tippy.umd.min.js"></script>
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/anchor.min.js"></script>
+<link href="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/quarto-html/quarto-syntax-highlighting-64a204ab8560d761af7679ceaba22944.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/bootstrap/bootstrap.min.js"></script>
+<link href="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/bootstrap/bootstrap-55d55455aa0c7983423fd7f97d0a0a43.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<link href="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/pagedtable-1.1/css/pagedtable.css" rel="stylesheet">
+<script src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/libs/pagedtable-1.1/js/pagedtable.js"></script>
+
+  <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+  <script defer="" src="https://cdn.jsdelivr.net/npm/mathjax@4/tex-chtml.js" type="text/javascript"></script>
+
+<script type="text/javascript">
+const typesetMath = (el) => {
+  if (window.MathJax) {
+    // MathJax Typeset
+    window.MathJax.typeset([el]);
+  } else if (window.katex) {
+    // KaTeX Render
+    var mathElements = el.getElementsByClassName("math");
+    var macros = [];
+    for (var i = 0; i < mathElements.length; i++) {
+      var texText = mathElements[i].firstChild;
+      if (mathElements[i].tagName == "SPAN" && texText && texText.data) {
+        window.katex.render(texText.data, mathElements[i], {
+          displayMode: mathElements[i].classList.contains('display'),
+          throwOnError: false,
+          macros: macros,
+          fleqn: false
+        });
+      }
+    }
+  }
+}
+window.Quarto = {
+  typesetMath
+};
+</script>
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-content" class="page-columns page-rows-contents page-layout-article">
+<div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+  <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">İçindekiler</h2>
+   
+  <ul>
+  <li><a href="#giriş-ve-veri-setinin-tanıtımı" id="toc-giriş-ve-veri-setinin-tanıtımı" class="nav-link active" data-scroll-target="#giriş-ve-veri-setinin-tanıtımı">Giriş ve Veri Setinin Tanıtımı</a>
+  <ul class="collapse">
+  <li><a href="#paketlerin-çağrılması-ve-verinin-hazırlanması" id="toc-paketlerin-çağrılması-ve-verinin-hazırlanması" class="nav-link" data-scroll-target="#paketlerin-çağrılması-ve-verinin-hazırlanması">Paketlerin Çağrılması ve Verinin Hazırlanması</a></li>
+  </ul></li>
+  <li><a href="#madde-2-bağımlı-gruplar-için-özetleyici-istatistikler-grafikler-ve-normallik-analizi" id="toc-madde-2-bağımlı-gruplar-için-özetleyici-istatistikler-grafikler-ve-normallik-analizi" class="nav-link" data-scroll-target="#madde-2-bağımlı-gruplar-için-özetleyici-istatistikler-grafikler-ve-normallik-analizi">Madde 2: Bağımlı Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi</a>
+  <ul class="collapse">
+  <li><a href="#özetleyici-istatistikler" id="toc-özetleyici-istatistikler" class="nav-link" data-scroll-target="#özetleyici-istatistikler">2.1. Özetleyici İstatistikler</a></li>
+  <li><a href="#uygun-grafiksel-gösterimler-kutu-çizgi-box-plot-ve-ülke-değişim-grafiği" id="toc-uygun-grafiksel-gösterimler-kutu-çizgi-box-plot-ve-ülke-değişim-grafiği" class="nav-link" data-scroll-target="#uygun-grafiksel-gösterimler-kutu-çizgi-box-plot-ve-ülke-değişim-grafiği">2.2. Uygun Grafiksel Gösterimler (Kutu Çizgi / Box-plot ve Ülke Değişim Grafiği)</a></li>
+  <li><a href="#normallik-testleri-ve-normallik-grafikleri-histogram-q-q-plot" id="toc-normallik-testleri-ve-normallik-grafikleri-histogram-q-q-plot" class="nav-link" data-scroll-target="#normallik-testleri-ve-normallik-grafikleri-histogram-q-q-plot">2.3. Normallik Testleri ve Normallik Grafikleri (Histogram &amp; Q-Q Plot)</a></li>
+  </ul></li>
+  <li><a href="#madde-5-bağımlı-iki-örneklem-konum-testi-wilcoxon-işaret-sıra-sayıları-testi" id="toc-madde-5-bağımlı-iki-örneklem-konum-testi-wilcoxon-işaret-sıra-sayıları-testi" class="nav-link" data-scroll-target="#madde-5-bağımlı-iki-örneklem-konum-testi-wilcoxon-işaret-sıra-sayıları-testi">Madde 5: Bağımlı İki Örneklem Konum Testi (Wilcoxon İşaret Sıra Sayıları Testi)</a>
+  <ul class="collapse">
+  <li><a href="#fark-değerlerinin-hesaplanması-ve-normallik-testi" id="toc-fark-değerlerinin-hesaplanması-ve-normallik-testi" class="nav-link" data-scroll-target="#fark-değerlerinin-hesaplanması-ve-normallik-testi">5.1. Fark Değerlerinin Hesaplanması ve Normallik Testi</a></li>
+  <li><a href="#wilcoxon-işaret-sıra-sayıları-testi" id="toc-wilcoxon-işaret-sıra-sayıları-testi" class="nav-link" data-scroll-target="#wilcoxon-işaret-sıra-sayıları-testi">5.2. Wilcoxon İşaret Sıra Sayıları Testi</a></li>
+  </ul></li>
+  <li><a href="#madde-7-bağımlı-k-örneklem-konum-testi-friedman-testi-ve-post-hoc-analizi" id="toc-madde-7-bağımlı-k-örneklem-konum-testi-friedman-testi-ve-post-hoc-analizi" class="nav-link" data-scroll-target="#madde-7-bağımlı-k-örneklem-konum-testi-friedman-testi-ve-post-hoc-analizi">Madde 7: Bağımlı k Örneklem Konum Testi (Friedman Testi ve Post-Hoc Analizi)</a>
+  <ul class="collapse">
+  <li><a href="#friedman-testi" id="toc-friedman-testi" class="nav-link" data-scroll-target="#friedman-testi">7.1. Friedman Testi</a></li>
+  <li><a href="#friedman-post-hoc-çoklu-karşılaştırma-analizi" id="toc-friedman-post-hoc-çoklu-karşılaştırma-analizi" class="nav-link" data-scroll-target="#friedman-post-hoc-çoklu-karşılaştırma-analizi">7.2. Friedman Post-Hoc (Çoklu Karşılaştırma) Analizi</a></li>
+  </ul></li>
+  <li><a href="#madde-8-eğilim-trend-analizi-mann-kendall-testi" id="toc-madde-8-eğilim-trend-analizi-mann-kendall-testi" class="nav-link" data-scroll-target="#madde-8-eğilim-trend-analizi-mann-kendall-testi">Madde 8: Eğilim (Trend) Analizi — Mann-Kendall Testi</a>
+  <ul class="collapse">
+  <li><a href="#zaman-serisinin-hazırlanması-özet-istatistikler-ve-grafiksel-gösterim" id="toc-zaman-serisinin-hazırlanması-özet-istatistikler-ve-grafiksel-gösterim" class="nav-link" data-scroll-target="#zaman-serisinin-hazırlanması-özet-istatistikler-ve-grafiksel-gösterim">8.1. Zaman Serisinin Hazırlanması, Özet İstatistikler ve Grafiksel Gösterim</a></li>
+  <li><a href="#normallik-ve-yöntem-seçimi-kontrolü" id="toc-normallik-ve-yöntem-seçimi-kontrolü" class="nav-link" data-scroll-target="#normallik-ve-yöntem-seçimi-kontrolü">8.2. Normallik ve Yöntem Seçimi Kontrolü</a></li>
+  <li><a href="#mann-kendall-eğilim-testi-ve-senin-eğim-tahmincisi" id="toc-mann-kendall-eğilim-testi-ve-senin-eğim-tahmincisi" class="nav-link" data-scroll-target="#mann-kendall-eğilim-testi-ve-senin-eğim-tahmincisi">8.3. Mann-Kendall Eğilim Testi ve Sen’in Eğim Tahmincisi</a></li>
+  </ul></li>
+  <li><a href="#genel-sonuç-özeti" id="toc-genel-sonuç-özeti" class="nav-link" data-scroll-target="#genel-sonuç-özeti">Genel Sonuç Özeti</a></li>
+  <li><a href="#kaynakça" id="toc-kaynakça" class="nav-link" data-scroll-target="#kaynakça">Kaynakça</a></li>
+  </ul>
+</nav>
+</div>
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">İST377 Parametrik Olmayan İstatistiksel Yöntemler Ödevi</h1>
+<p class="subtitle lead">Bağımlı Değişkenler (TFR) ve Eğilim Analizi (Türkiye Nüfusu)</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Yazar</div>
+    <div class="quarto-title-meta-contents">
+             <p>Hasan Efe Kocasu, Ahmet Enes Kuzu </p>
+          </div>
+  </div>
+    
+    <div>
+    <div class="quarto-title-meta-heading">Yayınlanma Tarihi</div>
+    <div class="quarto-title-meta-contents">
+      <p class="date">12 Nisan 2026</p>
+    </div>
+  </div>
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<section id="giriş-ve-veri-setinin-tanıtımı" class="level1">
+<h1>Giriş ve Veri Setinin Tanıtımı</h1>
+<p>Bu çalışma, <strong>İST377 Parametrik Olmayan İstatistiksel Yöntemler</strong> dersi grup ödevi kapsamında hazırlanmıştır. İki kişilik grup ödevi doğrultusunda bu belgede yalnızca ödev yönergesinin <strong>2, 5, 7 ve 8. maddeleri</strong> (bağımlı / tekrarlı ölçümlü değişkenlere yönelik analizler ve eğilim analizi) ele alınmaktadır.</p>
+<p>Analizlerde kullanılan veri seti, Birleşmiş Milletler Ekonomik ve Sosyal İşler Departmanı Nüfus Bölümü (<em>United Nations, Department of Economic and Social Affairs, Population Division</em>) tarafından yayımlanan <strong>World Population Prospects 2024</strong> (<code>WPP2024_Demographic_Indicators_Medium_csv.gz</code>) veri tabanıdır.</p>
+<p>Çalışmada incelenen iki temel veri yapısı şunlardır:</p>
+<ol type="1">
+<li><strong>Bağımlı / Tekrarlı Ölçüm Veri Kümesi (Maddeler 2, 5, 7):</strong>
+<ul>
+<li><strong>Birimler:</strong> Farklı coğrafi bölgelerden, farklı gelişmişlik düzeylerinden ve farklı demografik (doğurganlık) karakteristiklere sahip <strong>25 ülke</strong> seçilmiştir. Seçilen ülkeler arasında yüksek doğurganlık yapısına sahip Sahra Altı Afrika ülkeleri (<em>Nijerya, Nijer, Etiyopya, Kenya</em>), gelişmekte olan veya demografik geçiş sürecindeki ülkeler (<em>Türkiye, Hindistan, Endonezya, Pakistan, Mısır, Güney Afrika, Suudi Arabistan, Brezilya, Meksika, Arjantin</em>), ile düşük/ultra-düşük doğurganlık rejimindeki gelişmiş ülkeler (<em>Fransa, İzlanda, Japonya, Güney Kore, Çin, Almanya, İtalya, İsveç, ABD, Kanada, Avustralya</em>) yer almaktadır. Ülkelerin gelişmişlik düzeyleri grup olarak algılanmasın, veride çeşitliliğe önem gösterilidiğini belirtmek adına bu yapılmıştır.</li>
+<li><strong>Tekrarlı Ölçüm Değişkenleri:</strong> Toplam Doğurganlık Hızı (<strong>TFR</strong> — <em>Total Fertility Rate</em>, bir kadının yaşamı boyunca doğurması beklenen ortalama canlı çocuk sayısı) değişkeninin <strong>2000</strong>, <strong>2010</strong> ve <strong>2020</strong> yıllarındaki üç tekrarlı ölçümü (<code>TFR_2000</code>, <code>TFR_2010</code>, <code>TFR_2020</code>). Aynı ülkelere(25) ait farklı yıllardaki ölçümler alındığı için bu 3 grup <strong>bağımlı örneklemler</strong> oluşturmaktadır.</li>
+</ul></li>
+<li><strong>Eğilim (Trend) Analizi Veri Kümesi (Madde 8 — Mann-Kendall Testi):</strong>
+<ul>
+<li><strong>Zaman Serisi:</strong> Türkiye’nin (<code>"TUR"</code>) <strong>1950–2020</strong> yılları arasındaki yıllık 1 Temmuz Toplam Nüfusu (<strong>TPopulation1July</strong>, bin kişi cinsinden) verisi (<span class="math inline">\(n = 71\)</span> gözlem).</li>
+</ul></li>
+</ol>
+<hr>
+<section id="paketlerin-çağrılması-ve-verinin-hazırlanması" class="level2">
+<h2 class="anchored" data-anchor-id="paketlerin-çağrılması-ve-verinin-hazırlanması">Paketlerin Çağrılması ve Verinin Hazırlanması</h2>
+<p>Öncelikle analizler için gerekli R paketleri çağrılmakta ve veri tabanı R ortamına aktarılmaktadır.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Gerekli paketlerin yüklenmesi (kurulu değilse bir defaya mahsus install.packages ile kurulabilir)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "agricolae", "trend", "Kendall", "knitr"))</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(stats)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(DescTools)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(nortest)</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(moments)</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(ggplot2)</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(dplyr)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(tidyr)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(agricolae)</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(trend)</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(Kendall)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(knitr)</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="co"># Veri tabanının R'a tanımlanması</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>veri_tabani <span class="ot">&lt;-</span> <span class="fu">read.csv</span>(<span class="st">"WPP2024_Demographic_Indicators_Medium_csv.gz"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Veri tabanının genel yapısını inceleyelim ve ödevde kullanacağımız 25 ülkeye ait <code>TFR</code> (2000, 2010, 2020) veri kümesi ile Türkiye’nin 1950–2020 nüfus zaman serisini oluşturalım:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Farklı demografik karakteristiklere sahip 25 ülkenin ISO3 kodları</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>secilen_ulkeler <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="st">"TUR"</span>, <span class="st">"FRA"</span>, <span class="st">"ISL"</span>, <span class="st">"DEU"</span>, <span class="st">"ITA"</span>, <span class="st">"SWE"</span>, <span class="co"># TÜRKİYE ve Avrupa</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="st">"JPN"</span>, <span class="st">"KOR"</span>, <span class="st">"CHN"</span>, <span class="st">"IND"</span>, <span class="st">"IDN"</span>, <span class="st">"PAK"</span>, <span class="co"># Asya</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="st">"NGA"</span>, <span class="st">"NER"</span>, <span class="st">"ETH"</span>, <span class="st">"KEN"</span>, <span class="st">"EGY"</span>, <span class="st">"ZAF"</span>, <span class="co"># Afrika</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="st">"USA"</span>, <span class="st">"CAN"</span>, <span class="st">"BRA"</span>, <span class="st">"MEX"</span>, <span class="st">"ARG"</span>,        <span class="co"># Amerika</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="st">"AUS"</span>, <span class="st">"SAU"</span>                              <span class="co"># Okyanusya ve Orta Doğu</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="co"># Sadece ülke düzeyindeki kayıtlar (LocTypeName == "Country/Area") ve 2000, 2010, 2020 yılları</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a>tfr_uzun <span class="ot">&lt;-</span> veri_tabani <span class="sc">%&gt;%</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(LocTypeName <span class="sc">==</span> <span class="st">"Country/Area"</span>,</span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a>         ISO3_code <span class="sc">%in%</span> secilen_ulkeler,</span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a>         Time <span class="sc">%in%</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">2010</span>, <span class="dv">2020</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(ISO3_code, <span class="at">Ulke =</span> Location, <span class="at">Yil =</span> Time, TFR) <span class="sc">%&gt;%</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Ulke, Yil)</span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="co"># Geniş (wide) formata dönüştürme ve TFR_2000, TFR_2010, TFR_2020 değişkenlerini oluşturma</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>tfr_veri <span class="ot">&lt;-</span> tfr_uzun <span class="sc">%&gt;%</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>  <span class="fu">pivot_wider</span>(<span class="at">names_from =</span> Yil, <span class="at">values_from =</span> TFR, <span class="at">names_prefix =</span> <span class="st">"TFR_"</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(<span class="fu">desc</span>(TFR_2000))</span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="fu">class</span>(tfr_veri)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>[1] "tbl_df"     "tbl"        "data.frame"</code></pre>
+</div>
+</div>
+<p>Geniş formatta İlk 10 ülkeye ait TFR değerlerini görelim:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(tfr_veri, <span class="dv">10</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":["ISO3_code"],"name":[1],"type":["chr"],"align":["left"]},{"label":["Ulke"],"name":[2],"type":["chr"],"align":["left"]},{"label":["TFR_2000"],"name":[3],"type":["dbl"],"align":["right"]},{"label":["TFR_2010"],"name":[4],"type":["dbl"],"align":["right"]},{"label":["TFR_2020"],"name":[5],"type":["dbl"],"align":["right"]}],"data":[{"1":"NER","2":"Niger","3":"7.8286","4":"7.6400","5":"6.3685"},{"1":"ETH","2":"Ethiopia","3":"6.6544","4":"5.2825","5":"4.2745"},{"1":"NGA","2":"Nigeria","3":"6.1244","4":"5.9485","5":"4.7000"},{"1":"PAK","2":"Pakistan","3":"5.3519","4":"4.3980","5":"3.7650"},{"1":"KEN","2":"Kenya","3":"5.1355","4":"4.4463","5":"3.3638"},{"1":"SAU","2":"Saudi Arabia","3":"4.2055","4":"2.8100","5":"2.2700"},{"1":"EGY","2":"Egypt","3":"3.5050","4":"3.2960","5":"2.8500"},{"1":"IND","2":"India","3":"3.3498","4":"2.5985","5":"2.0468"},{"1":"MEX","2":"Mexico","3":"2.7140","4":"2.3402","5":"1.9900"},{"1":"ARG","2":"Argentina","3":"2.5906","4":"2.4109","5":"1.6006"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+</div>
+<p>Seçilen 25 ülkeye ait <code>TFR_2000</code>, <code>TFR_2010</code> ve <code>TFR_2020</code> değerlerinin tamamı aşağıda tablo halinde sunulmuştur:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(tfr_veri,</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>      <span class="at">digits =</span> <span class="dv">4</span>,</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"ISO3"</span>, <span class="st">"Ülke"</span>, <span class="st">"TFR (2000)"</span>, <span class="st">"TFR (2010)"</span>, <span class="st">"TFR (2020)"</span>),</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Seçilen 25 Ülkenin 2000, 2010 ve 2020 Yıllarına Ait Toplam Doğurganlık Hızı (TFR) Değerleri"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Seçilen 25 Ülkenin 2000, 2010 ve 2020 Yıllarına Ait Toplam Doğurganlık Hızı (TFR) Değerleri</caption>
+<thead>
+<tr class="header">
+<th style="text-align: left;">ISO3</th>
+<th style="text-align: left;">Ülke</th>
+<th style="text-align: right;">TFR (2000)</th>
+<th style="text-align: right;">TFR (2010)</th>
+<th style="text-align: right;">TFR (2020)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">NER</td>
+<td style="text-align: left;">Niger</td>
+<td style="text-align: right;">7.8286</td>
+<td style="text-align: right;">7.6400</td>
+<td style="text-align: right;">6.3685</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ETH</td>
+<td style="text-align: left;">Ethiopia</td>
+<td style="text-align: right;">6.6544</td>
+<td style="text-align: right;">5.2825</td>
+<td style="text-align: right;">4.2745</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">NGA</td>
+<td style="text-align: left;">Nigeria</td>
+<td style="text-align: right;">6.1244</td>
+<td style="text-align: right;">5.9485</td>
+<td style="text-align: right;">4.7000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">PAK</td>
+<td style="text-align: left;">Pakistan</td>
+<td style="text-align: right;">5.3519</td>
+<td style="text-align: right;">4.3980</td>
+<td style="text-align: right;">3.7650</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">KEN</td>
+<td style="text-align: left;">Kenya</td>
+<td style="text-align: right;">5.1355</td>
+<td style="text-align: right;">4.4463</td>
+<td style="text-align: right;">3.3638</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SAU</td>
+<td style="text-align: left;">Saudi Arabia</td>
+<td style="text-align: right;">4.2055</td>
+<td style="text-align: right;">2.8100</td>
+<td style="text-align: right;">2.2700</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">EGY</td>
+<td style="text-align: left;">Egypt</td>
+<td style="text-align: right;">3.5050</td>
+<td style="text-align: right;">3.2960</td>
+<td style="text-align: right;">2.8500</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">IND</td>
+<td style="text-align: left;">India</td>
+<td style="text-align: right;">3.3498</td>
+<td style="text-align: right;">2.5985</td>
+<td style="text-align: right;">2.0468</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">MEX</td>
+<td style="text-align: left;">Mexico</td>
+<td style="text-align: right;">2.7140</td>
+<td style="text-align: right;">2.3402</td>
+<td style="text-align: right;">1.9900</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">ARG</td>
+<td style="text-align: left;">Argentina</td>
+<td style="text-align: right;">2.5906</td>
+<td style="text-align: right;">2.4109</td>
+<td style="text-align: right;">1.6006</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">IDN</td>
+<td style="text-align: left;">Indonesia</td>
+<td style="text-align: right;">2.5033</td>
+<td style="text-align: right;">2.4616</td>
+<td style="text-align: right;">2.1890</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TUR</td>
+<td style="text-align: left;">Türkiye</td>
+<td style="text-align: right;">2.4867</td>
+<td style="text-align: right;">2.0802</td>
+<td style="text-align: right;">1.7681</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ZAF</td>
+<td style="text-align: left;">South Africa</td>
+<td style="text-align: right;">2.4135</td>
+<td style="text-align: right;">2.4448</td>
+<td style="text-align: right;">2.2565</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">BRA</td>
+<td style="text-align: left;">Brazil</td>
+<td style="text-align: right;">2.2472</td>
+<td style="text-align: right;">1.7857</td>
+<td style="text-align: right;">1.6528</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ISL</td>
+<td style="text-align: left;">Iceland</td>
+<td style="text-align: right;">2.0713</td>
+<td style="text-align: right;">2.1916</td>
+<td style="text-align: right;">1.7179</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">USA</td>
+<td style="text-align: left;">United States of America</td>
+<td style="text-align: right;">2.0301</td>
+<td style="text-align: right;">1.9156</td>
+<td style="text-align: right;">1.6156</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">FRA</td>
+<td style="text-align: left;">France</td>
+<td style="text-align: right;">1.8757</td>
+<td style="text-align: right;">2.0173</td>
+<td style="text-align: right;">1.7852</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">AUS</td>
+<td style="text-align: left;">Australia</td>
+<td style="text-align: right;">1.7645</td>
+<td style="text-align: right;">1.9483</td>
+<td style="text-align: right;">1.5928</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CHN</td>
+<td style="text-align: left;">China</td>
+<td style="text-align: right;">1.6281</td>
+<td style="text-align: right;">1.6865</td>
+<td style="text-align: right;">1.2357</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">SWE</td>
+<td style="text-align: left;">Sweden</td>
+<td style="text-align: right;">1.5418</td>
+<td style="text-align: right;">1.9732</td>
+<td style="text-align: right;">1.6705</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">CAN</td>
+<td style="text-align: left;">Canada</td>
+<td style="text-align: right;">1.5105</td>
+<td style="text-align: right;">1.6417</td>
+<td style="text-align: right;">1.4133</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">KOR</td>
+<td style="text-align: left;">Republic of Korea</td>
+<td style="text-align: right;">1.4672</td>
+<td style="text-align: right;">1.2264</td>
+<td style="text-align: right;">0.8121</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">DEU</td>
+<td style="text-align: left;">Germany</td>
+<td style="text-align: right;">1.3862</td>
+<td style="text-align: right;">1.3997</td>
+<td style="text-align: right;">1.5315</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">JPN</td>
+<td style="text-align: left;">Japan</td>
+<td style="text-align: right;">1.3460</td>
+<td style="text-align: right;">1.3573</td>
+<td style="text-align: right;">1.3036</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">ITA</td>
+<td style="text-align: left;">Italy</td>
+<td style="text-align: right;">1.2491</td>
+<td style="text-align: right;">1.4430</td>
+<td style="text-align: right;">1.2418</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<hr>
+</section>
+</section>
+<section id="madde-2-bağımlı-gruplar-için-özetleyici-istatistikler-grafikler-ve-normallik-analizi" class="level1">
+<h1>Madde 2: Bağımlı Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi</h1>
+<blockquote class="blockquote">
+<p><strong>Yönerge Madde 2:</strong> <em>En az 3 bağımlı gruptan oluşan bir veri kümesi bulunuz. Bulduğunuz veri kümesine dair özetleyici istatistikleri bularak yorumlayınız. Uygun grafiksel gösterimleri veriniz (Box-plot vb.). Ayrıca her bir grup için verilerin normal dağılmadığını, dolayısıyla parametrik testlerin uygulanamayacağını (parametrik olmayan testlerin uygulanacağını) gerekli testler ve grafikler ile gösteriniz.</em></p>
+</blockquote>
+<section id="özetleyici-istatistikler" class="level2">
+<h2 class="anchored" data-anchor-id="özetleyici-istatistikler">2.1. Özetleyici İstatistikler</h2>
+<p>Her bir ölçüm yılı (<code>TFR_2000</code>, <code>TFR_2010</code>, <code>TFR_2020</code>) için özetleyici istatistikler (<code>mean</code>, <code>median</code>, <code>quantile</code>, <code>var</code>, <code>sd</code>, <code>Skew</code>, <code>Kurt</code>, <code>summary</code>) hesaplanmıştır:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Her bir grup için ayrı vektörlerin tanımlanması</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>tfr_2000 <span class="ot">&lt;-</span> tfr_veri<span class="sc">$</span>TFR_2000</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>tfr_2010 <span class="ot">&lt;-</span> tfr_veri<span class="sc">$</span>TFR_2010</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>tfr_2020 <span class="ot">&lt;-</span> tfr_veri<span class="sc">$</span>TFR_2020</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="co"># Temel summary ve çeyreklik çıktıları</span></span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(tfr_veri[, <span class="fu">c</span>(<span class="st">"TFR_2000"</span>, <span class="st">"TFR_2010"</span>, <span class="st">"TFR_2020"</span>)])</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>    TFR_2000        TFR_2010        TFR_2020     
+ Min.   :1.249   Min.   :1.226   Min.   :0.8121  
+ 1st Qu.:1.628   1st Qu.:1.786   1st Qu.:1.5928  
+ Median :2.413   Median :2.192   Median :1.7681  
+ Mean   :2.999   Mean   :2.750   Mean   :2.2806  
+ 3rd Qu.:3.505   3rd Qu.:2.810   3rd Qu.:2.2700  
+ Max.   :7.829   Max.   :7.640   Max.   :6.3685  </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(tfr_2000, <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   25%    50%    75% 
+1.6281 2.4135 3.5050 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(tfr_2010, <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   25%    50%    75% 
+1.7857 2.1916 2.8100 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">quantile</span>(tfr_2020, <span class="fu">c</span>(<span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   25%    50%    75% 
+1.5928 1.7681 2.2700 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Özetleyici istatistik tablosu</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>ozet_tablo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Grup =</span> <span class="fu">c</span>(<span class="st">"TFR_2000"</span>, <span class="st">"TFR_2010"</span>, <span class="st">"TFR_2020"</span>),</span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">c</span>(<span class="fu">length</span>(tfr_2000), <span class="fu">length</span>(tfr_2010), <span class="fu">length</span>(tfr_2020)),</span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ortalama =</span> <span class="fu">c</span>(<span class="fu">mean</span>(tfr_2000), <span class="fu">mean</span>(tfr_2010), <span class="fu">mean</span>(tfr_2020)),</span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ortanca =</span> <span class="fu">c</span>(<span class="fu">median</span>(tfr_2000), <span class="fu">median</span>(tfr_2010), <span class="fu">median</span>(tfr_2020)),</span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Std_Sapma =</span> <span class="fu">c</span>(<span class="fu">sd</span>(tfr_2000), <span class="fu">sd</span>(tfr_2010), <span class="fu">sd</span>(tfr_2020)),</span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Varyans =</span> <span class="fu">c</span>(<span class="fu">var</span>(tfr_2000), <span class="fu">var</span>(tfr_2010), <span class="fu">var</span>(tfr_2020)),</span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Minimum =</span> <span class="fu">c</span>(<span class="fu">min</span>(tfr_2000), <span class="fu">min</span>(tfr_2010), <span class="fu">min</span>(tfr_2020)),</span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Q1 =</span> <span class="fu">c</span>(<span class="fu">quantile</span>(tfr_2000, <span class="fl">0.25</span>), <span class="fu">quantile</span>(tfr_2010, <span class="fl">0.25</span>), <span class="fu">quantile</span>(tfr_2020, <span class="fl">0.25</span>)),</span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Q3 =</span> <span class="fu">c</span>(<span class="fu">quantile</span>(tfr_2000, <span class="fl">0.75</span>), <span class="fu">quantile</span>(tfr_2010, <span class="fl">0.75</span>), <span class="fu">quantile</span>(tfr_2020, <span class="fl">0.75</span>)),</span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">Maksimum =</span> <span class="fu">c</span>(<span class="fu">max</span>(tfr_2000), <span class="fu">max</span>(tfr_2010), <span class="fu">max</span>(tfr_2020)),</span>
+<span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">IQR =</span> <span class="fu">c</span>(<span class="fu">IQR</span>(tfr_2000), <span class="fu">IQR</span>(tfr_2010), <span class="fu">IQR</span>(tfr_2020)),</span>
+<span id="cb14-14"><a href="#cb14-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">Carpiklik =</span> <span class="fu">c</span>(<span class="fu">Skew</span>(tfr_2000), <span class="fu">Skew</span>(tfr_2010), <span class="fu">Skew</span>(tfr_2020)),</span>
+<span id="cb14-15"><a href="#cb14-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">Basiklik =</span> <span class="fu">c</span>(<span class="fu">Kurt</span>(tfr_2000), <span class="fu">Kurt</span>(tfr_2010), <span class="fu">Kurt</span>(tfr_2020))</span>
+<span id="cb14-16"><a href="#cb14-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb14-17"><a href="#cb14-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb14-18"><a href="#cb14-18" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(ozet_tablo, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">caption =</span> <span class="st">"Yıllara Göre Toplam Doğurganlık Hızı (TFR) Özetleyici İstatistikleri"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Yıllara Göre Toplam Doğurganlık Hızı (TFR) Özetleyici İstatistikleri</caption>
+<colgroup>
+<col style="width: 8%">
+<col style="width: 2%">
+<col style="width: 8%">
+<col style="width: 7%">
+<col style="width: 9%">
+<col style="width: 7%">
+<col style="width: 7%">
+<col style="width: 6%">
+<col style="width: 5%">
+<col style="width: 8%">
+<col style="width: 6%">
+<col style="width: 9%">
+<col style="width: 8%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Grup</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">Ortalama</th>
+<th style="text-align: right;">Ortanca</th>
+<th style="text-align: right;">Std_Sapma</th>
+<th style="text-align: right;">Varyans</th>
+<th style="text-align: right;">Minimum</th>
+<th style="text-align: right;">Q1</th>
+<th style="text-align: right;">Q3</th>
+<th style="text-align: right;">Maksimum</th>
+<th style="text-align: right;">IQR</th>
+<th style="text-align: right;">Carpiklik</th>
+<th style="text-align: right;">Basiklik</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TFR_2000</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2.9992</td>
+<td style="text-align: right;">2.4135</td>
+<td style="text-align: right;">1.8439</td>
+<td style="text-align: right;">3.4000</td>
+<td style="text-align: right;">1.2491</td>
+<td style="text-align: right;">1.6281</td>
+<td style="text-align: right;">3.505</td>
+<td style="text-align: right;">7.8286</td>
+<td style="text-align: right;">1.8769</td>
+<td style="text-align: right;">1.1743</td>
+<td style="text-align: right;">0.1824</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TFR_2010</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2.7498</td>
+<td style="text-align: right;">2.1916</td>
+<td style="text-align: right;">1.5976</td>
+<td style="text-align: right;">2.5523</td>
+<td style="text-align: right;">1.2264</td>
+<td style="text-align: right;">1.7857</td>
+<td style="text-align: right;">2.810</td>
+<td style="text-align: right;">7.6400</td>
+<td style="text-align: right;">1.0243</td>
+<td style="text-align: right;">1.5546</td>
+<td style="text-align: right;">1.6326</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TFR_2020</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2.2806</td>
+<td style="text-align: right;">1.7681</td>
+<td style="text-align: right;">1.2902</td>
+<td style="text-align: right;">1.6647</td>
+<td style="text-align: right;">0.8121</td>
+<td style="text-align: right;">1.5928</td>
+<td style="text-align: right;">2.270</td>
+<td style="text-align: right;">6.3685</td>
+<td style="text-align: right;">0.6772</td>
+<td style="text-align: right;">1.5980</td>
+<td style="text-align: right;">1.9885</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Özetleyici İstatistiklerin Yorumu:</strong></p>
+<ul>
+<li>Seçilen 25 ülkenin <strong>2000 yılı</strong> TFR ortalaması 2.9992, ortancası (medyanı) ise 2.4135 olarak elde edilmiştir. En düşük değer 1.2491 (İtalya), en yüksek değer 7.8286 (Nijer) olup standart sapma 1.8439’tür.</li>
+<li><strong>2010 yılı</strong> TFR ortalaması 2.7498, ortancası 2.1916’tür. En düşük değer 1.2264 (Güney Kore), en yüksek değer 7.64 (Nijer) olarak gerçekleşmiştir.</li>
+<li><strong>2020 yılı</strong> TFR ortalaması 2.2806, ortancası ise 1.7681 düzeyine gerilemiştir. En düşük değer 0.8121 (Güney Kore), en yüksek değer 6.3685 (Nijer) olmuştur.</li>
+<li>Her üç yılda da <strong>ortalama değerlerin ortanca değerlerden büyük olması</strong> ve çarpıklık (<em>Skewness</em>) katsayılarının pozitif (1.174, 1.555, 1.598) çıkması, dağılımların <strong>sağa çarpık</strong> olduğunu göstermektedir. Bunun temel nedeni, Sahra Altı Afrika ülkelerindeki yüksek doğurganlık oranlarının dağılımın sağ kuyruğunu uzatmasıdır. Ayrıca yıllar ilerledikçe hem ortanca değerin (<code>2.41</code> <span class="math inline">\(\to\)</span> <code>2.19</code> <span class="math inline">\(\to\)</span> <code>1.77</code>) hem de standart sapmanın (<code>1.84</code> <span class="math inline">\(\to\)</span> <code>1.60</code> <span class="math inline">\(\to\)</span> <code>1.29</code>) azalması, ülkeler genelinde doğurganlığın düşme eğiliminde olduğu yorumu çıkabilir.</li>
+</ul>
+</section>
+<section id="uygun-grafiksel-gösterimler-kutu-çizgi-box-plot-ve-ülke-değişim-grafiği" class="level2">
+<h2 class="anchored" data-anchor-id="uygun-grafiksel-gösterimler-kutu-çizgi-box-plot-ve-ülke-değişim-grafiği">2.2. Uygun Grafiksel Gösterimler (Kutu Çizgi / Box-plot ve Ülke Değişim Grafiği)</h2>
+<p>Özetleyici istatistikleri görselleştirmek için <code>boxplot()</code> ve <code>ggplot2</code> paketinden yararlanılmıştır:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Temel R ile Box-plot grafiği</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="fu">boxplot</span>(tfr_2000, tfr_2010, tfr_2020,</span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>        <span class="at">names =</span> <span class="fu">c</span>(<span class="st">"2000"</span>, <span class="st">"2010"</span>, <span class="st">"2020"</span>),</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>        <span class="at">main =</span> <span class="st">"Seçilen 25 Ülke İçin TFR Değerlerinin Box-plot Grafiği"</span>,</span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>        <span class="at">xlab =</span> <span class="st">"Ölçüm Yılı"</span>,</span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>        <span class="at">ylab =</span> <span class="st">"Toplam Doğurganlık Hızı (TFR)"</span>,</span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>        <span class="at">col =</span> <span class="fu">c</span>(<span class="st">"lightblue"</span>, <span class="st">"lightgreen"</span>, <span class="st">"salmon"</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/figure-html/boxplot_grafikleri-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ggplot2 paketi ile Box-plot grafiği</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>tfr_uzun<span class="sc">$</span>Yil <span class="ot">&lt;-</span> <span class="fu">factor</span>(tfr_uzun<span class="sc">$</span>Yil, <span class="at">levels =</span> <span class="fu">c</span>(<span class="dv">2000</span>, <span class="dv">2010</span>, <span class="dv">2020</span>))</span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tfr_uzun, <span class="fu">aes</span>(<span class="at">x =</span> Yil, <span class="at">y =</span> TFR, <span class="at">fill =</span> Yil)) <span class="sc">+</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_boxplot</span>(<span class="at">alpha =</span> <span class="fl">0.65</span>, <span class="at">outlier.shape =</span> <span class="dv">16</span>, <span class="at">outlier.size =</span> <span class="fl">2.5</span>) <span class="sc">+</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(<span class="at">width =</span> <span class="fl">0.08</span>, <span class="at">alpha =</span> <span class="fl">0.45</span>, <span class="at">size =</span> <span class="fl">1.6</span>) <span class="sc">+</span></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Yıllara Göre Toplam Doğurganlık Hızı (TFR) Dağılımı"</span>,</span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Seçilen 25 Ülke (2000, 2010, 2020)"</span>,</span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Yıl"</span>,</span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Toplam Doğurganlık Hızı (TFR)"</span>) <span class="sc">+</span></span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>() <span class="sc">+</span></span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">"none"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/figure-html/boxplot_grafikleri-2.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Kutu çizgi grafikleri incelendiğinde her üç yılda da medyan çizgilerinin kutunun alt kısmına yakın olduğu, üst bıyıkların uzun olduğu ve özellikle yüksek doğurganlığa sahip Afrika ülkelerinin üst uçta aykırı değer olarak görülmüştür. Bu durum da dağılımların sağa çarpık ve simetrik olmayan bir yapıya sahip olduğunu desteklemektedir.</p>
+</section>
+<section id="normallik-testleri-ve-normallik-grafikleri-histogram-q-q-plot" class="level2">
+<h2 class="anchored" data-anchor-id="normallik-testleri-ve-normallik-grafikleri-histogram-q-q-plot">2.3. Normallik Testleri ve Normallik Grafikleri (Histogram &amp; Q-Q Plot)</h2>
+<p>Bağımlı 3 grup arasında karşılaştırma yapmadan önce her bir grubun <strong>Normal dağılım varsayımını</strong> sağlayıp sağlamadığı test edilmelidir. Normallik sağlanmamalı ki parametrik olmayan testler uygulanabilsin.</p>
+<blockquote class="blockquote">
+<p><strong>Kural:</strong> <span class="math inline">\(n &lt; 50\)</span> ise <strong>Shapiro-Wilk</strong> testi, <span class="math inline">\(n &gt; 50\)</span> ise <strong>Lilliefors düzeltmeli Kolmogorov-Smirnov</strong> testi esas alınır.</p>
+</blockquote>
+<p>Veri kümesinde her bir grupta <span class="math inline">\(n = 25 &lt; 50\)</span> gözlem bulunduğundan esas normallik testi olarak <strong>Shapiro-Wilk testi</strong> yorumlanacak; ayrıca destekleyici olarak Lilliefors düzeltmeli K-S testi (<code>lillie.test</code>) ile histogram ve Q-Q grafikleri de sunulacaktır.</p>
+<p><strong>Normallik Hipotezleri (Her bir grup için ayrı ayrı):</strong></p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: Verilerin dağılımı ile Normal dağılım arasında fark yoktur.</li>
+<li><span class="math inline">\(H_1\)</span>: Verilerin dağılımı ile Normal dağılım arasında fark vardır.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Shapiro-Wilk Normallik Testleri (n = 25 &lt; 50)</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>sw_2000 <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(tfr_2000)</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>sw_2010 <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(tfr_2010)</span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>sw_2020 <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(tfr_2020)</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>sw_2000</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  tfr_2000
+W = 0.82475, p-value = 0.0006059</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>sw_2010</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  tfr_2010
+W = 0.78663, p-value = 0.0001372</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>sw_2020</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  tfr_2020
+W = 0.79436, p-value = 0.0001833</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb23"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Destekleyici olarak Lilliefors düzeltmeli K-S Testleri</span></span>
+<span id="cb23-2"><a href="#cb23-2" aria-hidden="true" tabindex="-1"></a>lil_2000 <span class="ot">&lt;-</span> <span class="fu">lillie.test</span>(tfr_2000)</span>
+<span id="cb23-3"><a href="#cb23-3" aria-hidden="true" tabindex="-1"></a>lil_2010 <span class="ot">&lt;-</span> <span class="fu">lillie.test</span>(tfr_2010)</span>
+<span id="cb23-4"><a href="#cb23-4" aria-hidden="true" tabindex="-1"></a>lil_2020 <span class="ot">&lt;-</span> <span class="fu">lillie.test</span>(tfr_2020)</span>
+<span id="cb23-5"><a href="#cb23-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb23-6"><a href="#cb23-6" aria-hidden="true" tabindex="-1"></a>lil_2000</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  tfr_2000
+D = 0.24147, p-value = 0.0006077</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb25"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a>lil_2010</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  tfr_2010
+D = 0.25771, p-value = 0.0001618</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb27"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb27-1"><a href="#cb27-1" aria-hidden="true" tabindex="-1"></a>lil_2020</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  tfr_2020
+D = 0.26328, p-value = 0.0001004</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb29"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Normallik testleri özet tablosu</span></span>
+<span id="cb29-2"><a href="#cb29-2" aria-hidden="true" tabindex="-1"></a>normallik_tablo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb29-3"><a href="#cb29-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Grup =</span> <span class="fu">c</span>(<span class="st">"TFR_2000"</span>, <span class="st">"TFR_2010"</span>, <span class="st">"TFR_2020"</span>),</span>
+<span id="cb29-4"><a href="#cb29-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">c</span>(<span class="dv">25</span>, <span class="dv">25</span>, <span class="dv">25</span>),</span>
+<span id="cb29-5"><a href="#cb29-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Shapiro_W =</span> <span class="fu">c</span>(sw_2000<span class="sc">$</span>statistic, sw_2010<span class="sc">$</span>statistic, sw_2020<span class="sc">$</span>statistic),</span>
+<span id="cb29-6"><a href="#cb29-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Shapiro_p =</span> <span class="fu">c</span>(sw_2000<span class="sc">$</span>p.value, sw_2010<span class="sc">$</span>p.value, sw_2020<span class="sc">$</span>p.value),</span>
+<span id="cb29-7"><a href="#cb29-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Lilliefors_D =</span> <span class="fu">c</span>(lil_2000<span class="sc">$</span>statistic, lil_2010<span class="sc">$</span>statistic, lil_2020<span class="sc">$</span>statistic),</span>
+<span id="cb29-8"><a href="#cb29-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Lilliefors_p =</span> <span class="fu">c</span>(lil_2000<span class="sc">$</span>p.value, lil_2010<span class="sc">$</span>p.value, lil_2020<span class="sc">$</span>p.value)</span>
+<span id="cb29-9"><a href="#cb29-9" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb29-10"><a href="#cb29-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb29-11"><a href="#cb29-11" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(normallik_tablo, <span class="at">digits =</span> <span class="dv">5</span>,</span>
+<span id="cb29-12"><a href="#cb29-12" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Grup"</span>, <span class="st">"n"</span>, <span class="st">"Shapiro-Wilk (W)"</span>, <span class="st">"Shapiro-Wilk (p)"</span>, <span class="st">"Lilliefors (D)"</span>, <span class="st">"Lilliefors (p)"</span>),</span>
+<span id="cb29-13"><a href="#cb29-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"TFR Grupları İçin Normallik Testi Sonuçları"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>TFR Grupları İçin Normallik Testi Sonuçları</caption>
+<colgroup>
+<col style="width: 11%">
+<col style="width: 3%">
+<col style="width: 22%">
+<col style="width: 22%">
+<col style="width: 19%">
+<col style="width: 19%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Grup</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">Shapiro-Wilk (W)</th>
+<th style="text-align: right;">Shapiro-Wilk (p)</th>
+<th style="text-align: right;">Lilliefors (D)</th>
+<th style="text-align: right;">Lilliefors (p)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TFR_2000</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0.82475</td>
+<td style="text-align: right;">0.00061</td>
+<td style="text-align: right;">0.24147</td>
+<td style="text-align: right;">0.00061</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TFR_2010</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0.78663</td>
+<td style="text-align: right;">0.00014</td>
+<td style="text-align: right;">0.25771</td>
+<td style="text-align: right;">0.00016</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TFR_2020</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">0.79436</td>
+<td style="text-align: right;">0.00018</td>
+<td style="text-align: right;">0.26328</td>
+<td style="text-align: right;">0.00010</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p>Normallik durumunu görsel olarak da incelemek için her grup adına Normal dağılım eğrisi eklenmiş histogramlar ve Normal Q-Q grafikleri çizdirilmiştir:</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb30"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">3</span>))</span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-3"><a href="#cb30-3" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. Satır: Histogram + Normal Dağılım Eğrisi</span></span>
+<span id="cb30-4"><a href="#cb30-4" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(tfr_2000, <span class="at">main =</span> <span class="st">"TFR_2000 Histogram"</span>, <span class="at">xlab =</span> <span class="st">"TFR (2000)"</span>, <span class="at">ylab =</span> <span class="st">"Yoğunluk"</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> <span class="st">"gray90"</span>)</span>
+<span id="cb30-5"><a href="#cb30-5" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dnorm</span>(x, <span class="fu">mean</span>(tfr_2000), <span class="fu">sd</span>(tfr_2000)), <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-6"><a href="#cb30-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-7"><a href="#cb30-7" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(tfr_2010, <span class="at">main =</span> <span class="st">"TFR_2010 Histogram"</span>, <span class="at">xlab =</span> <span class="st">"TFR (2010)"</span>, <span class="at">ylab =</span> <span class="st">"Yoğunluk"</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> <span class="st">"gray90"</span>)</span>
+<span id="cb30-8"><a href="#cb30-8" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dnorm</span>(x, <span class="fu">mean</span>(tfr_2010), <span class="fu">sd</span>(tfr_2010)), <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-9"><a href="#cb30-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-10"><a href="#cb30-10" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(tfr_2020, <span class="at">main =</span> <span class="st">"TFR_2020 Histogram"</span>, <span class="at">xlab =</span> <span class="st">"TFR (2020)"</span>, <span class="at">ylab =</span> <span class="st">"Yoğunluk"</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> <span class="st">"gray90"</span>)</span>
+<span id="cb30-11"><a href="#cb30-11" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dnorm</span>(x, <span class="fu">mean</span>(tfr_2020), <span class="fu">sd</span>(tfr_2020)), <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb30-12"><a href="#cb30-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-13"><a href="#cb30-13" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Satır: Q-Q Plot Grafikleri</span></span>
+<span id="cb30-14"><a href="#cb30-14" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(tfr_2000, <span class="at">main =</span> <span class="st">"TFR_2000 Normal Q-Q Grafiği"</span>, <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb30-15"><a href="#cb30-15" aria-hidden="true" tabindex="-1"></a><span class="fu">qqline</span>(tfr_2000, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb30-16"><a href="#cb30-16" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-17"><a href="#cb30-17" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(tfr_2010, <span class="at">main =</span> <span class="st">"TFR_2010 Normal Q-Q Grafiği"</span>, <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb30-18"><a href="#cb30-18" aria-hidden="true" tabindex="-1"></a><span class="fu">qqline</span>(tfr_2010, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb30-19"><a href="#cb30-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb30-20"><a href="#cb30-20" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(tfr_2020, <span class="at">main =</span> <span class="st">"TFR_2020 Normal Q-Q Grafiği"</span>, <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb30-21"><a href="#cb30-21" aria-hidden="true" tabindex="-1"></a><span class="fu">qqline</span>(tfr_2020, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/figure-html/normallik_grafikleri-1.png" class="img-fluid figure-img" width="960"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb31"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Normallik Testlerinin ve Grafiklerinin Yorumu:</strong></p>
+<ul>
+<li>Bu veride her grup için gözlem sayısı <span class="math inline">\(n = 25 &lt; 50\)</span> olduğu için <strong>Shapiro-Wilk testi</strong> sonuçlarına bakılmalıdır:
+<ul>
+<li><strong>TFR_2000</strong> için Shapiro-Wilk testi <span class="math inline">\(p\)</span> değeri $= 6.1^{-4} &lt; 0.05$ olduğundan <span class="math inline">\(H_0\)</span> reddedilir.</li>
+<li><strong>TFR_2010</strong> için Shapiro-Wilk testi <span class="math inline">\(p\)</span> değeri $= 1.4^{-4} &lt; 0.05$ olduğundan <span class="math inline">\(H_0\)</span> reddedilir.</li>
+<li><strong>TFR_2020</strong> için Shapiro-Wilk testi <span class="math inline">\(p\)</span> değeri $= 1.8^{-4} &lt; 0.05$ olduğundan <span class="math inline">\(H_0\)</span> reddedilir.</li>
+<li>(Benzer şekilde Lilliefors testi için de tüm gruplarda <span class="math inline">\(p &lt; 0.05\)</span> elde edilmiştir.)</li>
+</ul></li>
+<li>Histogramlardaki sağa çarpık yapı ve Normal Q-Q grafiklerinde noktaların teorik doğru boyunca sıralanmayıp özellikle üst uçta doğrudan belirgin biçimde sapması da test sonuçlarını görsel olarak doğrulamaktadır.</li>
+<li><strong>Sonuç:</strong> Her üç grup için de verilerin dağılımı ile Normal dağılım arasında fark olduğu <strong>%95 güven ile</strong> söylenebilir. Normallik varsayımı sağlanmadığı için <strong>parametrik testler (Tekrarlı Ölçümler ANOVA veya Eşleştirilmiş t-testi) uygulanamaz</strong>; bunun yerine <strong>parametrik olmayan testler</strong> (Wilcoxon İşaret Sıra Sayıları Testi ve Friedman Testi) uygulanmalıdır.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="madde-5-bağımlı-iki-örneklem-konum-testi-wilcoxon-işaret-sıra-sayıları-testi" class="level1">
+<h1>Madde 5: Bağımlı İki Örneklem Konum Testi (Wilcoxon İşaret Sıra Sayıları Testi)</h1>
+<blockquote class="blockquote">
+<p><strong>Yönerge Madde 5:</strong> <em>2’de bulduğunuz veri kümesinden herhangi iki grubu seçiniz. Veriye dair gerekli hipotezleri oluşturduktan sonra gruplar arasında konum yönünden fark olup olmadığını bağımlı iki örneklem testi (Wilcoxon İşaret Sıra Sayıları Testi) ile araştırınız.</em></p>
+</blockquote>
+<p>Bu madde kapsamında 20 yıllık dönemdeki değişimi incelemek amacıyla <strong>2000 yılı (<code>TFR_2000</code>)</strong> ve <strong>2020 yılı (<code>TFR_2020</code>)</strong> grupları seçilmiştir. Aynı 25 ülkenin iki farklı yıldaki ölçümleri söz konusu olduğundan örneklemler <strong>bağımlıdır</strong>.</p>
+<section id="fark-değerlerinin-hesaplanması-ve-normallik-testi" class="level2">
+<h2 class="anchored" data-anchor-id="fark-değerlerinin-hesaplanması-ve-normallik-testi">5.1. Fark Değerlerinin Hesaplanması ve Normallik Testi</h2>
+<p>Ders notlarımızdaki 1. ve 2. adımlar doğrultusunda öncelikle <code>fark = TFR_2000 - TFR_2020</code> değerleri hesaplanmakta ve fark değerlerinin Normal dağılıma uyup uymadığı test edilmektedir:</p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: Fark değerlerinin dağılımı ile Normal dağılım arasında fark yoktur.</li>
+<li><span class="math inline">\(H_1\)</span>: Fark değerlerinin dağılımı ile Normal dağılım arasında fark vardır.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb32"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Adım 1: Fark değerlerinin hesaplanması</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a>fark <span class="ot">&lt;-</span> tfr_veri<span class="sc">$</span>TFR_2000 <span class="sc">-</span> tfr_veri<span class="sc">$</span>TFR_2020</span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(fark)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+-0.1453  0.1570  0.5944  0.7186  1.3030  2.3799 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb34"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Adım 2: Fark değerlerinin normallik testi (n = 25 &lt; 50 -&gt; Shapiro-Wilk)</span></span>
+<span id="cb34-2"><a href="#cb34-2" aria-hidden="true" tabindex="-1"></a>sw_fark <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(fark)</span>
+<span id="cb34-3"><a href="#cb34-3" aria-hidden="true" tabindex="-1"></a>sw_fark</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  fark
+W = 0.91319, p-value = 0.03593</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb36"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb36-1"><a href="#cb36-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lillie.test</span>(fark)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  fark
+D = 0.17695, p-value = 0.04219</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb38"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Fark değerleri için Histogram ve Q-Q Grafiği</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">2</span>))</span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="fu">hist</span>(fark, <span class="at">main =</span> <span class="st">"Fark Değerleri (2000 - 2020) Histogramı"</span>, <span class="at">xlab =</span> <span class="st">"TFR_2000 - TFR_2020"</span>, <span class="at">ylab =</span> <span class="st">"Yoğunluk"</span>, <span class="at">freq =</span> <span class="cn">FALSE</span>, <span class="at">col =</span> <span class="st">"gray90"</span>)</span>
+<span id="cb38-4"><a href="#cb38-4" aria-hidden="true" tabindex="-1"></a><span class="fu">curve</span>(<span class="fu">dnorm</span>(x, <span class="fu">mean</span>(fark), <span class="fu">sd</span>(fark)), <span class="at">col =</span> <span class="st">"blue"</span>, <span class="at">lwd =</span> <span class="dv">2</span>, <span class="at">add =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb38-5"><a href="#cb38-5" aria-hidden="true" tabindex="-1"></a><span class="fu">qqnorm</span>(fark, <span class="at">main =</span> <span class="st">"Fark Değerleri Normal Q-Q Grafiği"</span>, <span class="at">pch =</span> <span class="dv">1</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span>
+<span id="cb38-6"><a href="#cb38-6" aria-hidden="true" tabindex="-1"></a><span class="fu">qqline</span>(fark, <span class="at">col =</span> <span class="st">"red"</span>, <span class="at">lwd =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/figure-html/fark_normallik-1.png" class="img-fluid figure-img" width="768"></p>
+</figure>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb39"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Fark Değerleri Normallik Yorumu:</strong> Shapiro-Wilk testi için <span class="math inline">\(p\)</span> değeri = 0.03593 &lt; 0.05 olduğundan <span class="math inline">\(H_0\)</span> reddedilir. Bu durumda fark değerlerinin dağılımı ile Normal dağılım arasında fark olduğu %95 güven ile söylenebilir. Normallik varsayımı sağlanmadığından bağımlı iki örneklem parametrik testi (bağımlı <span class="math inline">\(t\)</span>-testi) uygulanamaz; bunun yerine <strong>Wilcoxon İşaret Sıra Sayıları Testi</strong> uygulanmalıdır.</p>
+</section>
+<section id="wilcoxon-işaret-sıra-sayıları-testi" class="level2">
+<h2 class="anchored" data-anchor-id="wilcoxon-işaret-sıra-sayıları-testi">5.2. Wilcoxon İşaret Sıra Sayıları Testi</h2>
+<p><strong>Hipotezler:</strong></p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: 2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark yoktur. (<span class="math inline">\(\theta_{2000} = \theta_{2020}\)</span>)</li>
+<li><span class="math inline">\(H_1\)</span>: 2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark vardır. (<span class="math inline">\(\theta_{2000} \neq \theta_{2020}\)</span>)</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb40"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb40-1"><a href="#cb40-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Bağımlı İki Örneklem Wilcoxon İşaret Sıra Sayıları Testi</span></span>
+<span id="cb40-2"><a href="#cb40-2" aria-hidden="true" tabindex="-1"></a>wilcox_sonuc <span class="ot">&lt;-</span> <span class="fu">wilcox.test</span>(tfr_2000, tfr_2020,</span>
+<span id="cb40-3"><a href="#cb40-3" aria-hidden="true" tabindex="-1"></a>                            <span class="at">alternative =</span> <span class="st">"two.sided"</span>,</span>
+<span id="cb40-4"><a href="#cb40-4" aria-hidden="true" tabindex="-1"></a>                            <span class="at">conf.level =</span> <span class="fl">0.95</span>,</span>
+<span id="cb40-5"><a href="#cb40-5" aria-hidden="true" tabindex="-1"></a>                            <span class="at">paired =</span> <span class="cn">TRUE</span>)</span>
+<span id="cb40-6"><a href="#cb40-6" aria-hidden="true" tabindex="-1"></a>wilcox_sonuc</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Wilcoxon signed rank exact test
+
+data:  tfr_2000 and tfr_2020
+V = 314, p-value = 3.278e-06
+alternative hypothesis: true location shift is not equal to 0</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb42"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Negatif, Pozitif Sıra Sayıları ve Sıra Ortalamaları Tablosu (Di = TFR_2000 - TFR_2020 yönünde)</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>fark_di <span class="ot">&lt;-</span> tfr_2000 <span class="sc">-</span> tfr_2020</span>
+<span id="cb42-3"><a href="#cb42-3" aria-hidden="true" tabindex="-1"></a>sifir_olmayan <span class="ot">&lt;-</span> fark_di[fark_di <span class="sc">!=</span> <span class="dv">0</span>]</span>
+<span id="cb42-4"><a href="#cb42-4" aria-hidden="true" tabindex="-1"></a>siralar <span class="ot">&lt;-</span> <span class="fu">rank</span>(<span class="fu">abs</span>(sifir_olmayan))</span>
+<span id="cb42-5"><a href="#cb42-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-6"><a href="#cb42-6" aria-hidden="true" tabindex="-1"></a>poz_indeks <span class="ot">&lt;-</span> <span class="fu">which</span>(sifir_olmayan <span class="sc">&gt;</span> <span class="dv">0</span>)</span>
+<span id="cb42-7"><a href="#cb42-7" aria-hidden="true" tabindex="-1"></a>neg_indeks <span class="ot">&lt;-</span> <span class="fu">which</span>(sifir_olmayan <span class="sc">&lt;</span> <span class="dv">0</span>)</span>
+<span id="cb42-8"><a href="#cb42-8" aria-hidden="true" tabindex="-1"></a>esit_sayi <span class="ot">&lt;-</span> <span class="fu">sum</span>(fark_di <span class="sc">==</span> <span class="dv">0</span>)</span>
+<span id="cb42-9"><a href="#cb42-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-10"><a href="#cb42-10" aria-hidden="true" tabindex="-1"></a>wilcox_sira_tablo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb42-11"><a href="#cb42-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Grubu =</span> <span class="fu">c</span>(<span class="st">"Pozitif Sıralar (TFR_2000 &gt; TFR_2020) [T_H+]"</span>,</span>
+<span id="cb42-12"><a href="#cb42-12" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Negatif Sıralar (TFR_2000 &lt; TFR_2020) [T_H-]"</span>,</span>
+<span id="cb42-13"><a href="#cb42-13" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Eşitlikler (TFR_2000 = TFR_2020)"</span>,</span>
+<span id="cb42-14"><a href="#cb42-14" aria-hidden="true" tabindex="-1"></a>                 <span class="st">"Toplam"</span>),</span>
+<span id="cb42-15"><a href="#cb42-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">N =</span> <span class="fu">c</span>(<span class="fu">length</span>(poz_indeks), <span class="fu">length</span>(neg_indeks), esit_sayi, <span class="fu">length</span>(fark_di)),</span>
+<span id="cb42-16"><a href="#cb42-16" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Ortalamasi =</span> <span class="fu">c</span>(<span class="fu">mean</span>(siralar[poz_indeks]), <span class="fu">mean</span>(siralar[neg_indeks]), <span class="cn">NA</span>, <span class="cn">NA</span>),</span>
+<span id="cb42-17"><a href="#cb42-17" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Toplami =</span> <span class="fu">c</span>(<span class="fu">sum</span>(siralar[poz_indeks]), <span class="fu">sum</span>(siralar[neg_indeks]), <span class="cn">NA</span>, <span class="cn">NA</span>)</span>
+<span id="cb42-18"><a href="#cb42-18" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb42-19"><a href="#cb42-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb42-20"><a href="#cb42-20" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(wilcox_sira_tablo, <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb42-21"><a href="#cb42-21" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Sıra Grubu"</span>, <span class="st">"N"</span>, <span class="st">"Sıra Ortalaması"</span>, <span class="st">"Sıra Toplamı"</span>),</span>
+<span id="cb42-22"><a href="#cb42-22" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Wilcoxon İşaret Sıra Sayıları Testi Sıra Özeti (TFR_2020 vs TFR_2000)"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Wilcoxon İşaret Sıra Sayıları Testi Sıra Özeti (TFR_2020 vs TFR_2000)</caption>
+<colgroup>
+<col style="width: 58%">
+<col style="width: 3%">
+<col style="width: 20%">
+<col style="width: 16%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sıra Grubu</th>
+<th style="text-align: right;">N</th>
+<th style="text-align: right;">Sıra Ortalaması</th>
+<th style="text-align: right;">Sıra Toplamı</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Pozitif Sıralar (TFR_2000 &gt; TFR_2020) [T_H+]</td>
+<td style="text-align: right;">23</td>
+<td style="text-align: right;">13.65</td>
+<td style="text-align: right;">314</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Negatif Sıralar (TFR_2000 &lt; TFR_2020) [T_H-]</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">5.50</td>
+<td style="text-align: right;">11</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">Eşitlikler (TFR_2000 = TFR_2020)</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">Toplam</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">NA</td>
+<td style="text-align: right;">NA</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Wilcoxon İşaret Sıra Sayıları Testi Yorumu:</strong></p>
+<ul>
+<li>Bağımlı iki örneklem Wilcoxon İşaret Sıra Sayıları Testi için test istatistiği <span class="math inline">\(V\)</span> = 314 ve <span class="math inline">\(p\)</span> değeri <span class="math inline">\(=\)</span> 3.278e-06 <span class="math inline">\(&lt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> reddedilir.</li>
+<li>Bu durumda seçilen 25 ülkenin <strong>2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark olduğu %95 güven ile söylenebilir</strong>.</li>
+<li>Sıra tablosu incelendiğinde, 25 ülkenin <strong>2 tanesinde</strong> 2020 yılı TFR değerinin 2000 yılına kıyasla azaldığı (Negatif Sıralar, sıra toplamı = 11), yalnızca <strong>23 ülkelerde</strong> (Almanya ve İsveç) artış görüldüğü (Pozitif Sıralar, sıra toplamı = 314) izlenmektedir. Bu sonuç, 2000’den 2020’ye doğru küresel ölçekte doğurganlık hızlarında istatistiksel olarak anlamlı bir düşüş yaşandığını ortaya koymaktadır.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="madde-7-bağımlı-k-örneklem-konum-testi-friedman-testi-ve-post-hoc-analizi" class="level1">
+<h1>Madde 7: Bağımlı k Örneklem Konum Testi (Friedman Testi ve Post-Hoc Analizi)</h1>
+<blockquote class="blockquote">
+<p><strong>Yönerge Madde 7:</strong> <em>2’deki veri kümesi için konum yönünden gruplar arasında fark olup olmadığını gerekli hipotezleri oluşturduktan sonra k örneklem konum testi (Friedman Testi) ile araştırınız. Gruplar arasında fark bulduğunuz takdirde, farkın hangi gruplardan kaynaklandığını bulmak için Post-Hoc testlerinden birini uygulayınız.</em></p>
+</blockquote>
+<section id="friedman-testi" class="level2">
+<h2 class="anchored" data-anchor-id="friedman-testi">7.1. Friedman Testi</h2>
+<p>Madde 2’de tüm grupların (<code>TFR_2000</code>, <code>TFR_2010</code>, <code>TFR_2020</code>) normal dağılmadığı (<span class="math inline">\(p &lt; 0.05\)</span>) gösterildiğinden, bağımlı <span class="math inline">\(k=3\)</span> grup arasındaki konum farkı parametrik olmayan <strong>Friedman Testi</strong> ile araştırılmalıdır.</p>
+<p><strong>Hipotezler:</strong></p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: Üç farklı ölçüm yılı (2000, 2010 ve 2020) arasında Toplam Doğurganlık Hızı (TFR) değerleri bakımından fark yoktur.</li>
+<li><span class="math inline">\(H_1\)</span>: Üç farklı ölçüm yılı arasında Toplam Doğurganlık Hızı (TFR) değerleri bakımından fark vardır (en az iki yıl farklıdır).</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb43"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Friedman Testi (blok değişkeni: Ülke, grup değişkeni: Yıl)</span></span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a>friedman_sonuc <span class="ot">&lt;-</span> <span class="fu">friedman.test</span>(TFR <span class="sc">~</span> Yil <span class="sc">|</span> Ulke, <span class="at">data =</span> tfr_uzun)</span>
+<span id="cb43-3"><a href="#cb43-3" aria-hidden="true" tabindex="-1"></a>friedman_sonuc</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Friedman rank sum test
+
+data:  TFR and Yil and Ulke
+Friedman chi-squared = 29.36, df = 2, p-value = 4.213e-07</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb45"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Her ülke (blok) içinde yılların sıra sayılarının ve sıra ortalamalarının hesaplanması</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a>tfr_matris <span class="ot">&lt;-</span> <span class="fu">as.matrix</span>(tfr_veri[, <span class="fu">c</span>(<span class="st">"TFR_2000"</span>, <span class="st">"TFR_2010"</span>, <span class="st">"TFR_2020"</span>)])</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a>blok_siralari <span class="ot">&lt;-</span> <span class="fu">t</span>(<span class="fu">apply</span>(tfr_matris, <span class="dv">1</span>, rank))</span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a>friedman_sira_tablo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Yil =</span> <span class="fu">c</span>(<span class="st">"TFR_2000"</span>, <span class="st">"TFR_2010"</span>, <span class="st">"TFR_2020"</span>),</span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">c</span>(<span class="fu">nrow</span>(blok_siralari), <span class="fu">nrow</span>(blok_siralari), <span class="fu">nrow</span>(blok_siralari)),</span>
+<span id="cb45-8"><a href="#cb45-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Ortalamasi =</span> <span class="fu">colMeans</span>(blok_siralari),</span>
+<span id="cb45-9"><a href="#cb45-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Toplami =</span> <span class="fu">colSums</span>(blok_siralari),</span>
+<span id="cb45-10"><a href="#cb45-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Medyan_TFR =</span> <span class="fu">c</span>(<span class="fu">median</span>(tfr_2000), <span class="fu">median</span>(tfr_2010), <span class="fu">median</span>(tfr_2020))</span>
+<span id="cb45-11"><a href="#cb45-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb45-12"><a href="#cb45-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb45-13"><a href="#cb45-13" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(friedman_sira_tablo, <span class="at">digits =</span> <span class="dv">3</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb45-14"><a href="#cb45-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Ölçüm Yılı"</span>, <span class="st">"n (Blok)"</span>, <span class="st">"Sıra Ortalaması (Mean Rank)"</span>, <span class="st">"Sıra Toplamı"</span>, <span class="st">"Medyan TFR"</span>),</span>
+<span id="cb45-15"><a href="#cb45-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Friedman Testi İçin Yıllara Göre Sıra Ortalamaları ve Medyan Değerleri"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Friedman Testi İçin Yıllara Göre Sıra Ortalamaları ve Medyan Değerleri</caption>
+<colgroup>
+<col style="width: 15%">
+<col style="width: 12%">
+<col style="width: 38%">
+<col style="width: 18%">
+<col style="width: 15%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Ölçüm Yılı</th>
+<th style="text-align: right;">n (Blok)</th>
+<th style="text-align: right;">Sıra Ortalaması (Mean Rank)</th>
+<th style="text-align: right;">Sıra Toplamı</th>
+<th style="text-align: right;">Medyan TFR</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TFR_2000</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2.52</td>
+<td style="text-align: right;">63</td>
+<td style="text-align: right;">2.414</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TFR_2010</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">2.36</td>
+<td style="text-align: right;">59</td>
+<td style="text-align: right;">2.192</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TFR_2020</td>
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">1.12</td>
+<td style="text-align: right;">28</td>
+<td style="text-align: right;">1.768</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Friedman Testi Yorumu:</strong></p>
+<ul>
+<li>Friedman testi sonucunda <span class="math inline">\(\chi^2 =\)</span> 29.36, serbestlik derecesi $sd =$2 ve <span class="math inline">\(p\)</span> değeri = 4.213e-07 <span class="math inline">\(&lt; 0.05\)</span> elde edildiğinden <span class="math inline">\(H_0\)</span> reddedilir.</li>
+<li>Bu durumda <strong>üç ölçüm yılı (2000, 2010, 2020) arasında Toplam Doğurganlık Hızı (TFR) bakımından fark olduğu %95 güven ile söylenebilir</strong>.</li>
+<li>Fark bulunduğundan, bu farkın hangi yıl çiftlerinden kaynaklandığını belirlemek için <strong>Post-Hoc (çoklu karşılaştırma) testleri</strong> uygulanacaktır.</li>
+</ul>
+</section>
+<section id="friedman-post-hoc-çoklu-karşılaştırma-analizi" class="level2">
+<h2 class="anchored" data-anchor-id="friedman-post-hoc-çoklu-karşılaştırma-analizi">7.2. Friedman Post-Hoc (Çoklu Karşılaştırma) Analizi</h2>
+<p>Friedman testi için <strong>Nemenyi Post-Hoc ikili karşılaştırma testi</strong> (sıra toplamları farkına dayalı Studentized range <span class="math inline">\(q\)</span> istatistiği ve düzeltilmiş <span class="math inline">\(p\)</span>-değerleri) uygulanmıştır.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb46"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Friedman - Nemenyi Post-Hoc İkili Karşılaştırma Testi</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a>n_blok <span class="ot">&lt;-</span> <span class="fu">nrow</span>(blok_siralari)</span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a>k_grup <span class="ot">&lt;-</span> <span class="fu">ncol</span>(blok_siralari)</span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a>R_toplam <span class="ot">&lt;-</span> <span class="fu">colSums</span>(blok_siralari)</span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a>se_nemenyi <span class="ot">&lt;-</span> <span class="fu">sqrt</span>(n_blok <span class="sc">*</span> k_grup <span class="sc">*</span> (k_grup <span class="sc">+</span> <span class="dv">1</span>) <span class="sc">/</span> <span class="dv">12</span>)</span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-7"><a href="#cb46-7" aria-hidden="true" tabindex="-1"></a>ciftler <span class="ot">&lt;-</span> <span class="fu">combn</span>(<span class="fu">colnames</span>(blok_siralari), <span class="dv">2</span>)</span>
+<span id="cb46-8"><a href="#cb46-8" aria-hidden="true" tabindex="-1"></a>nemenyi_tablo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb46-9"><a href="#cb46-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Karsilastirma =</span> <span class="fu">character</span>(),</span>
+<span id="cb46-10"><a href="#cb46-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Toplam_Farki =</span> <span class="fu">numeric</span>(),</span>
+<span id="cb46-11"><a href="#cb46-11" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sira_Ort_Farki =</span> <span class="fu">numeric</span>(),</span>
+<span id="cb46-12"><a href="#cb46-12" aria-hidden="true" tabindex="-1"></a>  <span class="at">q_Istatistigi =</span> <span class="fu">numeric</span>(),</span>
+<span id="cb46-13"><a href="#cb46-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_Degeri =</span> <span class="fu">numeric</span>(),</span>
+<span id="cb46-14"><a href="#cb46-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">Karar =</span> <span class="fu">character</span>(),</span>
+<span id="cb46-15"><a href="#cb46-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">stringsAsFactors =</span> <span class="cn">FALSE</span></span>
+<span id="cb46-16"><a href="#cb46-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb46-17"><a href="#cb46-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-18"><a href="#cb46-18" aria-hidden="true" tabindex="-1"></a><span class="cf">for</span> (i <span class="cf">in</span> <span class="dv">1</span><span class="sc">:</span><span class="fu">ncol</span>(ciftler)) {</span>
+<span id="cb46-19"><a href="#cb46-19" aria-hidden="true" tabindex="-1"></a>  g1 <span class="ot">&lt;-</span> ciftler[<span class="dv">1</span>, i]</span>
+<span id="cb46-20"><a href="#cb46-20" aria-hidden="true" tabindex="-1"></a>  g2 <span class="ot">&lt;-</span> ciftler[<span class="dv">2</span>, i]</span>
+<span id="cb46-21"><a href="#cb46-21" aria-hidden="true" tabindex="-1"></a>  fark_R <span class="ot">&lt;-</span> R_toplam[g1] <span class="sc">-</span> R_toplam[g2]</span>
+<span id="cb46-22"><a href="#cb46-22" aria-hidden="true" tabindex="-1"></a>  q_val <span class="ot">&lt;-</span> <span class="fu">abs</span>(fark_R) <span class="sc">/</span> se_nemenyi</span>
+<span id="cb46-23"><a href="#cb46-23" aria-hidden="true" tabindex="-1"></a>  p_val <span class="ot">&lt;-</span> <span class="fu">ptukey</span>(q_val, <span class="at">nmeans =</span> k_grup, <span class="at">df =</span> <span class="cn">Inf</span>, <span class="at">lower.tail =</span> <span class="cn">FALSE</span>)</span>
+<span id="cb46-24"><a href="#cb46-24" aria-hidden="true" tabindex="-1"></a>  karar <span class="ot">&lt;-</span> <span class="fu">ifelse</span>(p_val <span class="sc">&lt;</span> <span class="fl">0.05</span>, <span class="st">"H0 Red (Fark Var)"</span>, <span class="st">"H0 Reddedilemez (Fark Yok)"</span>)</span>
+<span id="cb46-25"><a href="#cb46-25" aria-hidden="true" tabindex="-1"></a>  nemenyi_tablo <span class="ot">&lt;-</span> <span class="fu">rbind</span>(nemenyi_tablo, <span class="fu">data.frame</span>(</span>
+<span id="cb46-26"><a href="#cb46-26" aria-hidden="true" tabindex="-1"></a>    <span class="at">Karsilastirma =</span> <span class="fu">paste</span>(g1, <span class="st">"-"</span>, g2),</span>
+<span id="cb46-27"><a href="#cb46-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">Sira_Toplam_Farki =</span> fark_R,</span>
+<span id="cb46-28"><a href="#cb46-28" aria-hidden="true" tabindex="-1"></a>    <span class="at">Sira_Ort_Farki =</span> fark_R <span class="sc">/</span> n_blok,</span>
+<span id="cb46-29"><a href="#cb46-29" aria-hidden="true" tabindex="-1"></a>    <span class="at">q_Istatistigi =</span> q_val,</span>
+<span id="cb46-30"><a href="#cb46-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">p_Degeri =</span> p_val,</span>
+<span id="cb46-31"><a href="#cb46-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">Karar =</span> karar</span>
+<span id="cb46-32"><a href="#cb46-32" aria-hidden="true" tabindex="-1"></a>  ))</span>
+<span id="cb46-33"><a href="#cb46-33" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb46-34"><a href="#cb46-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-35"><a href="#cb46-35" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(nemenyi_tablo, <span class="at">digits =</span> <span class="dv">5</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb46-36"><a href="#cb46-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Karşılaştırma"</span>, <span class="st">"Sıra Toplam Farkı"</span>, <span class="st">"Sıra Ort. Farkı"</span>, <span class="st">"q İstatistiği"</span>, <span class="st">"Adj. p Değeri"</span>, <span class="st">"Karar (α = 0.05)"</span>),</span>
+<span id="cb46-37"><a href="#cb46-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Friedman Testi Sonrası Nemenyi Post-Hoc Çoklu Karşılaştırma Sonuçları"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Friedman Testi Sonrası Nemenyi Post-Hoc Çoklu Karşılaştırma Sonuçları</caption>
+<colgroup>
+<col style="width: 18%">
+<col style="width: 16%">
+<col style="width: 14%">
+<col style="width: 12%">
+<col style="width: 12%">
+<col style="width: 24%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Karşılaştırma</th>
+<th style="text-align: right;">Sıra Toplam Farkı</th>
+<th style="text-align: right;">Sıra Ort. Farkı</th>
+<th style="text-align: right;">q İstatistiği</th>
+<th style="text-align: right;">Adj. p Değeri</th>
+<th style="text-align: left;">Karar (α = 0.05)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">TFR_2000 - TFR_2010</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.16</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.83836</td>
+<td style="text-align: left;">H0 Reddedilemez (Fark Yok)</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">TFR_2000 - TFR_2020</td>
+<td style="text-align: right;">35</td>
+<td style="text-align: right;">1.40</td>
+<td style="text-align: right;">7.0</td>
+<td style="text-align: right;">0.00000</td>
+<td style="text-align: left;">H0 Red (Fark Var)</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">TFR_2010 - TFR_2020</td>
+<td style="text-align: right;">31</td>
+<td style="text-align: right;">1.24</td>
+<td style="text-align: right;">6.2</td>
+<td style="text-align: right;">0.00003</td>
+<td style="text-align: left;">H0 Red (Fark Var)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Post-Hoc Çoklu Karşılaştırma Yorumu:</strong></p>
+<ul>
+<li>Nemenyi Post-Hoc testi sonuçlarına göre:
+<ul>
+<li><strong>2000 ve 2010 yılları</strong> karşılaştırması için <span class="math inline">\(p\)</span> değeri = 0.8384<span class="math inline">\(&gt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> reddedilemez. 2000 ile 2010 yılları arasında istatistiksel olarak anlamlı bir fark olmadığı %95 güven ile söylenebilir.</li>
+<li><strong>2000 ve 2020 yılları</strong> karşılaştırması için <span class="math inline">\(p\)</span> değeri = 2.22e-06 <span class="math inline">\(&lt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> reddedilir.</li>
+<li><strong>2010 ve 2020 yılları</strong> karşılaştırması için <span class="math inline">\(p\)</span> değeri = 3.47e-05 <span class="math inline">\(&lt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> reddedilir (<code>2020</code>yılı<code>b</code> grubunda yer alarak diğer iki yıldan anlamlı biçimde ayrışmaktadır).</li>
+</ul></li>
+<li>Sonuç olarak, üç yıl/grup arasındaki genel farkın <strong>2020 yılındaki belirgin doğurganlık düşüşünden</strong> (<code>2000</code>–<code>2020</code> ve <code>2010</code>–<code>2020</code> farklarından) kaynaklandığı %95 güven ile söylenebilir.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="madde-8-eğilim-trend-analizi-mann-kendall-testi" class="level1">
+<h1>Madde 8: Eğilim (Trend) Analizi — Mann-Kendall Testi</h1>
+<blockquote class="blockquote">
+<p><strong>Yönerge Madde 8:</strong> <em>Eğilim testi için uygun bir veri kümesi bulup Mann-Kendall testini uygulayınız.</em></p>
+</blockquote>
+<p>Bu madde kapsamında Türkiye’nin (<code>"TUR"</code>) <strong>1950–2020</strong> yılları arasındaki yıllık <strong>Toplam Nüfus</strong> (<code>TPopulation1July</code>, bin kişi cinsinden) zaman serisi verisi incelenmektedir.</p>
+<section id="zaman-serisinin-hazırlanması-özet-istatistikler-ve-grafiksel-gösterim" class="level2">
+<h2 class="anchored" data-anchor-id="zaman-serisinin-hazırlanması-özet-istatistikler-ve-grafiksel-gösterim">8.1. Zaman Serisinin Hazırlanması, Özet İstatistikler ve Grafiksel Gösterim</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb47"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb47-1"><a href="#cb47-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Türkiye'nin 1950-2020 yılları arasındaki toplam nüfus verisinin filtrelenmesi</span></span>
+<span id="cb47-2"><a href="#cb47-2" aria-hidden="true" tabindex="-1"></a>tur_nufus <span class="ot">&lt;-</span> veri_tabani <span class="sc">%&gt;%</span></span>
+<span id="cb47-3"><a href="#cb47-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(ISO3_code <span class="sc">==</span> <span class="st">"TUR"</span>, Time <span class="sc">&gt;=</span> <span class="dv">1950</span>, Time <span class="sc">&lt;=</span> <span class="dv">2020</span>) <span class="sc">%&gt;%</span></span>
+<span id="cb47-4"><a href="#cb47-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">select</span>(<span class="at">Yil =</span> Time, <span class="at">Ulke =</span> Location, <span class="at">Nufus_Bin =</span> TPopulation1July) <span class="sc">%&gt;%</span></span>
+<span id="cb47-5"><a href="#cb47-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(Yil)</span>
+<span id="cb47-6"><a href="#cb47-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb47-7"><a href="#cb47-7" aria-hidden="true" tabindex="-1"></a><span class="fu">head</span>(tur_nufus, <span class="dv">5</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["Yil"],"name":[1],"type":["int"],"align":["right"]},{"label":["Ulke"],"name":[2],"type":["chr"],"align":["left"]},{"label":["Nufus_Bin"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"1950","2":"Türkiye","3":"21021.14","_rn_":"1"},{"1":"1951","2":"Türkiye","3":"21643.88","_rn_":"2"},{"1":"1952","2":"Türkiye","3":"22290.09","_rn_":"3"},{"1":"1953","2":"Türkiye","3":"22958.55","_rn_":"4"},{"1":"1954","2":"Türkiye","3":"23636.11","_rn_":"5"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb48"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb48-1"><a href="#cb48-1" aria-hidden="true" tabindex="-1"></a><span class="fu">tail</span>(tur_nufus, <span class="dv">5</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div data-pagedtable="false">
+  <script data-pagedtable-source="" type="application/json">
+{"columns":[{"label":[""],"name":["_rn_"],"type":[""],"align":["left"]},{"label":["Yil"],"name":[1],"type":["int"],"align":["right"]},{"label":["Ulke"],"name":[2],"type":["chr"],"align":["left"]},{"label":["Nufus_Bin"],"name":[3],"type":["dbl"],"align":["right"]}],"data":[{"1":"2016","2":"Türkiye","3":"81652.09","_rn_":"67"},{"1":"2017","2":"Türkiye","3":"83083.66","_rn_":"68"},{"1":"2018","2":"Türkiye","3":"84415.97","_rn_":"69"},{"1":"2019","2":"Türkiye","3":"85357.67","_rn_":"70"},{"1":"2020","2":"Türkiye","3":"86091.69","_rn_":"71"}],"options":{"columns":{"min":{},"max":[10]},"rows":{"min":[10],"max":[10]},"pages":{}}}
+  </script>
+</div>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb49"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb49-1"><a href="#cb49-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Özetleyici istatistikler</span></span>
+<span id="cb49-2"><a href="#cb49-2" aria-hidden="true" tabindex="-1"></a><span class="fu">summary</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>   Min. 1st Qu.  Median    Mean 3rd Qu.    Max. 
+  21021   34486   50687   51261   67440   86092 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb51"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb51-1"><a href="#cb51-1" aria-hidden="true" tabindex="-1"></a>nufus_ozet <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb51-2"><a href="#cb51-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">n_Yil =</span> <span class="fu">nrow</span>(tur_nufus),</span>
+<span id="cb51-3"><a href="#cb51-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Baslangic_1950 =</span> tur_nufus<span class="sc">$</span>Nufus_Bin[<span class="dv">1</span>],</span>
+<span id="cb51-4"><a href="#cb51-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">Bitis_2020 =</span> tur_nufus<span class="sc">$</span>Nufus_Bin[<span class="fu">nrow</span>(tur_nufus)],</span>
+<span id="cb51-5"><a href="#cb51-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ortalama =</span> <span class="fu">mean</span>(tur_nufus<span class="sc">$</span>Nufus_Bin),</span>
+<span id="cb51-6"><a href="#cb51-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Ortanca =</span> <span class="fu">median</span>(tur_nufus<span class="sc">$</span>Nufus_Bin),</span>
+<span id="cb51-7"><a href="#cb51-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Std_Sapma =</span> <span class="fu">sd</span>(tur_nufus<span class="sc">$</span>Nufus_Bin),</span>
+<span id="cb51-8"><a href="#cb51-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Carpiklik =</span> <span class="fu">Skew</span>(tur_nufus<span class="sc">$</span>Nufus_Bin),</span>
+<span id="cb51-9"><a href="#cb51-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">Basiklik =</span> <span class="fu">Kurt</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span>
+<span id="cb51-10"><a href="#cb51-10" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb51-11"><a href="#cb51-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb51-12"><a href="#cb51-12" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(nufus_ozet, <span class="at">digits =</span> <span class="dv">2</span>,</span>
+<span id="cb51-13"><a href="#cb51-13" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Gözlem (Yıl)"</span>, <span class="st">"1950 Nüfusu (Bin)"</span>, <span class="st">"2020 Nüfusu (Bin)"</span>, <span class="st">"Ortalama"</span>, <span class="st">"Ortanca"</span>, <span class="st">"Std. Sapma"</span>, <span class="st">"Çarpıklık"</span>, <span class="st">"Basıklık"</span>),</span>
+<span id="cb51-14"><a href="#cb51-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Türkiye Toplam Nüfus Zaman Serisi (1950–2020) Özet İstatistikleri"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Türkiye Toplam Nüfus Zaman Serisi (1950–2020) Özet İstatistikleri</caption>
+<colgroup>
+<col style="width: 13%">
+<col style="width: 18%">
+<col style="width: 18%">
+<col style="width: 9%">
+<col style="width: 9%">
+<col style="width: 11%">
+<col style="width: 10%">
+<col style="width: 9%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">Gözlem (Yıl)</th>
+<th style="text-align: right;">1950 Nüfusu (Bin)</th>
+<th style="text-align: right;">2020 Nüfusu (Bin)</th>
+<th style="text-align: right;">Ortalama</th>
+<th style="text-align: right;">Ortanca</th>
+<th style="text-align: right;">Std. Sapma</th>
+<th style="text-align: right;">Çarpıklık</th>
+<th style="text-align: right;">Basıklık</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">21021.14</td>
+<td style="text-align: right;">86091.69</td>
+<td style="text-align: right;">51261.13</td>
+<td style="text-align: right;">50687.11</td>
+<td style="text-align: right;">19181.92</td>
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">-1.25</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb52"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb52-1"><a href="#cb52-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Zaman serisi grafiği</span></span>
+<span id="cb52-2"><a href="#cb52-2" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>(tur_nufus, <span class="fu">aes</span>(<span class="at">x =</span> Yil, <span class="at">y =</span> Nufus_Bin <span class="sc">/</span> <span class="dv">1000</span>)) <span class="sc">+</span></span>
+<span id="cb52-3"><a href="#cb52-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_line</span>(<span class="at">color =</span> <span class="st">"steelblue"</span>, <span class="at">linewidth =</span> <span class="fl">1.1</span>) <span class="sc">+</span></span>
+<span id="cb52-4"><a href="#cb52-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(<span class="at">color =</span> <span class="st">"navy"</span>, <span class="at">size =</span> <span class="fl">1.3</span>, <span class="at">alpha =</span> <span class="fl">0.7</span>) <span class="sc">+</span></span>
+<span id="cb52-5"><a href="#cb52-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(<span class="at">title =</span> <span class="st">"Türkiye Toplam Nüfusunun Yıllara Göre Değişimi (1950–2020)"</span>,</span>
+<span id="cb52-6"><a href="#cb52-6" aria-hidden="true" tabindex="-1"></a>       <span class="at">subtitle =</span> <span class="st">"Kaynak: UN World Population Prospects 2024 (1 Temmuz Tahminleri)"</span>,</span>
+<span id="cb52-7"><a href="#cb52-7" aria-hidden="true" tabindex="-1"></a>       <span class="at">x =</span> <span class="st">"Yıl"</span>,</span>
+<span id="cb52-8"><a href="#cb52-8" aria-hidden="true" tabindex="-1"></a>       <span class="at">y =</span> <span class="st">"Toplam Nüfus (Milyon Kişi)"</span>) <span class="sc">+</span></span>
+<span id="cb52-9"><a href="#cb52-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme_bw</span>()</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div>
+<figure class="figure">
+<p><img src="IST377-Parametrik-Olmayan-Istatistiksel-Yontemler-Odevi_files/figure-html/turkiye_nufus_veri-1.png" class="img-fluid figure-img" width="864"></p>
+</figure>
+</div>
+</div>
+</div>
+<p>Grafik ve özet istatistikler incelendiğinde Türkiye’nin 1950 yılında yaklaşık 21.02 milyon olan toplam nüfusunun 2020 yılında yaklaşık 86.09 milyon kişiye ulaştığı ve 71 yıllık süreçte kesintisiz bir artış eğilimi gösterdiği görülmektedir.</p>
+</section>
+<section id="normallik-ve-yöntem-seçimi-kontrolü" class="level2">
+<h2 class="anchored" data-anchor-id="normallik-ve-yöntem-seçimi-kontrolü">8.2. Normallik ve Yöntem Seçimi Kontrolü</h2>
+<p>Zaman serisinde gözlem sayısı <span class="math inline">\(n = 71 &gt; 50\)</span> olmakla birlikte, hem <strong>Shapiro-Wilk</strong> hem de <strong>Lilliefors düzeltmeli Kolmogorov-Smirnov</strong> testleri incelenmiştir. Ayrıca zaman serisi gözlemleri zamana bağlı ve ardışık bağımlı (<em>otokorelasyonlu</em>) yapıda olduğundan klasik parametrik eğilim testleri yerine sıralama temelli parametrik olmayan <strong>Mann-Kendall Eğilim Testi</strong> tercih edilmektedir.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb53"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb53-1"><a href="#cb53-1" aria-hidden="true" tabindex="-1"></a><span class="fu">shapiro.test</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Shapiro-Wilk normality test
+
+data:  tur_nufus$Nufus_Bin
+W = 0.95248, p-value = 0.009114</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb55"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb55-1"><a href="#cb55-1" aria-hidden="true" tabindex="-1"></a><span class="fu">lillie.test</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Lilliefors (Kolmogorov-Smirnov) normality test
+
+data:  tur_nufus$Nufus_Bin
+D = 0.072996, p-value = 0.4589</code></pre>
+</div>
+</div>
+<p>Shapiro-Wilk testinde <span class="math inline">\(p =\)</span> 0.0091 <span class="math inline">\(&lt; 0.05\)</span> bulunmuş olup, seri hem normallik varsayımını sağlamamakta hem de zamana göre bağımlı bir seri niteliği taşımaktadır. Bu nedenle monotonik eğilim analizi için <strong>Mann-Kendall testi</strong> ve değişim hızını ölçmek amacıyla <strong>Sen’in Eğim Tahmincisi</strong> (<em>Sen’s Slope</em>) uygulanmıştır.</p>
+</section>
+<section id="mann-kendall-eğilim-testi-ve-senin-eğim-tahmincisi" class="level2">
+<h2 class="anchored" data-anchor-id="mann-kendall-eğilim-testi-ve-senin-eğim-tahmincisi">8.3. Mann-Kendall Eğilim Testi ve Sen’in Eğim Tahmincisi</h2>
+<p><strong>Hipotezler:</strong></p>
+<ul>
+<li><span class="math inline">\(H_0\)</span>: Türkiye’nin 1950–2020 yılları arasındaki toplam nüfus zaman serisinde istatistiksel olarak anlamlı bir eğilim (trend) yoktur.</li>
+<li><span class="math inline">\(H_1\)</span>: Türkiye’nin 1950–2020 yılları arasındaki toplam nüfus zaman serisinde istatistiksel olarak anlamlı bir eğilim (trend) vardır.</li>
+</ul>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb57"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb57-1"><a href="#cb57-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1. trend paketi ile Mann-Kendall testi</span></span>
+<span id="cb57-2"><a href="#cb57-2" aria-hidden="true" tabindex="-1"></a>mk_sonuc <span class="ot">&lt;-</span> trend<span class="sc">::</span><span class="fu">mk.test</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span>
+<span id="cb57-3"><a href="#cb57-3" aria-hidden="true" tabindex="-1"></a>mk_sonuc</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Mann-Kendall trend test
+
+data:  tur_nufus$Nufus_Bin
+z = 12.33, n = 71, p-value &lt; 2.2e-16
+alternative hypothesis: true S is not equal to 0
+sample estimates:
+       S     varS      tau 
+ 2485.00 40588.33     1.00 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb59"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb59-1"><a href="#cb59-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2. Sen'in Eğim Tahmincisi (Sen's Slope - yıllık medyan artış miktarı)</span></span>
+<span id="cb59-2"><a href="#cb59-2" aria-hidden="true" tabindex="-1"></a>sen_sonuc <span class="ot">&lt;-</span> trend<span class="sc">::</span><span class="fu">sens.slope</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span>
+<span id="cb59-3"><a href="#cb59-3" aria-hidden="true" tabindex="-1"></a>sen_sonuc</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Sen's slope
+
+data:  tur_nufus$Nufus_Bin
+z = 12.33, n = 71, p-value &lt; 2.2e-16
+alternative hypothesis: true z is not equal to 0
+95 percent confidence interval:
+ 906.6674 932.1258
+sample estimates:
+Sen's slope 
+   919.6378 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb61"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb61-1"><a href="#cb61-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 3. Kendall paketi ile Mann-Kendall testi (doğrulama)</span></span>
+<span id="cb61-2"><a href="#cb61-2" aria-hidden="true" tabindex="-1"></a>Kendall<span class="sc">::</span><span class="fu">MannKendall</span>(tur_nufus<span class="sc">$</span>Nufus_Bin)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>tau = 1, 2-sided pvalue =&lt; 2.22e-16</code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb63"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb63-1"><a href="#cb63-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 4. Yıl ve Nüfus arasında Kendall Tau sıra korelasyonu (Uygulama 3 yaklaşımı)</span></span>
+<span id="cb63-2"><a href="#cb63-2" aria-hidden="true" tabindex="-1"></a><span class="fu">cor.test</span>(tur_nufus<span class="sc">$</span>Yil, tur_nufus<span class="sc">$</span>Nufus_Bin, <span class="at">method =</span> <span class="st">"kendall"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output cell-output-stdout">
+<pre><code>
+    Kendall's rank correlation tau
+
+data:  tur_nufus$Yil and tur_nufus$Nufus_Bin
+z = 12.335, p-value &lt; 2.2e-16
+alternative hypothesis: true tau is not equal to 0
+sample estimates:
+tau 
+  1 </code></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb65"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb65-1"><a href="#cb65-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Mann-Kendall sonuçları özet tablosu</span></span>
+<span id="cb65-2"><a href="#cb65-2" aria-hidden="true" tabindex="-1"></a>mk_tablo <span class="ot">&lt;-</span> <span class="fu">data.frame</span>(</span>
+<span id="cb65-3"><a href="#cb65-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">Test =</span> <span class="st">"Mann-Kendall Eğilim Testi + Sen's Slope"</span>,</span>
+<span id="cb65-4"><a href="#cb65-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">n =</span> <span class="fu">nrow</span>(tur_nufus),</span>
+<span id="cb65-5"><a href="#cb65-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">S_Istatistigi =</span> mk_sonuc<span class="sc">$</span>estimates[<span class="st">"S"</span>],</span>
+<span id="cb65-6"><a href="#cb65-6" aria-hidden="true" tabindex="-1"></a>  <span class="at">Var_S =</span> mk_sonuc<span class="sc">$</span>estimates[<span class="st">"varS"</span>],</span>
+<span id="cb65-7"><a href="#cb65-7" aria-hidden="true" tabindex="-1"></a>  <span class="at">Z_Istatistigi =</span> <span class="fu">as.numeric</span>(mk_sonuc<span class="sc">$</span>statistic),</span>
+<span id="cb65-8"><a href="#cb65-8" aria-hidden="true" tabindex="-1"></a>  <span class="at">Kendall_Tau =</span> mk_sonuc<span class="sc">$</span>estimates[<span class="st">"tau"</span>],</span>
+<span id="cb65-9"><a href="#cb65-9" aria-hidden="true" tabindex="-1"></a>  <span class="at">p_Degeri =</span> mk_sonuc<span class="sc">$</span>p.value,</span>
+<span id="cb65-10"><a href="#cb65-10" aria-hidden="true" tabindex="-1"></a>  <span class="at">Sen_Egimi_Bin_Kisi_Yil =</span> <span class="fu">as.numeric</span>(sen_sonuc<span class="sc">$</span>estimates)</span>
+<span id="cb65-11"><a href="#cb65-11" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb65-12"><a href="#cb65-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb65-13"><a href="#cb65-13" aria-hidden="true" tabindex="-1"></a><span class="fu">kable</span>(mk_tablo, <span class="at">digits =</span> <span class="dv">4</span>, <span class="at">row.names =</span> <span class="cn">FALSE</span>,</span>
+<span id="cb65-14"><a href="#cb65-14" aria-hidden="true" tabindex="-1"></a>      <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">"Yöntem"</span>, <span class="st">"n"</span>, <span class="st">"S"</span>, <span class="st">"Var(S)"</span>, <span class="st">"Z"</span>, <span class="st">"Kendall τ"</span>, <span class="st">"p Değeri"</span>, <span class="st">"Sen's Slope (Bin/Yıl)"</span>),</span>
+<span id="cb65-15"><a href="#cb65-15" aria-hidden="true" tabindex="-1"></a>      <span class="at">caption =</span> <span class="st">"Türkiye Toplam Nüfusu (1950–2020) İçin Mann-Kendall Eğilim Testi Sonuçları"</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>Türkiye Toplam Nüfusu (1950–2020) İçin Mann-Kendall Eğilim Testi Sonuçları</caption>
+<colgroup>
+<col style="width: 37%">
+<col style="width: 2%">
+<col style="width: 4%">
+<col style="width: 8%">
+<col style="width: 7%">
+<col style="width: 9%">
+<col style="width: 8%">
+<col style="width: 20%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: left;">Yöntem</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">S</th>
+<th style="text-align: right;">Var(S)</th>
+<th style="text-align: right;">Z</th>
+<th style="text-align: right;">Kendall τ</th>
+<th style="text-align: right;">p Değeri</th>
+<th style="text-align: right;">Sen’s Slope (Bin/Yıl)</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">Mann-Kendall Eğilim Testi + Sen’s Slope</td>
+<td style="text-align: right;">71</td>
+<td style="text-align: right;">2485</td>
+<td style="text-align: right;">40588.33</td>
+<td style="text-align: right;">12.3297</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">919.6378</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<p><strong>Mann-Kendall Eğilim Testi Yorumu:</strong></p>
+<ul>
+<li>Mann-Kendall testi sonucunda S = 2485, test istatistiği Z =12.3297, Kendall’ın <span class="math inline">\(\tau\)</span> katsayısı = 1 ve <span class="math inline">\(p\)</span> değeri <span class="math inline">\(&lt; 2.2 \times 10^{-16} &lt; 0.05\)</span> elde edilmiştir.</li>
+<li><span class="math inline">\(p &lt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> reddedilir. Bu durumda Türkiye’nin 1950–2020 yılları arasındaki toplam nüfusunda <strong>%95 güven düzeyinde istatistiksel olarak anlamlı, pozitif (artan) bir eğilim</strong> olduğu söylenebilir.</li>
+<li>Kendall <span class="math inline">\(\tau = 1.00\)</span> çıkması, incelenen 71 yıl boyunca nüfusun istisnasız her yıl bir önceki yıla göre artış gösterdiğini (tam monoton artan seri) ifade etmektedir.</li>
+<li><strong>Sen’in Eğim Tahmincisi</strong> (<em>Sen’s Slope</em>) değerine göre 1950–2020 döneminde Türkiye nüfusundaki yıllık medyan artış hızı <strong>919.64 bin kişi/yıl</strong> (yaklaşık <strong>920 bin kişi/yıl</strong>; %95 güven aralığı: <code>[906.67 ; 932.13]</code> bin kişi/yıl) olarak tahmin edilmiştir.</li>
+</ul>
+<hr>
+</section>
+</section>
+<section id="genel-sonuç-özeti" class="level1">
+<h1>Genel Sonuç Özeti</h1>
+<ol type="1">
+<li><strong>Madde 2:</strong> Seçilen 25 farklı ülkenin 2000, 2010 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (<code>TFR</code>) verilerinin sağa çarpık olduğu ve Shapiro-Wilk normallik testine göre her üç grupta da (<span class="math inline">\(p = 0.00061, 0.00014, 0.00018 &lt; 0.05\)</span>) normal dağılım göstermediği kanıtlanmıştır. Dolayısıyla parametrik testler yerine parametrik olmayan testler uygulanmıştır.</li>
+<li><strong>Madde 5:</strong> <code>TFR_2000</code> ve <code>TFR_2020</code> grupları arasındaki fark değerleri de normal dağılmadığı (<span class="math inline">\(p = 0.03593 &lt; 0.05\)</span>) için uygulanan bağımlı iki örneklem <strong>Wilcoxon İşaret Sıra Sayıları Testi</strong> sonucunda <span class="math inline">\(V = 314, p = 3.278 \times 10^{-6} &lt; 0.05\)</span> ile iki yıl arasında konum yönünden anlamlı fark bulunduğu ve ülkelerin büyük çoğunluğunda doğurganlığın azaldığı görülmüştür.</li>
+<li><strong>Madde 7:</strong> Üç tekrarlı ölçüm yılı arasındaki fark <strong>Friedman Testi</strong> ile incelenmiş ve <span class="math inline">\(\chi^2 = 29.36, sd = 2, p = 4.213 \times 10^{-7} &lt; 0.05\)</span> ile anlamlı fark bulunmuştur. Uygulanan <strong>Nemenyi</strong> ve <code>agricolae</code> Post-Hoc testleri, 2000 ile 2010 arasında anlamlı bir fark olmadığını (<span class="math inline">\(p = 0.838 &gt; 0.05\)</span>), buna karşılık <strong>2020 yılının hem 2000 (</strong><span class="math inline">\(p &lt; 0.001\)</span>) hem de 2010 (<span class="math inline">\(p &lt; 0.001\)</span>) yıllarından istatistiksel olarak anlamlı düzeyde düşük olduğunu göstermiştir.</li>
+<li><strong>Madde 8:</strong> Türkiye’nin 1950–2020 yılları arasındaki toplam nüfus serisine uygulanan <strong>Mann-Kendall Testi</strong> (<span class="math inline">\(Z = 12.33, \tau = 1.00, p &lt; 0.001\)</span>) nüfusta istatistiksel olarak anlamlı ve sürekli artan pozitif bir eğilim olduğunu; Sen’in eğim tahmincisi ise yıllık medyan artışın yaklaşık <span class="math inline">\(919.64\)</span> bin kişi olduğunu ortaya koymuştur.</li>
+</ol>
+<hr>
+</section>
+<section id="kaynakça" class="level1">
+<h1>Kaynakça</h1>
+<ul>
+<li>United Nations, Department of Economic and Social Affairs, Population Division (2024). <em>World Population Prospects 2024</em> (<code>WPP2024_Demographic_Indicators_Medium_csv.gz</code>). https://population.un.org/wpp/ adresinden 26 Kasım 2026 tarihinde erişildi.</li>
+<li>Gamgam, H., &amp; Altunkaynak, B. (2012). <em>Parametrik olmayan yöntemler: SPSS uygulamalı</em>. Seçkin Yayıncılık.</li>
+<li>Türkan, S. (2025). <em>İST377 Parametrik Olmayan İstatistiksel Yöntemler Ders ve Uygulama Notları</em>. Hacettepe Üniversitesi İstatistik Bölümü.</li>
+</ul>
+</section>
+
+</main>
+<!-- /main column -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Kopyalandı");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Kopyalandı");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>

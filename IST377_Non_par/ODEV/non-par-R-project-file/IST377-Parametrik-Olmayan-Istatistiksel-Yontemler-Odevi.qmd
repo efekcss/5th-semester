@@ -1,0 +1,1589 @@
+---
+title: "İST377 Parametrik Olmayan İstatistiksel Yöntemler Ödevi"
+subtitle: "Bağımlı Değişkenler (TFR) ve Eğilim Analizi (Türkiye Nüfusu)"
+author: "Hasan Efe Kocasu, Ahmet Enes Kuzu"
+date: 04.12.2026
+lang: tr
+format: docx
+#  html:
+#    toc: true
+#    toc-depth: 3
+#    toc-title: "İçindekiler"
+#    number-sections: false
+#    theme: cosmo
+#    code-fold: false
+#    df-print: paged
+editor: source
+---
+
+# Giriş ve Verinin Tanıtımı
+
+  Bu çalışma, **İST377 Parametrik Olmayan İstatistiksel Yöntemler** dersi grup ödevi kapsamında hazırlanmıştır. Birleşmiş Milletler Ekonomik ve Sosyal İşler Departmanı Nüfus Bölümü (United Nations, Department of Economic and Social Affairs, Population Division) tarafından yayımlanan World Population Prospects 2024 (WPP2024_Demographic_Indicators_Medium_csv.gz) veri tabanıdır. Ancak ödevimizde verinin ASA’ya (American Statistical Association) ait DataQuest 2026 yarışması kapsamında projeksiyon ve revize edilmiş hali kullanılmıştır. Ülkelerin ve belirlenmiş bazı bölgelerin (Merkezi Asya, Okyanusya, Güney Amerika, Avrupa, Orta Doğu, Kuzey Amerika vb.) demografik bilgilerine ilişkin değişkenler ve ölçümler yer almaktadır. 1950-2024 yılları arasında gözlenmiş veriler, 2024-2100 yılları arasında ise ileri dönük projeksiyon verileri bulunmaktadır. Bu ödev kapsamında ise sadece gözlenmiş veriler olan 1950-2024 yılları arasındaki gözlemler incelenmiş ve analiz edilmiştir.
+
+Çalışmada incelenen temel veri yapısı şu şekildedir:
+
+1. **Bağımsız k-Grup Analizleri (Maddeler 1,3,4,6):**
+    - **Bağımsız Grup Değişkeni:** Kıtalar; Afrika, Asya, Avrupa
+    - **Nicel Değişken:** IMR (Bebek Ölüm Hızı)
+
+2.  **Bağımlı k-Grup Analizler (Maddeler 2,5,7):**
+    - **Birimler:** Farklı coğrafi bölgelerden, farklı gelişmişlik düzeylerinden ve farklı demografik (doğurganlık) karakteristiklere sahip 25 ülke seçilmiştir. Seçilen ülkeler arasında yüksek doğurganlık yapısına sahip Sahra Altı Afrika ülkeleri (*Nijerya, Nijer, Etiyopya, Kenya*), gelişmekte olan veya demografik geçiş sürecindeki ülkeler (*Türkiye, Hindistan, Endonezya, Pakistan, Mısır, Güney Afrika, Suudi Arabistan, Brezilya, Meksika, Arjantin*), ile düşük/ultra-düşük doğurganlık rejimindeki gelişmiş ülkeler (*Fransa, İzlanda, Japonya, Güney Kore, Çin, Almanya, İtalya, İsveç, ABD, Kanada, Avustralya*) yer almaktadır. Ülkelerin gelişmişlik düzeyleri grup olarak algılanmamalı, veride çeşitliliğe önem verildiğini belirtmek adına bu yapılmıştır.
+    - **Tekrarlı Ölçüm Değişkenleri:** Toplam Doğurganlık Hızı (**TFR** — *Total Fertility Rate*, bir kadının yaşamı boyunca doğurması beklenen ortalama canlı çocuk sayısı) değişkeninin **2000**, **2010** ve **2020** yıllarındaki üç tekrarlı ölçümü (`TFR_2000`, `TFR_2010`, `TFR_2020`). Aynı ülkelere(25) ait farklı yıllardaki ölçümler alındığı için bu 3 grup **bağımlı örneklemler** oluşturmaktadır.
+3.  **Eğilim (Trend) Analizi Veri Kümesi (Madde 8 — Mann-Kendall Testi):**
+    - **Zaman Serisi:** Türkiye'nin (`"TUR"`) **1950–2020** yılları arasındaki yıllık 1 Temmuz Toplam Nüfusu (**TPopulation1July**, bin kişi cinsinden) verisi.
+
+-----------------------
+
+```{r setup, message=FALSE, warning=FALSE}
+#| echo: false
+### Paketlerin Çağrılması ve Verinin Hazırlanması
+#Öncelikle analizler için gerekli R paketleri çağrılmakta ve veri tabanı R ortamına aktarılmaktadır.
+# Gerekli paketlerin yüklenmesi (kurulu değilse bir defaya mahsus install.packages ile kurulabilir)
+# install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "agricolae", "trend", "Kendall", "knitr"))
+
+
+library(stats)
+library(graphics)
+library(DescTools)
+library(nortest)
+library(moments)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(agricolae)
+library(trend)
+library(Kendall)
+library(knitr)
+
+# Veri tabanının R'a tanımlanması
+veri_tabani <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz")
+```
+```{r}
+#| label: bagimsiz-paketler
+#| echo: false
+# Kuzunun paket kurulumu
+library(stats)
+library(graphics)
+library(knitr)
+
+bag_sayi <- function(x) formatC(x, format = "f", digits = 3, decimal.mark = ",")
+```
+# Madde 1 — Bağımsız Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi
+
+Gözlem birimi ülke veya alandır. Karşılaştırma, 2023 yılına ait
+Afrika, Asya ve Avrupa kayıtlarıyla sınırlandırılmıştır. Her birim,
+Medium dosyasındaki coğrafi hiyerarşiye göre tek bir grupta yer alır.
+
+## Analiz veri kümesinin hazırlanması
+
+Ülke satırındaki `ParentID` kodu, aynı dosyadaki alt bölge
+satırının `LocID` koduyla eşleştirilmiştir. Alt bölgenin
+`ParentID` kodu Afrika (903), Asya (935) veya Avrupa (908)
+üyeliğini belirlemek için kullanılmıştır. Örneğin Kenya’nın alt bölgesi Doğu Afrika’dır. Doğu Afrika, veri
+dosyasındaki sınıflamaya göre Afrika içinde yer alır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-veri-hazirlama
+bag_ham <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz",
+                    fileEncoding = "UTF-8-BOM")
+bag_yil <- subset(bag_ham, Time == 2023 & Variant == "Medium")
+bag_ulke <- subset(bag_yil, LocTypeName == "Country/Area",
+                   select = c(LocID, Location, ParentID, IMR))
+bag_alt <- subset(bag_yil, LocTypeName == "Subregion",
+                  select = c(LocID, ParentID))
+stopifnot(!anyDuplicated(bag_ulke$LocID), !anyDuplicated(bag_alt$LocID))
+
+bag_bolge_kodu <- bag_alt$ParentID[match(bag_ulke$ParentID, bag_alt$LocID)]
+bag_ulke$Bolge <- factor(bag_bolge_kodu, levels = c(903, 935, 908),
+                          labels = c("Afrika", "Asya", "Avrupa"))
+bag_secili <- subset(bag_ulke, !is.na(Bolge))
+bag_eksik_imr <- sum(is.na(bag_secili$IMR))
+bag_veri <- subset(bag_secili, !is.na(IMR))
+bag_grup_sayilari <- table(bag_veri$Bolge)
+```
+
+Analizde Afrika’dan `r bag_grup_sayilari[["Afrika"]]`, Asya’dan
+`r bag_grup_sayilari[["Asya"]]` ve Avrupa’dan
+`r bag_grup_sayilari[["Avrupa"]]` olmak üzere
+`r nrow(bag_veri)` ülke ve alan yer almıştır. Seçilen bölgelerde
+IMR değeri eksik olan kayıt sayısı `r bag_eksik_imr` olarak bulunmuştur.
+
+## 1.1. Betimsel istatistikler
+
+IMR için her coğrafi grupta geçerli gözlem sayısı, ortalama,
+standart sapma, medyan, çeyrekler, minimum ve maksimum, çeyrekler
+arası açıklık (IQR), moment çarpıklığı ve normal dağılıma göre
+fazlalık basıklığı hesaplanmıştır. Bölgelerin IMR düzeyleri medyanla,
+yayılımları ise standart sapma ve IQR ile karşılaştırılmıştır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-betimsel
+
+bag_sekil <- function(x) {
+  merkezli <- x - mean(x)
+  m2 <- mean(merkezli^2)
+  c(Carpiklik = mean(merkezli^3) / m2^(3/2),
+    Basiklik = mean(merkezli^4) / m2^2 - 3)
+}
+
+bag_ozet_hesapla <- function(x) {
+  x <- na.omit(x)
+
+  c(
+    n = length(x),
+    Ortalama = mean(x),
+    SS = sd(x),
+    Medyan = median(x),
+    Q1 = quantile(x, 0.25, names = FALSE),
+    Q3 = quantile(x, 0.75, names = FALSE),
+    IQR = IQR(x), Min = min(x), Maks = max(x),
+    bag_sekil(x), Aykiri = length(boxplot.stats(x)$out)
+  )
+}
+
+bag_imr_ozet <- t(sapply(
+  split(bag_veri$IMR, bag_veri$Bolge), bag_ozet_hesapla
+))
+knitr::kable(bag_imr_ozet[, 1:6], digits = 3,
+             caption = "Tablo 1. Coğrafi gruplara göre IMR özeti")
+knitr::kable(bag_imr_ozet[, 7:12], digits = 3,
+             caption = "Tablo 2. IMR yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
+```
+
+Standart sapmaya göre en geniş yayılım
+`r rownames(bag_imr_ozet)[which.max(bag_imr_ozet[, "SS"])]` bölgesindedir.
+IQR değeri de en yüksek
+`r rownames(bag_imr_ozet)[which.max(bag_imr_ozet[, "IQR"])]` bölgesinde
+bulunmuştur. Üç bölgedeki IMR değerleri binde
+`r bag_sayi(min(bag_imr_ozet[, "Min"]))` ile
+`r bag_sayi(max(bag_imr_ozet[, "Maks"]))` arasındadır.
+Ortalamalar medyanlardan büyüktür ve çarpıklık katsayıları pozitiftir.
+Sağa çarpıklık Afrika’da hafif, Asya ve Avrupa’da daha belirgindir.
+
+## 1.2. Uygun Grafiksel Gösterimler
+
+### Coğrafi gruplara göre kutu grafiği
+
+Kutu grafiğinde Afrika ve Asya’daki IMR değerleri Avrupa’ya göre
+daha geniş bir aralığa yayılmıştır. Medyan Afrika’da en yüksek,
+Avrupa’da en düşüktür.
+Afrika, Asya ve Avrupa’da bıyıkların dışında kalan gözlem
+sayıları sırasıyla `r paste(bag_imr_ozet[, "Aykiri"], collapse = ", ")` olmuştur.
+Bu gözlemler analizde tutulmuştur.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-kutu-grafigi
+boxplot(IMR ~ Bolge, data = bag_veri,
+        xlab = "Coğrafi bölge", ylab = "IMR (binde)")
+```
+
+## 1.3. Normallik Testi ve Grafiği (Q-Q Grafiği)
+
+### Shapiro–Wilk normallik testi
+
+IMR için her coğrafi grupta normallik, Shapiro–Wilk testi ve
+Q–Q grafikleriyle değerlendirilmiştir. Anlamlılık düzeyi 0,05 olarak
+belirlenmiştir.
+
+- $H_0$: İlgili coğrafi grupta IMR dağılımı normaldir.
+- $H_1$: İlgili coğrafi grupta IMR dağılımı normal değildir.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-shapiro
+
+bag_imr_gruplar <- split(bag_veri$IMR, bag_veri$Bolge)
+
+bag_normal_tablo <- do.call(rbind, lapply(names(bag_imr_gruplar), function(grup) {
+  test <- shapiro.test(na.omit(bag_imr_gruplar[[grup]]))
+  data.frame(Bolge = grup, p = test$p.value)
+}))
+bag_normal_tablo$Karar <- ifelse(
+  bag_normal_tablo$p < 0.05, "H₀ reddedildi", "H₀ reddedilemedi"
+)
+
+knitr::kable(
+  transform(bag_normal_tablo, p = format.pval(p, digits = 3)),
+  digits = 3,
+  col.names = c("Bölge", "p-değeri", "Karar"),
+  caption = "Tablo 3. Coğrafi gruplara göre Shapiro–Wilk normallik testleri"
+)
+```
+
+### Q–Q grafikleri
+
+```{r}
+#| echo: false
+#| label: bagimsiz-qq-grafikleri
+#| fig-width: 9
+#| fig-height: 6
+
+bag_grafik_onceki <- par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
+
+for (grup in names(bag_imr_gruplar)) {
+  x <- na.omit(bag_imr_gruplar[[grup]])
+  qqnorm(x, main = grup, xlab = "Normal dağılım kantilleri",
+         ylab = "IMR kantilleri")
+  qqline(x, col = "firebrick", lwd = 2)
+}
+
+par(bag_grafik_onceki)
+```
+Shapiro–Wilk testinde incelenen `r nrow(bag_normal_tablo)` bölgenin
+`r sum(bag_normal_tablo$p < 0.05)` tanesinde normallik hipotezi
+%5 anlamlılık düzeyinde reddedilmiştir. Q–Q grafiklerinde özellikle uçlardaki bazı
+gözlemler referans çizgisinden sapmıştır. Bu
+bulgular doğrultusunda karşılaştırmalarda parametrik olmayan
+testler kullanılmıştır.
+
+# Madde 2: Bağımlı Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi
+
+> **Yönerge Madde 2:** *En az 3 bağımlı gruptan oluşan bir veri kümesi bulunuz. Bulduğunuz veri kümesine dair özetleyici istatistikleri bularak yorumlayınız. Uygun grafiksel gösterimleri veriniz (Box-plot vb.). Ayrıca her bir grup için verilerin normal dağılmadığını, dolayısıyla parametrik testlerin uygulanamayacağını (parametrik olmayan testlerin uygulanacağını) gerekli testler ve grafikler ile gösteriniz.*
+
+Veri tabanının genel yapısını inceleyelim ve bağımlı analizlerde kullanacağımız 25 ülkeye ait TFR (2000, 2010, 2020) veri kümesi ile Türkiye'nin 1950–2020 nüfus zaman serisini oluşturalım:
+
+```{r veri_hazirlama}
+#| echo: false
+# 25 ülkenin ISO3 kodları
+secilen_ulkeler <- c(
+  "TUR", "FRA", "ISL", "DEU", "ITA", "SWE", # TÜRKİYE ve Avrupa
+  "JPN", "KOR", "CHN", "IND", "IDN", "PAK", # Asya
+  "NGA", "NER", "ETH", "KEN", "EGY", "ZAF", # Afrika
+  "USA", "CAN", "BRA", "MEX", "ARG",        # Amerika
+  "AUS", "SAU"                              # Okyanusya ve Orta Doğu
+)
+
+# Sadece ülkeleri 3grup yıllarına göre filtreleyelim (LocTypeName == "Country/Area", 2000,2010,2020)
+tfr_uzun <- veri_tabani %>%
+  filter(LocTypeName == "Country/Area",
+         ISO3_code %in% secilen_ulkeler,
+         Time %in% c(2000, 2010, 2020)) %>%
+  select(ISO3_code, Ulke = Location, Yil = Time, TFR) %>%
+  arrange(Ulke, Yil)
+
+# geniş (wide) formata dönüştürme ve TFR_2000 TFR_2010 TFR_2020 değişkenlerini oluşturma
+tfr_veri <- tfr_uzun %>%
+  pivot_wider(names_from = Yil, values_from = TFR, names_prefix = "TFR_") %>%
+  arrange(desc(TFR_2000))
+class(tfr_veri)
+```
+Seçilen 25 ülkeye ait `TFR_2000`, `TFR_2010` ve `TFR_2020` değerlerinin tamamı aşağıda tablo halinde sunulmuştur:
+
+```{r ulke_tablosu}
+#| echo: false
+kable(tfr_veri,
+      digits = 4,
+      col.names = c("ISO3", "Ülke", "TFR (2000)", "TFR(2010)", "TFR (2020)"),
+      caption = "Seçilen 25 Ülkenin 2000,2010 ve 2020 Yıllarına Ait Toplam Doğurganlık Hızı (TFR) Değerleri")
+```
+
+<!-- ----- -->
+
+## 2.1. Özetleyici İstatistikler
+
+Her bir ölçüm yılı (`TFR_2000`, `TFR_2010`, `TFR_2020`) için özetleyici istatistikler (`mean`, `median`, `quantile`, `var`, `sd`, `Skew`, `Kurt`, `summary`) hesaplanmıştır:
+
+```{r ozet_istatistikler}
+#| echo: false
+# Her bir grup için ayrı vektörlerin tanımlanması
+tfr_2000 <- tfr_veri$TFR_2000
+tfr_2010 <- tfr_veri$TFR_2010
+tfr_2020 <- tfr_veri$TFR_2020
+
+# Temel summary ve çeyreklik çıktıları
+summary(tfr_veri[, c("TFR_2000", "TFR_2010", "TFR_2020")])
+
+quantile(tfr_2000, c(0.25, 0.5, 0.75))
+quantile(tfr_2010, c(0.25, 0.5, 0.75))
+quantile(tfr_2020, c(0.25, 0.5, 0.75))
+
+# Özetleyici istatistik tablosu
+ozet_tablo <- data.frame(
+  Grup = c("TFR_2000", "TFR_2010", "TFR_2020"),
+  n = c(length(tfr_2000), length(tfr_2010), length(tfr_2020)),
+  Ortalama = c(mean(tfr_2000), mean(tfr_2010), mean(tfr_2020)),
+  Ortanca = c(median(tfr_2000), median(tfr_2010), median(tfr_2020)),
+  Std_Sapma = c(sd(tfr_2000), sd(tfr_2010), sd(tfr_2020)),
+  Varyans = c(var(tfr_2000), var(tfr_2010), var(tfr_2020)),
+  Minimum = c(min(tfr_2000), min(tfr_2010), min(tfr_2020)),
+  Q1 = c(quantile(tfr_2000, 0.25), quantile(tfr_2010, 0.25), quantile(tfr_2020, 0.25)),
+  Q3 = c(quantile(tfr_2000, 0.75), quantile(tfr_2010, 0.75), quantile(tfr_2020, 0.75)),
+  Maksimum = c(max(tfr_2000), max(tfr_2010), max(tfr_2020)),
+  IQR = c(IQR(tfr_2000), IQR(tfr_2010), IQR(tfr_2020)),
+  Carpiklik = c(Skew(tfr_2000), Skew(tfr_2010), Skew(tfr_2020)),
+  Basiklik = c(Kurt(tfr_2000), Kurt(tfr_2010), Kurt(tfr_2020))
+)
+
+kable(ozet_tablo, digits = 4, caption = "Yıllara Göre Toplam Doğurganlık Hızı (TFR) Özetleyici İstatistikleri")
+```
+
+**Özetleyici İstatistiklerin Yorumu:**
+
+- Seçilen 25 ülkenin **2000 yılı** TFR ortalaması `r round(mean(tfr_2000), 4)`, ortancası (medyanı) ise `r round(median(tfr_2000), 4)` olarak elde edilmiştir. En düşük değer `r round(min(tfr_2000), 4)` (İtalya), en yüksek değer `r round(max(tfr_2000), 4)` (Nijer) olup standart sapma `r round(sd(tfr_2000), 4)`'tür.
+- **2010 yılı** TFR ortalaması `r round(mean(tfr_2010), 4)`, ortancası `r round(median(tfr_2010), 4)`'tür. En düşük değer `r round(min(tfr_2010), 4)` (Güney Kore), en yüksek değer `r round(max(tfr_2010), 4)` (Nijer) olarak gerçekleşmiştir.
+- **2020 yılı** TFR ortalaması `r round(mean(tfr_2020), 4)`, ortancası ise `r round(median(tfr_2020), 4)` düzeyine gerilemiştir. En düşük değer `r round(min(tfr_2020), 4)` (Güney Kore), en yüksek değer `r round(max(tfr_2020), 4)` (Nijer) olmuştur.
+- Her üç yılda da **ortalama değerlerin ortanca değerlerden büyük olması** ve çarpıklık (*Skewness*) katsayılarının pozitif (`r round(Skew(tfr_2000), 3)`, `r round(Skew(tfr_2010), 3)`, `r round(Skew(tfr_2020), 3)`) çıkması, dağılımların **sağa çarpık** olduğunu göstermektedir. Bunun temel nedeni, Sahra Altı Afrika ülkelerindeki yüksek doğurganlık oranlarının dağılımın sağ kuyruğunu uzatmasıdır. Ayrıca yıllar ilerledikçe hem ortanca değerin (`2.41` $\to$ `2.19` $\to$ `1.77`) hem de standart sapmanın (`1.84` $\to$ `1.60` $\to$ `1.29`) azalması, ülkeler genelinde doğurganlığın düşme eğiliminde olduğu yorumu çıkabilir.
+
+## 2.2. Uygun Grafiksel Gösterimler (Kutu Çizgi / Box-plot ve Ülke Değişim Grafiği)
+
+Özetleyici istatistikleri görselleştirmek için `boxplot()` ve `ggplot2` paketinden yararlanılmıştır:
+
+```{r boxplot_grafikleri, fig.width=8, fig.height=5}
+#| echo: false
+# Temel R ile Box-plot grafiği
+boxplot(tfr_2000, tfr_2010, tfr_2020,
+        names = c("2000", "2010", "2020"),
+        main = "Seçilen 25 Ülke İçin TFR Değerlerinin Box-plot Grafiği",
+        xlab = "Ölçüm Yılı",
+        ylab = "Toplam Doğurganlık Hızı (TFR)",
+        col = c("lightblue", "lightgreen", "salmon"))
+
+# ggplot2 paketi ile Box-plot grafiği
+tfr_uzun$Yil <- factor(tfr_uzun$Yil, levels = c(2000, 2010, 2020))
+
+ggplot(tfr_uzun, aes(x = Yil, y = TFR, fill = Yil)) +
+  geom_boxplot(alpha = 0.65, outlier.shape = 16, outlier.size = 2.5) +
+  geom_jitter(width = 0.08, alpha = 0.45, size = 1.6) +
+  labs(title = "Yıllara Göre Toplam Doğurganlık Hızı (TFR) Dağılımı",
+       subtitle = "Seçilen 25 Ülke (2000, 2010, 2020)",
+       x = "Yıl",
+       y = "Toplam Doğurganlık Hızı (TFR)") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+Box-plot grafikleri incelendiğinde her üç yılda da ortanca çizgilerinin kutunun alt kısmına yakın olduğu, üst bıyıkların uzun olduğu ve özellikle yüksek doğurganlığa sahip Afrika ülkelerinin üst uçta aykırı değer olarak görülmüştür. Bu durum da dağılımların sağa çarpık ve simetrik olmayan bir yapıya sahip olduğunu desteklemektedir.
+
+## 2.3. Normallik Testleri ve Normallik Grafikleri (Histogram & Q-Q Plot)
+
+Bağımlı 3 grup arasında karşılaştırma yapmadan önce her bir grubun **Normal dağılım varsayımını** sağlayıp sağlamadığı test edilmelidir. Normallik sağlanmamalı ki parametrik olmayan testler uygulanabilsin.
+
+> **Kural:** $n < 50$ ise **Shapiro-Wilk** testi, $n > 50$ ise **Lilliefors düzeltmeli Kolmogorov-Smirnov** testi esas alınır.
+
+Veri kümesinde her bir grupta $n = 25 < 50$ gözlem bulunduğundan esas normallik testi olarak **Shapiro-Wilk testi** yorumlanacak; ayrıca destekleyici olarak Lilliefors düzeltmeli K-S testi (`lillie.test`) ile histogram ve Q-Q grafikleri de sunulacaktır.
+
+**Normallik Hipotezleri (Her bir grup için ayrı ayrı):**
+
+- $H_0$: Verilerin dağılımı ile Normal dağılım arasında fark yoktur.
+- $H_1$: Verilerin dağılımı ile Normal dağılım arasında fark vardır.
+
+```{r normallik_testleri}
+#| echo: false
+# Shapiro-Wilk Normallik Testleri (n = 25 < 50)
+sw_2000 <- shapiro.test(tfr_2000)
+sw_2010 <- shapiro.test(tfr_2010)
+sw_2020 <- shapiro.test(tfr_2020)
+
+sw_2000
+sw_2010
+sw_2020
+
+# Destekleyici olarak Lilliefors düzeltmeli K-S Testleri
+lil_2000 <- lillie.test(tfr_2000)
+lil_2010 <- lillie.test(tfr_2010)
+lil_2020 <- lillie.test(tfr_2020)
+
+lil_2000
+lil_2010
+lil_2020
+
+# Normallik testleri özet tablosu
+normallik_tablo <- data.frame(
+  Grup = c("TFR_2000", "TFR_2010", "TFR_2020"),
+  n = c(25, 25, 25),
+  Shapiro_W = c(sw_2000$statistic, sw_2010$statistic, sw_2020$statistic),
+  Shapiro_p = c(sw_2000$p.value, sw_2010$p.value, sw_2020$p.value),
+  Lilliefors_D = c(lil_2000$statistic, lil_2010$statistic, lil_2020$statistic),
+  Lilliefors_p = c(lil_2000$p.value, lil_2010$p.value, lil_2020$p.value)
+)
+
+kable(normallik_tablo, digits = 5,
+      col.names = c("Grup", "n", "Shapiro-Wilk (W)", "Shapiro-Wilk (p)", "Lilliefors (D)", "Lilliefors (p)"),
+      caption = "TFR Grupları İçin Normallik Testi Sonuçları")
+```
+
+Normallik durumunu görsel olarak da incelemek için her grup adına Normal dağılım eğrisi eklenmiş histogramlar ve Normal Q-Q grafikleri çizdirilmiştir:
+
+```{r normallik_grafikleri, fig.width=10, fig.height=7}
+#| echo: false
+par(mfrow = c(2, 3))
+
+# 1. Satır: Histogram + Normal Dağılım Eğrisi
+hist(tfr_2000, main = "TFR_2000 Histogram", xlab = "TFR (2000)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(tfr_2000), sd(tfr_2000)), col = "blue", lwd = 2, add = TRUE)
+
+hist(tfr_2010, main = "TFR_2010 Histogram", xlab = "TFR (2010)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(tfr_2010), sd(tfr_2010)), col = "blue", lwd = 2, add = TRUE)
+
+hist(tfr_2020, main = "TFR_2020 Histogram", xlab = "TFR (2020)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(tfr_2020), sd(tfr_2020)), col = "blue", lwd = 2, add = TRUE)
+
+# 2. Satır: Q-Q Plot Grafikleri
+qqnorm(tfr_2000, main = "TFR_2000 Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(tfr_2000, col = "red", lwd = 2)
+
+qqnorm(tfr_2010, main = "TFR_2010 Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(tfr_2010, col = "red", lwd = 2)
+
+qqnorm(tfr_2020, main = "TFR_2020 Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(tfr_2020, col = "red", lwd = 2)
+
+par(mfrow = c(1, 1))
+```
+
+**Normallik Testlerinin ve Grafiklerinin Yorumu:**
+
+- Bu veride her grup için gözlem sayısı $n = 25 < 50$ olduğu için **Shapiro-Wilk testi** sonuçlarına bakılmalıdır:
+  - **TFR_2000** için Shapiro-Wilk testi $p$ değeri $= `r round(sw_2000$p.value, 5)` \< 0.05\$ olduğundan $H_0$ reddedilir.
+  - **TFR_2010** için Shapiro-Wilk testi $p$ değeri $= `r round(sw_2010$p.value, 5)` \< 0.05\$ olduğundan $H_0$ reddedilir.
+  - **TFR_2020** için Shapiro-Wilk testi $p$ değeri $= `r round(sw_2020$p.value, 5)` \< 0.05\$ olduğundan $H_0$ reddedilir.
+  - (Benzer şekilde Lilliefors testi için de tüm gruplarda $p < 0.05$ elde edilmiştir.)
+- Histogramlardaki sağa çarpık yapı ve Normal Q-Q grafiklerinde noktaların teorik doğru boyunca sıralanmayıp özellikle üst uçta doğrudan belirgin biçimde sapması da test sonuçlarını görsel olarak doğrulamaktadır.
+- **Sonuç:** Her üç grup için de verilerin dağılımı ile Normal dağılım arasında fark olduğu **%95 güven ile** söylenebilir. Normallik varsayımı sağlanmadığı için **parametrik testler (Tekrarlı Ölçümler ANOVA veya Eşleştirilmiş t-testi) uygulanamaz**; bunun yerine **parametrik olmayan testler** (Wilcoxon İşaret Sıra Sayıları Testi ve Friedman Testi) uygulanmalıdır.
+
+-------------------------------------------------------------------------
+
+# Madde 3 — Tek örneklem konum testleri
+
+## 3.1. İşaret Testi
+
+Tek örneklem konum testleri için Asya seçilmiştir. Bin canlı
+doğum başına 20 bebek ölümü, bu çalışma için karşılaştırma
+değeri olarak alınmıştır. İşaret Testi ile
+referansın altında ve üstünde kalan gözlem sayıları karşılaştırılmıştır.
+
+- **$H₀$** Asya grubunun IMR medyanı binde 20’dir.
+- **$H₁$** Asya grubunun IMR medyanı binde 20’den farklıdır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-madde3-imr-isaret
+
+bag_imr_asya <- na.omit(bag_veri$IMR[bag_veri$Bolge == "Asya"])
+bag_imr_ref <- 20
+bag_imr_fark <- bag_imr_asya - bag_imr_ref
+
+bag_imr_alti <- sum(bag_imr_fark < 0)
+bag_imr_ustu <- sum(bag_imr_fark > 0)
+bag_imr_esit <- sum(bag_imr_fark == 0)
+
+bag_imr_isaret <- binom.test(
+  x = bag_imr_ustu,
+  n = bag_imr_alti + bag_imr_ustu,
+  p = 0.5,
+  alternative = "two.sided"
+)
+
+bag_isaret_n <- bag_imr_alti + bag_imr_ustu
+
+knitr::kable(
+  data.frame(bag_imr_alti, bag_imr_ustu, bag_imr_esit, bag_isaret_n,
+             format.pval(bag_imr_isaret$p.value, digits = 3)),
+  col.names = c("Referansın altında", "Referansın üstünde",
+                "Referansa eşit", "Testte kullanılan n", "İki yönlü p"),
+  align = "ccccc",
+  caption = "Tablo 4. Asya grubu için İşaret Testi"
+)
+```
+
+Asya grubunda IMR değeri `r bag_imr_alti` birimde referansın altında,
+`r bag_imr_ustu` birimde üstünde ve `r bag_imr_esit` birimde referansa eşittir.
+H₀ altında, referansa eşit olmayan bir gözlemin referansın altında veya
+üstünde kalma olasılığı aynıdır.
+
+R’de `alternative = "two.sided"` seçeneği iki yönlü p-değerini
+hesapladığından, elde edilen
+`r formatC(bag_imr_isaret$p.value, format = "f", digits = 6, decimal.mark = ",")`
+değeri doğrudan 0,05 ile karşılaştırılmıştır.
+`r if (bag_imr_isaret$p.value < 0.05) "H₀ reddedilmiştir. Asya grubunun IMR medyanının binde 20’den farklı olduğuna dair kanıt vardır." else "H₀ reddedilememiştir. Asya grubunun IMR medyanının binde 20’den farklı olduğuna dair yeterli kanıt bulunamamıştır."`
+
+## 3.2. Wilcoxon işaretli sıralar testi
+
+Asya grubundaki her ülke ve alanın IMR değerinden binde 20
+çıkarılmıştır. Wilcoxon işaretli sıralar testinde sıfırdan farklı
+farklar, mutlak büyüklüklerine göre sıralanır. Daha sonra pozitif
+farkların sıra numaraları toplanarak V istatistiği elde edilir.
+
+Farkların yaklaşık simetrik olduğu varsayımı altında hipotezler
+medyan üzerinden kurulmuştur.
+
+- **$H₀$** Asya grubunun IMR medyanı binde 20’dir.
+- **$H₁$** Asya grubunun IMR medyanı binde 20’den farklıdır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-madde3-fark-grafigi
+
+hist(
+  bag_imr_fark,
+  breaks = "FD",
+  main = "Asya grubunda IMR farkları",
+  xlab = paste("IMR −", bag_imr_ref, "(binde)"),
+  ylab = "Gözlem sayısı"
+)
+
+abline(v = 0, col = "firebrick", lwd = 2)
+```
+
+Histogramda gözlemlerin çoğu sıfır çizgisinin solunda yer almaktadır.
+Bu da çoğu ülke ve alanın bebek ölüm hızının binde 20’nin altında
+olduğunu göstermektedir. Sağ tarafta daha az gözlem bulunmasına
+rağmen bu gözlemler daha uzağa yayılmaktadır. Farkların çarpıklık
+katsayısı da `r round(bag_sekil(bag_imr_fark)[["Carpiklik"]], 2)`
+olarak hesaplanmıştır. Grafik ve çarpıklık katsayısı birlikte
+değerlendirildiğinde farkların sağa çarpık olduğu görülmektedir.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-madde3-wilcoxon
+
+bag_imr_wilcoxon <- wilcox.test(
+  bag_imr_fark,
+  mu = 0,
+  alternative = "two.sided",
+  exact = FALSE
+)
+
+knitr::kable(
+  data.frame(
+    sum(bag_imr_fark != 0),
+    unname(bag_imr_wilcoxon$statistic),
+    format.pval(bag_imr_wilcoxon$p.value, digits = 3)
+  ),
+  col.names = c("Testte kullanılan n", "V istatistiği", "İki yönlü p"),
+  align = "ccc",
+  caption = "Tablo 5. Asya grubu için Wilcoxon işaretli sıralar testi"
+)
+```
+
+Wilcoxon testinde V istatistiği `r unname(bag_imr_wilcoxon$statistic)`,
+iki yönlü p-değeri ise
+`r formatC(bag_imr_wilcoxon$p.value, format = "f", digits = 6, decimal.mark = ",")`
+olarak bulunmuştur. Wilcoxon testinin p-değeri 0,05’in altındadır.
+Farklar sağa çarpık olduğu için medyan hakkındaki yorum İşaret
+Testine dayandırılmıştır. İşaret Testi, Asya grubunun IMR medyanının binde
+20’den farklı olduğuna dair kanıt vermiştir. Bu grupta gözlenen
+medyan binde `r bag_sayi(median(bag_imr_asya))` olarak
+hesaplanmıştır.
+
+# Madde 4 — İki bağımsız grubun karşılaştırılması
+
+## 4.1. Mann–Whitney U testi
+
+2023 yılı bebek ölüm hızı değerleri Afrika ve Avrupa arasında
+Mann–Whitney U testiyle karşılaştırılmıştır.
+
+- $H_0$: Afrika ve Avrupa gruplarının IMR dağılımları aynıdır.
+- $H_1$: Afrika ve Avrupa gruplarının IMR dağılımları farklıdır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-madde4-mann-whitney
+
+bag_imr_afrika <- bag_imr_gruplar[["Afrika"]]
+bag_imr_avrupa <- bag_imr_gruplar[["Avrupa"]]
+
+bag_mw <- wilcox.test(
+  bag_imr_afrika,
+  bag_imr_avrupa,
+  alternative = "two.sided",
+  exact = FALSE
+)
+
+bag_mw_u <- unname(bag_mw$statistic)
+bag_ustunluk <- bag_mw_u / (length(bag_imr_afrika) * length(bag_imr_avrupa))
+
+knitr::kable(
+  data.frame(
+    length(bag_imr_afrika),
+    length(bag_imr_avrupa),
+    bag_mw_u,
+    round(bag_ustunluk, 3),
+    format.pval(bag_mw$p.value, digits = 3)
+  ),
+  col.names = c("Afrika n", "Avrupa n", "U", "Üstünlük oranı", "İki yönlü p"),
+  align = "ccccc",
+  caption = "Tablo 6. Afrika ve Avrupa için Mann–Whitney U testi"
+)
+```
+Test sonucunda U istatistiği `r bag_mw_u` olarak bulunmuştur.
+P-değeri 0,05’ten küçük olduğundan Afrika ve Avrupa’nın IMR
+dağılımlarının aynı olduğu hipotezi reddedilmiştir. Gözlenen IMR
+medyanı Afrika’da binde `r bag_sayi(median(bag_imr_afrika))`,
+Avrupa’da binde `r bag_sayi(median(bag_imr_avrupa))` olarak
+hesaplanmıştır. Afrika grubundaki IMR değerleri genellikle daha
+yüksek sıralarda yer almıştır. Kutu grafiğinde iki grubun yayılımı
+farklı olduğundan test sonucu sıralar üzerinden yorumlanmıştır.
+
+------------------------------------------------------------------------
+
+# Madde 5: Bağımlı İki Örneklem Konum Testi (Wilcoxon İşaret Sıra Sayıları Testi)
+
+> **Yönerge Madde 5:** *2'de bulduğunuz veri kümesinden herhangi iki grubu seçiniz. Veriye dair gerekli hipotezleri oluşturduktan sonra gruplar arasında konum yönünden fark olup olmadığını bağımlı iki örneklem testi (Wilcoxon İşaret Sıra Sayıları Testi) ile araştırınız.*
+
+Bu madde kapsamında 20 yıllık dönemdeki değişimi incelemek amacıyla **2000 yılı (`TFR_2000`)** ve **2020 yılı (`TFR_2020`)** grupları seçilmiştir. Aynı 25 ülkenin iki farklı yıldaki ölçümleri söz konusu olduğundan örneklemler **bağımlıdır**.
+
+## 5.1. Fark Değerlerinin Hesaplanması ve Normallik Testi
+
+Ders notlarımızdaki 1. ve 2. adımlar doğrultusunda öncelikle `fark = TFR_2000 - TFR_2020` değerleri hesaplanmakta ve fark değerlerinin Normal dağılıma uyup uymadığı test edilmektedir:
+
+- $H_0$: Fark değerlerinin dağılımı ile Normal dağılım arasında fark yoktur.
+- $H_1$: Fark değerlerinin dağılımı ile Normal dağılım arasında fark vardır.
+
+```{r fark_normallik, fig.width=8, fig.height=4}
+#| echo: false
+# Adım 1: Fark değerlerinin hesaplanması
+fark <- tfr_veri$TFR_2000 - tfr_veri$TFR_2020
+summary(fark)
+
+# Adım 2: Fark değerlerinin normallik testi (n = 25 < 50 -> Shapiro-Wilk)
+sw_fark <- shapiro.test(fark)
+sw_fark
+lillie.test(fark)
+
+# Fark değerleri için Histogram ve Q-Q Grafiği
+par(mfrow = c(1, 2))
+hist(fark, main = "Fark Değerleri (2000 - 2020) Histogramı", xlab = "TFR_2000 - TFR_2020", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(fark), sd(fark)), col = "blue", lwd = 2, add = TRUE)
+qqnorm(fark, main = "Fark Değerleri Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(fark, col = "red", lwd = 2)
+par(mfrow = c(1, 1))
+```
+
+**Fark Değerleri Normallik Yorumu:** Shapiro-Wilk testi için $p$ değeri = `r round(sw_fark$p.value, 5)` < 0.05 olduğundan $H_0$ reddedilir. Bu durumda fark değerlerinin dağılımı ile Normal dağılım arasında fark olduğu %95 güven ile söylenebilir. Normallik varsayımı sağlanmadığından bağımlı iki örneklem parametrik testi (bağımlı $t$-testi) uygulanamaz; bunun yerine **Wilcoxon İşaret Sıra Sayıları Testi** uygulanmalıdır.
+
+## 5.2. Wilcoxon İşaret Sıra Sayıları Testi
+
+**Hipotezler:**
+
+- $H_0$: 2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark yoktur. ($\theta_{2000} = \theta_{2020}$)
+- $H_1$: 2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark vardır. ($\theta_{2000} \neq \theta_{2020}$)
+
+```{r wilcoxon_bagimli}
+#| echo: false
+# Bağımlı İki Örneklem Wilcoxon İşaret Sıra Sayıları Testi
+wilcox_sonuc <- wilcox.test(tfr_2000, tfr_2020,
+                            alternative = "two.sided",
+                            conf.level = 0.95,
+                            paired = TRUE)
+wilcox_sonuc
+
+# Negatif, Pozitif Sıra Sayıları ve Sıra Ortalamaları Tablosu (Di = TFR_2000 - TFR_2020 yönünde)
+fark_di <- tfr_2000 - tfr_2020
+sifir_olmayan <- fark_di[fark_di != 0]
+siralar <- rank(abs(sifir_olmayan))
+
+poz_indeks <- which(sifir_olmayan > 0)
+neg_indeks <- which(sifir_olmayan < 0)
+esit_sayi <- sum(fark_di == 0)
+
+wilcox_sira_tablo <- data.frame(
+  Sira_Grubu = c("Pozitif Sıralar (TFR_2000 > TFR_2020) [T_H+]",
+                 "Negatif Sıralar (TFR_2000 < TFR_2020) [T_H-]",
+                 "Eşitlikler (TFR_2000 = TFR_2020)",
+                 "Toplam"),
+  N = c(length(poz_indeks), length(neg_indeks), esit_sayi, length(fark_di)),
+  Sira_Ortalamasi = c(mean(siralar[poz_indeks]), mean(siralar[neg_indeks]), NA, NA),
+  Sira_Toplami = c(sum(siralar[poz_indeks]), sum(siralar[neg_indeks]), NA, NA)
+)
+
+kable(wilcox_sira_tablo, digits = 2,
+      col.names = c("Sıra Grubu", "N", "Sıra Ortalaması", "Sıra Toplamı"),
+      caption = "Wilcoxon İşaret Sıra Sayıları Testi Sıra Özeti (TFR_2020 vs TFR_2000)")
+```
+
+**Wilcoxon İşaret Sıra Sayıları Testi Yorumu:**
+
+- Bağımlı iki örneklem Wilcoxon İşaret Sıra Sayıları Testi için test istatistiği $V$ = `r (wilcox_sonuc$statistic)` ve $p$ değeri $=$ `r format(wilcox_sonuc$p.value, scientific = TRUE, digits = 4)` $< 0.05$ olduğundan $H_0$ reddedilir.
+- Bu durumda seçilen 25 ülkenin **2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark olduğu %95 güven ile söylenebilir**.
+- Sıra tablosu incelendiğinde, 25 ülkenin **`r length(neg_indeks)` tanesinde** 2020 yılı TFR değerinin 2000 yılına kıyasla azaldığı (Negatif Sıralar, sıra toplamı = `r sum(siralar[neg_indeks])`), yalnızca **`r length(poz_indeks)` ülkelerde** (Almanya ve İsveç) artış görüldüğü (Pozitif Sıralar, sıra toplamı = `r sum(siralar[poz_indeks])`) izlenmektedir. Bu sonuç, 2000'den 2020'ye doğru küresel ölçekte doğurganlık hızlarında istatistiksel olarak anlamlı bir düşüş yaşandığını ortaya koymaktadır.
+
+----------------------------------------------------------------------
+
+# Madde 6 — Üç bağımsız grubun karşılaştırılması
+
+## 6.1. Kruskal–Wallis testi
+
+Afrika, Asya ve Avrupa’nın IMR değerlerini birlikte karşılaştırmak
+için Kruskal–Wallis testi kullanılmıştır. Test, tüm gözlemleri
+birlikte sıralar ve bölgelerin sıralarını karşılaştırır. Gözlemlerin
+bağımsız olduğu varsayılır. Dağılımların yayılımı farklı olduğundan
+sonuç sıra farkı üzerinden yorumlanmıştır.
+
+- **$H₀$** Üç coğrafi grupta IMR dağılımları aynıdır.
+- **$H₁$** En az bir bölgenin IMR dağılımı farklıdır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-madde6-kruskal
+
+bag_kw <- kruskal.test(IMR ~ Bolge, data = bag_veri)
+bag_kw_h <- unname(bag_kw$statistic)
+bag_kw_n <- sum(!is.na(bag_veri$IMR))
+bag_epsilon2 <- bag_kw_h / (bag_kw_n - 1)
+
+knitr::kable(
+  data.frame(
+    "Ölçü" = c("H istatistiği", "Serbestlik derecesi",
+               "p-değeri", "Epsilon kare (ε²)"),
+    "Değer" = c(
+      formatC(bag_kw_h, format = "f", digits = 3, decimal.mark = ","),
+      unname(bag_kw$parameter),
+      format.pval(bag_kw$p.value, digits = 3, eps = 0.001),
+      formatC(bag_epsilon2, format = "f", digits = 3, decimal.mark = ",")
+    ),
+    check.names = FALSE
+  ),
+  align = c("l", "c"),
+  caption = "Tablo 7. Kruskal–Wallis testi sonucu"
+)
+```
+
+Kruskal–Wallis sonucunda H(`r unname(bag_kw$parameter)`) =
+`r bag_sayi(bag_kw_h)` ve
+`r if (bag_kw$p.value < 0.001) "p < 0,001" else paste("p =", signif(bag_kw$p.value, 3))` bulunmuştur.
+%5 düzeyinde `r if (bag_kw$p.value < 0.05) "H₀ reddedilmiştir" else "H₀ reddedilememiştir"`.
+
+## 6.2. Holm düzeltmeli ikili karşılaştırmalar
+
+Genel test anlamlı çıktığı için farkın hangi bölgeler arasında
+olduğunu görmek üzere ikili Mann–Whitney U testleri uygulanmıştır.
+Üç ayrı karşılaştırma yapıldığında en az bir farkı yanlışlıkla
+anlamlı bulma olasılığı arttığı için p-değerlerine Holm düzeltmesi
+uygulanmıştır.
+
+```{r}
+#| echo: false
+#| label: bagimsiz-madde6-posthoc
+
+if (bag_kw$p.value < 0.05) {
+  bag_holm <- pairwise.wilcox.test(
+    bag_veri$IMR, bag_veri$Bolge,
+    p.adjust.method = "holm", exact = FALSE
+  )
+
+  bag_posthoc <- as.data.frame(as.table(bag_holm$p.value),
+                               responseName = "Holm_p")
+  bag_posthoc <- subset(bag_posthoc, !is.na(Holm_p))
+  names(bag_posthoc)[1:2] <- c("Grup_1", "Grup_2")
+
+  knitr::kable(
+    transform(bag_posthoc, Holm_p = format.pval(Holm_p, digits = 3)),
+    col.names = c("Birinci bölge", "İkinci bölge", "Holm düzeltilmiş p"),
+    row.names = FALSE, caption = "Tablo 8. Holm düzeltmeli ikili karşılaştırmalar"
+  )
+}
+```
+
+`r if (bag_kw$p.value < 0.05) paste0("Holm düzeltmesinden sonra ", sum(bag_posthoc$Holm_p < 0.05), " bölge çiftinde p-değeri 0,05’in altında kalmıştır.") else "Genel test anlamlılık eşiğini geçmediği için ikili testlere geçilmemiştir."`
+Anlamlı bulunan çiftler
+`r if (bag_kw$p.value < 0.05) { secim <- subset(bag_posthoc, Holm_p < 0.05); if (nrow(secim)) paste(paste(secim$Grup_1, secim$Grup_2, sep = "–"), collapse = ", ") else "yok" } else "genel test anlamlı bulunmadığı için değerlendirilmedi"`.
+Grup medyanlarının büyükten küçüğe betimsel sıralaması
+`r paste(names(sort(bag_imr_ozet[, "Medyan"], decreasing = TRUE)), collapse = " > ")`
+şeklindedir.
+
+------------------------------------------------------------------------
+
+# Madde 7: Bağımlı k Örneklem Konum Testi (Friedman Testi ve Post-Hoc Analizi)
+
+> **Yönerge Madde 7:** *2'deki veri kümesi için konum yönünden gruplar arasında fark olup olmadığını gerekli hipotezleri oluşturduktan sonra k örneklem konum testi (Friedman Testi) ile araştırınız. Gruplar arasında fark bulduğunuz takdirde, farkın hangi gruplardan kaynaklandığını bulmak için Post-Hoc testlerinden birini uygulayınız.*
+
+## 7.1. Friedman Testi
+
+Madde 2'de tüm grupların (`TFR_2000`, `TFR_2010`, `TFR_2020`) normal dağılmadığı ($p < 0.05$) gösterildiğinden, bağımlı $k=3$ grup arasındaki konum farkı parametrik olmayan **Friedman Testi** ile araştırılmalıdır.
+
+**Hipotezler:**
+
+- $H_0$: Üç farklı ölçüm yılı (2000, 2010 ve 2020) arasında Toplam Doğurganlık Hızı (TFR) değerleri bakımından fark yoktur.
+- $H_1$: Üç farklı ölçüm yılı arasında Toplam Doğurganlık Hızı (TFR) değerleri bakımından fark vardır (en az iki yıl farklıdır).
+
+```{r friedman_testi}
+#| echo: false
+# Friedman Testi (blok değişkeni: Ülke, grup değişkeni: Yıl)
+friedman_sonuc <- friedman.test(TFR ~ Yil | Ulke, data = tfr_uzun)
+friedman_sonuc
+
+# Her ülke (blok) içinde yılların sıra sayılarının ve sıra ortalamalarının hesaplanması
+tfr_matris <- as.matrix(tfr_veri[, c("TFR_2000", "TFR_2010", "TFR_2020")])
+blok_siralari <- t(apply(tfr_matris, 1, rank))
+
+friedman_sira_tablo <- data.frame(
+  Yil = c("TFR_2000", "TFR_2010", "TFR_2020"),
+  n = c(nrow(blok_siralari), nrow(blok_siralari), nrow(blok_siralari)),
+  Sira_Ortalamasi = colMeans(blok_siralari),
+  Sira_Toplami = colSums(blok_siralari),
+  Medyan_TFR = c(median(tfr_2000), median(tfr_2010), median(tfr_2020))
+)
+
+kable(friedman_sira_tablo, digits = 3, row.names = FALSE,
+      col.names = c("Ölçüm Yılı", "n (Blok)", "Sıra Ortalaması (Mean Rank)", "Sıra Toplamı", "Medyan TFR"),
+      caption = "Friedman Testi İçin Yıllara Göre Sıra Ortalamaları ve Medyan Değerleri")
+```
+
+**Friedman Testi Yorumu:**
+
+- Friedman testi sonucunda $\chi^2 =$ `r round(friedman_sonuc$statistic, 4)`, serbestlik derecesi sd =`r friedman_sonuc$parameter` ve $p$ değeri = `r format(friedman_sonuc$p.value, scientific = TRUE, digits = 4)` $< 0.05$ elde edildiğinden $H_0$ reddedilir.
+- Bu durumda **üç ölçüm yılı (2000, 2010, 2020) arasında Toplam Doğurganlık Hızı (TFR) bakımından fark olduğu %95 güven ile söylenebilir**.
+- Fark bulunduğundan, bu farkın hangi yıl çiftlerinden kaynaklandığını belirlemek için **Post-Hoc (çoklu karşılaştırma) testleri** uygulanacaktır.
+
+## 7.2. Friedman Post-Hoc (Çoklu Karşılaştırma) Analizi
+
+Friedman testi için **Nemenyi Post-Hoc ikili karşılaştırma testi** (sıra toplamları farkına dayalı Studentized range $q$ istatistiği ve düzeltilmiş $p$-değerleri) uygulanmıştır.
+
+```{r friedman_posthoc}
+#| echo: false
+# Friedman - Nemenyi Post-Hoc İkili Karşılaştırma Testi
+n_blok <- nrow(blok_siralari)
+k_grup <- ncol(blok_siralari)
+R_toplam <- colSums(blok_siralari)
+se_nemenyi <- sqrt(n_blok * k_grup * (k_grup + 1) / 12)
+
+ciftler <- combn(colnames(blok_siralari), 2)
+nemenyi_tablo <- data.frame(
+  Karsilastirma = character(),
+  Sira_Toplam_Farki = numeric(),
+  Sira_Ort_Farki = numeric(),
+  q_Istatistigi = numeric(),
+  p_Degeri = numeric(),
+  Karar = character(),
+  stringsAsFactors = FALSE
+)
+
+for (i in 1:ncol(ciftler)) {
+  g1 <- ciftler[1, i]
+  g2 <- ciftler[2, i]
+  fark_R <- R_toplam[g1] - R_toplam[g2]
+  q_val <- abs(fark_R) / se_nemenyi
+  p_val <- ptukey(q_val, nmeans = k_grup, df = Inf, lower.tail = FALSE)
+  karar <- ifelse(p_val < 0.05, "H0 Red (Fark Var)", "H0 Reddedilemez (Fark Yok)")
+  nemenyi_tablo <- rbind(nemenyi_tablo, data.frame(
+    Karsilastirma = paste(g1, "-", g2),
+    Sira_Toplam_Farki = fark_R,
+    Sira_Ort_Farki = fark_R / n_blok,
+    q_Istatistigi = q_val,
+    p_Degeri = p_val,
+    Karar = karar
+  ))
+}
+
+kable(nemenyi_tablo, digits = 5, row.names = FALSE,
+      col.names = c("Karşılaştırma", "Sıra Toplam Farkı", "Sıra Ort. Farkı", "q İstatistiği", "Adj. p Değeri", "Karar (α = 0.05)"),
+      caption = "Friedman Testi Sonrası Nemenyi Post-Hoc Çoklu Karşılaştırma Sonuçları")
+```
+
+**Post-Hoc Çoklu Karşılaştırma Yorumu:**
+
+- Nemenyi Post-Hoc testi sonuçlarına göre:
+  - **2000 ve 2010 yılları** karşılaştırması için $p$ değeri = `r  round(nemenyi_tablo$p_Degeri[1], 4)`$> 0.05$ olduğundan $H_0$ reddedilemez. 2000 ile 2010 yılları arasında istatistiksel olarak anlamlı bir fark olmadığı %95 güven ile söylenebilir.
+  - **2000 ve 2020 yılları** karşılaştırması için $p$ değeri = `r format(nemenyi_tablo$p_Degeri[2], scientific = TRUE, digits = 3)` $< 0.05$ olduğundan $H_0$ reddedilir.
+  - **2010 ve 2020 yılları** karşılaştırması için $p$ değeri = `r format(nemenyi_tablo$p_Degeri[3], scientific = TRUE, digits = 3)` $< 0.05$ olduğundan $H_0$ reddedilir (`2020`yılı`b` grubunda yer alarak diğer iki yıldan anlamlı biçimde ayrışmaktadır).
+- Sonuç olarak, üç yıl/grup arasındaki genel farkın **2020 yılındaki belirgin doğurganlık düşüşünden** (`2000`–`2020` ve `2010`–`2020` farklarından) kaynaklandığı %95 güven ile söylenebilir.
+
+------------------------------------------------------------------------
+
+# Madde 8: Eğilim (Trend) Analizi — Mann-Kendall Testi
+
+> **Yönerge Madde 8:** *Eğilim testi için uygun bir veri kümesi bulup Mann-Kendall testini uygulayınız.*
+
+Bu madde kapsamında Türkiye'nin (`"TUR"`) **1950–2020** yılları arasındaki yıllık **Toplam Nüfus** (`TPopulation1July`, bin kişi cinsinden) zaman serisi verisi incelenmektedir.
+
+## 8.1. Zaman Serisinin Hazırlanması, Özet İstatistikler ve Grafiksel Gösterim
+
+```{r turkiye_nufus_veri, fig.width=9, fig.height=4.5}
+#| echo: false
+# Türkiye'nin 1950-2020 yılları arasındaki toplam nüfus verisinin filtrelenmesi
+tur_nufus <- veri_tabani %>%
+  filter(ISO3_code == "TUR", Time >= 1950, Time <= 2020) %>%
+  select(Yil = Time, Ulke = Location, Nufus_Bin = TPopulation1July) %>%
+  arrange(Yil)
+
+head(tur_nufus, 5)
+tail(tur_nufus, 5)
+
+# Özetleyici istatistikler
+summary(tur_nufus$Nufus_Bin)
+
+nufus_ozet <- data.frame(
+  n_Yil = nrow(tur_nufus),
+  Baslangic_1950 = tur_nufus$Nufus_Bin[1],
+  Bitis_2020 = tur_nufus$Nufus_Bin[nrow(tur_nufus)],
+  Ortalama = mean(tur_nufus$Nufus_Bin),
+  Ortanca = median(tur_nufus$Nufus_Bin),
+  Std_Sapma = sd(tur_nufus$Nufus_Bin),
+  Carpiklik = Skew(tur_nufus$Nufus_Bin),
+  Basiklik = Kurt(tur_nufus$Nufus_Bin)
+)
+
+kable(nufus_ozet, digits = 2,
+      col.names = c("Gözlem (Yıl)", "1950 Nüfusu (Bin)", "2020 Nüfusu (Bin)", "Ortalama", "Ortanca", "Std. Sapma", "Çarpıklık", "Basıklık"),
+      caption = "Türkiye Toplam Nüfus Zaman Serisi (1950–2020) Özet İstatistikleri")
+
+# Zaman serisi grafiği
+ggplot(tur_nufus, aes(x = Yil, y = Nufus_Bin / 1000)) +
+  geom_line(color = "steelblue", linewidth = 1.1) +
+  geom_point(color = "navy", size = 1.3, alpha = 0.7) +
+  labs(title = "Türkiye Toplam Nüfusunun Yıllara Göre Değişimi (1950–2020)",
+       subtitle = "Kaynak: UN World Population Prospects 2024 (1 Temmuz Tahminleri)",
+       x = "Yıl",
+       y = "Toplam Nüfus (Milyon Kişi)") +
+  theme_bw()
+```
+
+Grafik ve özet istatistikler incelendiğinde Türkiye'nin 1950 yılında yaklaşık `r round(tur_nufus$Nufus_Bin[1]/1000, 2)` milyon olan toplam nüfusunun 2020 yılında yaklaşık `r round(tur_nufus$Nufus_Bin[nrow(tur_nufus)]/1000, 2)` milyon kişiye ulaştığı ve 71 yıllık süreçte kesintisiz bir artış eğilimi gösterdiği görülmektedir.
+
+## 8.2. Normallik ve Yöntem Seçimi Kontrolü
+
+Zaman serisinde gözlem sayısı $n = 71 > 50$ olmakla birlikte, hem **Shapiro-Wilk** hem de **Lilliefors düzeltmeli Kolmogorov-Smirnov** testleri incelenmiştir. Ayrıca zaman serisi gözlemleri zamana bağlı ve ardışık bağımlı (*otokorelasyonlu*) yapıda olduğundan klasik parametrik eğilim testleri yerine sıralama temelli parametrik olmayan **Mann-Kendall Eğilim Testi** tercih edilmektedir.
+
+```{r tur_normallik}
+#| echo: false
+shapiro.test(tur_nufus$Nufus_Bin)
+lillie.test(tur_nufus$Nufus_Bin)
+```
+
+Shapiro-Wilk testinde $p =$ `r round(shapiro.test(tur_nufus$Nufus_Bin)$p.value, 4)` $< 0.05$ bulunmuş olup, seri hem normallik varsayımını sağlamamakta hem de zamana göre bağımlı bir seri niteliği taşımaktadır. Bu nedenle monotonik eğilim analizi için **Mann-Kendall testi** ve değişim hızını ölçmek amacıyla **Sen'in Eğim Tahmincisi** (*Sen's Slope*) uygulanmıştır.
+
+## 8.3. Mann-Kendall Eğilim Testi ve Sen'in Eğim Tahmincisi
+
+**Hipotezler:**
+
+- $H_0$: Türkiye'nin 1950–2020 yılları arasındaki toplam nüfus zaman serisinde istatistiksel olarak anlamlı bir eğilim (trend) yoktur.
+- $H_1$: Türkiye'nin 1950–2020 yılları arasındaki toplam nüfus zaman serisinde istatistiksel olarak anlamlı bir eğilim (trend) vardır.
+
+```{r mann_kendall_testi}
+#| echo: false
+# 1. trend paketi ile Mann-Kendall testi
+mk_sonuc <- trend::mk.test(tur_nufus$Nufus_Bin)
+mk_sonuc
+
+# 2. Sen'in Eğim Tahmincisi (Sen's Slope - yıllık medyan artış miktarı)
+sen_sonuc <- trend::sens.slope(tur_nufus$Nufus_Bin)
+sen_sonuc
+
+# 3. Kendall paketi ile Mann-Kendall testi (doğrulama)
+Kendall::MannKendall(tur_nufus$Nufus_Bin)
+
+# 4. Yıl ve Nüfus arasında Kendall Tau sıra korelasyonu (Uygulama 3 yaklaşımı)
+cor.test(tur_nufus$Yil, tur_nufus$Nufus_Bin, method = "kendall")
+
+# Mann-Kendall sonuçları özet tablosu
+mk_tablo <- data.frame(
+  Test = "Mann-Kendall Eğilim Testi + Sen's Slope",
+  n = nrow(tur_nufus),
+  S_Istatistigi = mk_sonuc$estimates["S"],
+  Var_S = mk_sonuc$estimates["varS"],
+  Z_Istatistigi = as.numeric(mk_sonuc$statistic),
+  Kendall_Tau = mk_sonuc$estimates["tau"],
+  p_Degeri = mk_sonuc$p.value,
+  Sen_Egimi_Bin_Kisi_Yil = as.numeric(sen_sonuc$estimates)
+)
+
+kable(mk_tablo, digits = 4, row.names = FALSE,
+      col.names = c("Yöntem", "n", "S", "Var(S)", "Z", "Kendall τ", "p Değeri", "Sen's Slope (Bin/Yıl)"),
+      caption = "Türkiye Toplam Nüfusu (1950–2020) İçin Mann-Kendall Eğilim Testi Sonuçları")
+```
+
+**Mann-Kendall Eğilim Testi Yorumu:**
+
+- Mann-Kendall testi sonucunda S = `r round(mk_sonuc$estimates["S"], 0)`, test istatistiği Z =`r round(as.numeric(mk_sonuc$statistic), 4)`, Kendall'ın $\tau$ katsayısı = `r round(mk_sonuc$estimates["tau"], 4)` ve $p$ değeri $< 2.2 \times 10^{-16} < 0.05$ elde edilmiştir.
+- $p < 0.05$ olduğundan $H_0$ reddedilir. Bu durumda Türkiye'nin 1950–2020 yılları arasındaki toplam nüfusunda **%95 güven düzeyinde istatistiksel olarak anlamlı, pozitif (artan) bir eğilim** olduğu söylenebilir.
+- Kendall $\tau = 1.00$ çıkması, incelenen 71 yıl boyunca nüfusun istisnasız her yıl bir önceki yıla göre artış gösterdiğini (tam monoton artan seri) ifade etmektedir.
+- **Sen'in Eğim Tahmincisi** (*Sen's Slope*) değerine göre 1950–2020 döneminde Türkiye nüfusundaki yıllık medyan artış hızı **`r round(as.numeric(sen_sonuc$estimates), 2)` bin kişi/yıl** (yaklaşık **920 bin kişi/yıl**; %95 güven aralığı: `[906.67 ; 932.13]` bin kişi/yıl) olarak tahmin edilmiştir.
+
+-----------------------------------------------------------------------
+# Bağımsız Analizler İçin Genel Sonuç Özeti
+
+  1.2023 verilerinde IMR değerleri üç bölge arasında farklılık
+göstermiştir. Gözlenen medyan Afrika’da en yüksek, Avrupa’da en
+düşük, Asya’da ise bu ikisinin arasındadır. Asya grubunun binde
+20 ile karşılaştırılmasında, farklar sağa çarpık olduğu için
+medyan hakkındaki yorum İşaret Testine dayandırılmıştır.
+
+  2. Bu çalışma 2023’te üç coğrafi bölgedeki ülke ve alanlara eşit
+ağırlık verir. Ülkeler rastgele örneklenmemiştir. Ortak bölgesel
+koşullar gözlemler arasında bağımlılık yaratabilir. Bu nedenle
+sonuçlar incelenen ülke ve alanları betimler. IMR tercihi normallik
+ön incelemesi sonrasında kesinleştiğinden çıkarımlar keşifseldir.
+
+------------------------------------------------------------------------
+
+# Bağımlı Analizler İçin Genel Sonuç Özeti
+
+1.  **Madde 2:** Seçilen 25 farklı ülkenin 2000, 2010 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (`TFR`) verilerinin sağa çarpık olduğu ve Shapiro-Wilk normallik testine göre her üç grupta da ($p = 0.00061, 0.00014, 0.00018 < 0.05$) normal dağılım göstermediği kanıtlanmıştır. Dolayısıyla parametrik testler yerine parametrik olmayan testler uygulanmıştır.
+2.  **Madde 5:** `TFR_2000` ve `TFR_2020` grupları arasındaki fark değerleri de normal dağılmadığı ($p = 0.03593 < 0.05$) için uygulanan bağımlı iki örneklem **Wilcoxon İşaret Sıra Sayıları Testi** sonucunda $V = 314, p = 3.278 \times 10^{-6} < 0.05$ ile iki yıl arasında konum yönünden anlamlı fark bulunduğu ve ülkelerin büyük çoğunluğunda doğurganlığın azaldığı görülmüştür.
+3.  **Madde 7:** Üç tekrarlı ölçüm yılı arasındaki fark **Friedman Testi** ile incelenmiş ve $\chi^2 = 29.36, sd = 2, p = 4.213 \times 10^{-7} < 0.05$ ile anlamlı fark bulunmuştur. Uygulanan **Nemenyi** ve `agricolae` Post-Hoc testleri, 2000 ile 2010 arasında anlamlı bir fark olmadığını ($p = 0.838 > 0.05$), buna karşılık **2020 yılının hem 2000 (**$p < 0.001$) hem de 2010 ($p < 0.001$) yıllarından istatistiksel olarak anlamlı düzeyde düşük olduğunu göstermiştir.
+4.  **Madde 8:** Türkiye'nin 1950–2020 yılları arasındaki toplam nüfus serisine uygulanan **Mann-Kendall Testi** ($Z = 12.33, \tau = 1.00, p < 0.001$) nüfusta istatistiksel olarak anlamlı ve sürekli artan pozitif bir eğilim olduğunu; Sen'in eğim tahmincisi ise yıllık medyan artışın yaklaşık $919.64$ bin kişi olduğunu ortaya koymuştur.
+
+------------------------------------------------------------------------
+
+# Ek - R kodları ve Sonuçları/Çıktıları
+
+R kodları ve bu analiz tamamen R'da Quarto formatında hazırlanmıştır yukarıda analizde kodlar çalışmakta ancak sadece çıktıları raporda sunulmuştur burada yani Ek kısmında ise kodları ile birlikte çıktılar bulunmaktadır.
+
+```{r message=FALSE, warning=FALSE}
+# Öncelikle analizler için gerekli R paketleri çağrılmakta ve veri tabanı R ortamına aktarılmaktadır.
+# Gerekli paketlerin yüklenmesi (kurulu değilse bir defaya mahsus install.packages ile kurulabilir)
+# install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "agricolae", "trend", "Kendall", "knitr"))
+
+# Bağımlı analizler için gerekli paketlerin kurulumu
+library(stats)
+library(graphics)
+library(DescTools)
+library(nortest)
+library(moments)
+library(ggplot2)
+library(dplyr)
+library(tidyr)
+library(agricolae)
+library(trend)
+library(Kendall)
+library(knitr)
+
+# Veri tabanının R'a tanımlanması
+veri_tabani <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz")
+```
+```{r}
+# Bağımsız analizler için gerekli olan kurulumlar
+library(stats)
+library(graphics)
+library(knitr)
+
+bag_sayi <- function(x) formatC(x, format = "f", digits = 3, decimal.mark = ",")
+```
+
+```{r}
+bag_ham <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz",
+                    fileEncoding = "UTF-8-BOM")
+bag_yil <- subset(bag_ham, Time == 2023 & Variant == "Medium")
+bag_ulke <- subset(bag_yil, LocTypeName == "Country/Area",
+                   select = c(LocID, Location, ParentID, IMR))
+bag_alt <- subset(bag_yil, LocTypeName == "Subregion",
+                  select = c(LocID, ParentID))
+stopifnot(!anyDuplicated(bag_ulke$LocID), !anyDuplicated(bag_alt$LocID))
+
+bag_bolge_kodu <- bag_alt$ParentID[match(bag_ulke$ParentID, bag_alt$LocID)]
+bag_ulke$Bolge <- factor(bag_bolge_kodu, levels = c(903, 935, 908),
+                          labels = c("Afrika", "Asya", "Avrupa"))
+bag_secili <- subset(bag_ulke, !is.na(Bolge))
+bag_eksik_imr <- sum(is.na(bag_secili$IMR))
+bag_veri <- subset(bag_secili, !is.na(IMR))
+bag_grup_sayilari <- table(bag_veri$Bolge)
+```
+
+```{r}
+bag_sekil <- function(x) {
+  merkezli <- x - mean(x)
+  m2 <- mean(merkezli^2)
+  c(Carpiklik = mean(merkezli^3) / m2^(3/2),
+    Basiklik = mean(merkezli^4) / m2^2 - 3)
+}
+
+bag_ozet_hesapla <- function(x) {
+  x <- na.omit(x)
+
+  c(
+    n = length(x),
+    Ortalama = mean(x),
+    SS = sd(x),
+    Medyan = median(x),
+    Q1 = quantile(x, 0.25, names = FALSE),
+    Q3 = quantile(x, 0.75, names = FALSE),
+    IQR = IQR(x), Min = min(x), Maks = max(x),
+    bag_sekil(x), Aykiri = length(boxplot.stats(x)$out)
+  )
+}
+
+bag_imr_ozet <- t(sapply(
+  split(bag_veri$IMR, bag_veri$Bolge), bag_ozet_hesapla
+))
+knitr::kable(bag_imr_ozet[, 1:6], digits = 3,
+             caption = "Tablo 1. Coğrafi gruplara göre IMR özeti")
+knitr::kable(bag_imr_ozet[, 7:12], digits = 3,
+             caption = "Tablo 2. IMR yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
+```
+
+```{r}
+boxplot(IMR ~ Bolge, data = bag_veri,
+        xlab = "Coğrafi bölge", ylab = "IMR (binde)")
+```
+
+```{r}
+
+bag_imr_gruplar <- split(bag_veri$IMR, bag_veri$Bolge)
+
+bag_normal_tablo <- do.call(rbind, lapply(names(bag_imr_gruplar), function(grup) {
+  test <- shapiro.test(na.omit(bag_imr_gruplar[[grup]]))
+  data.frame(Bolge = grup, p = test$p.value)
+}))
+bag_normal_tablo$Karar <- ifelse(
+  bag_normal_tablo$p < 0.05, "H₀ reddedildi", "H₀ reddedilemedi"
+)
+
+knitr::kable(
+  transform(bag_normal_tablo, p = format.pval(p, digits = 3)),
+  digits = 3,
+  col.names = c("Bölge", "p-değeri", "Karar"),
+  caption = "Tablo 3. Coğrafi gruplara göre Shapiro–Wilk normallik testleri"
+)
+```
+
+```{r}
+#| fig-width: 9
+#| fig-height: 6
+
+bag_grafik_onceki <- par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
+
+for (grup in names(bag_imr_gruplar)) {
+  x <- na.omit(bag_imr_gruplar[[grup]])
+  qqnorm(x, main = grup, xlab = "Normal dağılım kantilleri",
+         ylab = "IMR kantilleri")
+  qqline(x, col = "firebrick", lwd = 2)
+}
+
+par(bag_grafik_onceki)
+```
+
+```{r}
+# 25 ülkenin ISO3 kodları
+secilen_ulkeler <- c(
+  "TUR", "FRA", "ISL", "DEU", "ITA", "SWE", # TÜRKİYE ve Avrupa
+  "JPN", "KOR", "CHN", "IND", "IDN", "PAK", # Asya
+  "NGA", "NER", "ETH", "KEN", "EGY", "ZAF", # Afrika
+  "USA", "CAN", "BRA", "MEX", "ARG",        # Amerika
+  "AUS", "SAU"                              # Okyanusya ve Orta Doğu
+)
+
+# Sadece ülkeleri 3grup yıllarına göre filtreleyelim (LocTypeName == "Country/Area", 2000,2010,2020)
+tfr_uzun <- veri_tabani %>%
+  filter(LocTypeName == "Country/Area",
+         ISO3_code %in% secilen_ulkeler,
+         Time %in% c(2000, 2010, 2020)) %>%
+  select(ISO3_code, Ulke = Location, Yil = Time, TFR) %>%
+  arrange(Ulke, Yil)
+
+# geniş (wide) formata dönüştürme ve TFR_2000 TFR_2010 TFR_2020 değişkenlerini oluşturma
+tfr_veri <- tfr_uzun %>%
+  pivot_wider(names_from = Yil, values_from = TFR, names_prefix = "TFR_") %>%
+  arrange(desc(TFR_2000))
+class(tfr_veri)
+```
+
+```{r}
+kable(tfr_veri,
+      digits = 4,
+      col.names = c("ISO3", "Ülke", "TFR (2000)", "TFR(2010)", "TFR (2020)"),
+      caption = "Seçilen 25 Ülkenin 2000,2010 ve 2020 Yıllarına Ait Toplam Doğurganlık Hızı (TFR) Değerleri")
+```
+
+```{r fig.width=8, fig.height=5}
+# Temel R ile Box-plot grafiği
+boxplot(tfr_2000, tfr_2010, tfr_2020,
+        names = c("2000", "2010", "2020"),
+        main = "Seçilen 25 Ülke İçin TFR Değerlerinin Box-plot Grafiği",
+        xlab = "Ölçüm Yılı",
+        ylab = "Toplam Doğurganlık Hızı (TFR)",
+        col = c("lightblue", "lightgreen", "salmon"))
+
+# ggplot2 paketi ile Box-plot grafiği
+tfr_uzun$Yil <- factor(tfr_uzun$Yil, levels = c(2000, 2010, 2020))
+
+ggplot(tfr_uzun, aes(x = Yil, y = TFR, fill = Yil)) +
+  geom_boxplot(alpha = 0.65, outlier.shape = 16, outlier.size = 2.5) +
+  geom_jitter(width = 0.08, alpha = 0.45, size = 1.6) +
+  labs(title = "Yıllara Göre Toplam Doğurganlık Hızı (TFR) Dağılımı",
+       subtitle = "Seçilen 25 Ülke (2000, 2010, 2020)",
+       x = "Yıl",
+       y = "Toplam Doğurganlık Hızı (TFR)") +
+  theme_bw() +
+  theme(legend.position = "none")
+```
+
+```{r}
+# Shapiro-Wilk Normallik Testleri (n = 25 < 50)
+sw_2000 <- shapiro.test(tfr_2000)
+sw_2010 <- shapiro.test(tfr_2010)
+sw_2020 <- shapiro.test(tfr_2020)
+
+sw_2000
+sw_2010
+sw_2020
+
+# Destekleyici olarak Lilliefors düzeltmeli K-S Testleri
+lil_2000 <- lillie.test(tfr_2000)
+lil_2010 <- lillie.test(tfr_2010)
+lil_2020 <- lillie.test(tfr_2020)
+
+lil_2000
+lil_2010
+lil_2020
+
+# Normallik testleri özet tablosu
+normallik_tablo <- data.frame(
+  Grup = c("TFR_2000", "TFR_2010", "TFR_2020"),
+  n = c(25, 25, 25),
+  Shapiro_W = c(sw_2000$statistic, sw_2010$statistic, sw_2020$statistic),
+  Shapiro_p = c(sw_2000$p.value, sw_2010$p.value, sw_2020$p.value),
+  Lilliefors_D = c(lil_2000$statistic, lil_2010$statistic, lil_2020$statistic),
+  Lilliefors_p = c(lil_2000$p.value, lil_2010$p.value, lil_2020$p.value)
+)
+
+kable(normallik_tablo, digits = 5,
+      col.names = c("Grup", "n", "Shapiro-Wilk (W)", "Shapiro-Wilk (p)", "Lilliefors (D)", "Lilliefors (p)"),
+      caption = "TFR Grupları İçin Normallik Testi Sonuçları")
+```
+
+```{r fig.width=10, fig.height=7}
+par(mfrow = c(2, 3))
+
+# 1. Satır: Histogram + Normal Dağılım Eğrisi
+hist(tfr_2000, main = "TFR_2000 Histogram", xlab = "TFR (2000)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(tfr_2000), sd(tfr_2000)), col = "blue", lwd = 2, add = TRUE)
+
+hist(tfr_2010, main = "TFR_2010 Histogram", xlab = "TFR (2010)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(tfr_2010), sd(tfr_2010)), col = "blue", lwd = 2, add = TRUE)
+
+hist(tfr_2020, main = "TFR_2020 Histogram", xlab = "TFR (2020)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(tfr_2020), sd(tfr_2020)), col = "blue", lwd = 2, add = TRUE)
+
+# 2. Satır: Q-Q Plot Grafikleri
+qqnorm(tfr_2000, main = "TFR_2000 Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(tfr_2000, col = "red", lwd = 2)
+
+qqnorm(tfr_2010, main = "TFR_2010 Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(tfr_2010, col = "red", lwd = 2)
+
+qqnorm(tfr_2020, main = "TFR_2020 Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(tfr_2020, col = "red", lwd = 2)
+
+par(mfrow = c(1, 1))
+```
+
+```{r}
+
+bag_imr_asya <- na.omit(bag_veri$IMR[bag_veri$Bolge == "Asya"])
+bag_imr_ref <- 20
+bag_imr_fark <- bag_imr_asya - bag_imr_ref
+
+bag_imr_alti <- sum(bag_imr_fark < 0)
+bag_imr_ustu <- sum(bag_imr_fark > 0)
+bag_imr_esit <- sum(bag_imr_fark == 0)
+
+bag_imr_isaret <- binom.test(
+  x = bag_imr_ustu,
+  n = bag_imr_alti + bag_imr_ustu,
+  p = 0.5,
+  alternative = "two.sided"
+)
+
+bag_isaret_n <- bag_imr_alti + bag_imr_ustu
+
+knitr::kable(
+  data.frame(bag_imr_alti, bag_imr_ustu, bag_imr_esit, bag_isaret_n,
+             format.pval(bag_imr_isaret$p.value, digits = 3)),
+  col.names = c("Referansın altında", "Referansın üstünde",
+                "Referansa eşit", "Testte kullanılan n", "İki yönlü p"),
+  align = "ccccc",
+  caption = "Tablo 4. Asya grubu için İşaret Testi"
+)
+```
+
+```{r}
+
+hist(
+  bag_imr_fark,
+  breaks = "FD",
+  main = "Asya grubunda IMR farkları",
+  xlab = paste("IMR −", bag_imr_ref, "(binde)"),
+  ylab = "Gözlem sayısı"
+)
+
+abline(v = 0, col = "firebrick", lwd = 2)
+```
+
+```{r}
+bag_imr_wilcoxon <- wilcox.test(
+  bag_imr_fark,
+  mu = 0,
+  alternative = "two.sided",
+  exact = FALSE
+)
+
+knitr::kable(
+  data.frame(
+    sum(bag_imr_fark != 0),
+    unname(bag_imr_wilcoxon$statistic),
+    format.pval(bag_imr_wilcoxon$p.value, digits = 3)
+  ),
+  col.names = c("Testte kullanılan n", "V istatistiği", "İki yönlü p"),
+  align = "ccc",
+  caption = "Tablo 5. Asya grubu için Wilcoxon işaretli sıralar testi"
+)
+```
+
+```{r}
+
+bag_imr_afrika <- bag_imr_gruplar[["Afrika"]]
+bag_imr_avrupa <- bag_imr_gruplar[["Avrupa"]]
+
+bag_mw <- wilcox.test(
+  bag_imr_afrika,
+  bag_imr_avrupa,
+  alternative = "two.sided",
+  exact = FALSE
+)
+
+bag_mw_u <- unname(bag_mw$statistic)
+bag_ustunluk <- bag_mw_u / (length(bag_imr_afrika) * length(bag_imr_avrupa))
+
+knitr::kable(
+  data.frame(
+    length(bag_imr_afrika),
+    length(bag_imr_avrupa),
+    bag_mw_u,
+    round(bag_ustunluk, 3),
+    format.pval(bag_mw$p.value, digits = 3)
+  ),
+  col.names = c("Afrika n", "Avrupa n", "U", "Üstünlük oranı", "İki yönlü p"),
+  align = "ccccc",
+  caption = "Tablo 6. Afrika ve Avrupa için Mann–Whitney U testi"
+)
+```
+
+```{r fig.width=8, fig.height=4}
+# Adım 1: Fark değerlerinin hesaplanması
+fark <- tfr_veri$TFR_2000 - tfr_veri$TFR_2020
+summary(fark)
+
+# Adım 2: Fark değerlerinin normallik testi (n = 25 < 50 -> Shapiro-Wilk)
+sw_fark <- shapiro.test(fark)
+sw_fark
+lillie.test(fark)
+
+# Fark değerleri için Histogram ve Q-Q Grafiği
+par(mfrow = c(1, 2))
+hist(fark, main = "Fark Değerleri (2000 - 2020) Histogramı", xlab = "TFR_2000 - TFR_2020", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
+curve(dnorm(x, mean(fark), sd(fark)), col = "blue", lwd = 2, add = TRUE)
+qqnorm(fark, main = "Fark Değerleri Normal Q-Q Grafiği", pch = 1, lwd = 2)
+qqline(fark, col = "red", lwd = 2)
+par(mfrow = c(1, 1))
+```
+
+```{r}
+# Bağımlı İki Örneklem Wilcoxon İşaret Sıra Sayıları Testi
+wilcox_sonuc <- wilcox.test(tfr_2000, tfr_2020,
+                            alternative = "two.sided",
+                            conf.level = 0.95,
+                            paired = TRUE)
+wilcox_sonuc
+
+# Negatif, Pozitif Sıra Sayıları ve Sıra Ortalamaları Tablosu (Di = TFR_2000 - TFR_2020 yönünde)
+fark_di <- tfr_2000 - tfr_2020
+sifir_olmayan <- fark_di[fark_di != 0]
+siralar <- rank(abs(sifir_olmayan))
+
+poz_indeks <- which(sifir_olmayan > 0)
+neg_indeks <- which(sifir_olmayan < 0)
+esit_sayi <- sum(fark_di == 0)
+
+wilcox_sira_tablo <- data.frame(
+  Sira_Grubu = c("Pozitif Sıralar (TFR_2000 > TFR_2020) [T_H+]",
+                 "Negatif Sıralar (TFR_2000 < TFR_2020) [T_H-]",
+                 "Eşitlikler (TFR_2000 = TFR_2020)",
+                 "Toplam"),
+  N = c(length(poz_indeks), length(neg_indeks), esit_sayi, length(fark_di)),
+  Sira_Ortalamasi = c(mean(siralar[poz_indeks]), mean(siralar[neg_indeks]), NA, NA),
+  Sira_Toplami = c(sum(siralar[poz_indeks]), sum(siralar[neg_indeks]), NA, NA)
+)
+
+kable(wilcox_sira_tablo, digits = 2,
+      col.names = c("Sıra Grubu", "N", "Sıra Ortalaması", "Sıra Toplamı"),
+      caption = "Wilcoxon İşaret Sıra Sayıları Testi Sıra Özeti (TFR_2020 vs TFR_2000)")
+```
+
+```{r}
+bag_kw <- kruskal.test(IMR ~ Bolge, data = bag_veri)
+bag_kw_h <- unname(bag_kw$statistic)
+bag_kw_n <- sum(!is.na(bag_veri$IMR))
+bag_epsilon2 <- bag_kw_h / (bag_kw_n - 1)
+
+knitr::kable(
+  data.frame(
+    "Ölçü" = c("H istatistiği", "Serbestlik derecesi",
+               "p-değeri", "Epsilon kare (ε²)"),
+    "Değer" = c(
+      formatC(bag_kw_h, format = "f", digits = 3, decimal.mark = ","),
+      unname(bag_kw$parameter),
+      format.pval(bag_kw$p.value, digits = 3, eps = 0.001),
+      formatC(bag_epsilon2, format = "f", digits = 3, decimal.mark = ",")
+    ),
+    check.names = FALSE
+  ),
+  align = c("l", "c"),
+  caption = "Tablo 7. Kruskal–Wallis testi sonucu"
+)
+```
+
+```{r}
+
+if (bag_kw$p.value < 0.05) {
+  bag_holm <- pairwise.wilcox.test(
+    bag_veri$IMR, bag_veri$Bolge,
+    p.adjust.method = "holm", exact = FALSE
+  )
+
+  bag_posthoc <- as.data.frame(as.table(bag_holm$p.value),
+                               responseName = "Holm_p")
+  bag_posthoc <- subset(bag_posthoc, !is.na(Holm_p))
+  names(bag_posthoc)[1:2] <- c("Grup_1", "Grup_2")
+
+  knitr::kable(
+    transform(bag_posthoc, Holm_p = format.pval(Holm_p, digits = 3)),
+    col.names = c("Birinci bölge", "İkinci bölge", "Holm düzeltilmiş p"),
+    row.names = FALSE, caption = "Tablo 8. Holm düzeltmeli ikili karşılaştırmalar"
+  )
+}
+```
+
+```{r}
+# Friedman Testi (blok değişkeni: Ülke, grup değişkeni: Yıl)
+friedman_sonuc <- friedman.test(TFR ~ Yil | Ulke, data = tfr_uzun)
+friedman_sonuc
+
+# Her ülke (blok) içinde yılların sıra sayılarının ve sıra ortalamalarının hesaplanması
+tfr_matris <- as.matrix(tfr_veri[, c("TFR_2000", "TFR_2010", "TFR_2020")])
+blok_siralari <- t(apply(tfr_matris, 1, rank))
+
+friedman_sira_tablo <- data.frame(
+  Yil = c("TFR_2000", "TFR_2010", "TFR_2020"),
+  n = c(nrow(blok_siralari), nrow(blok_siralari), nrow(blok_siralari)),
+  Sira_Ortalamasi = colMeans(blok_siralari),
+  Sira_Toplami = colSums(blok_siralari),
+  Medyan_TFR = c(median(tfr_2000), median(tfr_2010), median(tfr_2020))
+)
+
+kable(friedman_sira_tablo, digits = 3, row.names = FALSE,
+      col.names = c("Ölçüm Yılı", "n (Blok)", "Sıra Ortalaması (Mean Rank)", "Sıra Toplamı", "Medyan TFR"),
+      caption = "Friedman Testi İçin Yıllara Göre Sıra Ortalamaları ve Medyan Değerleri")
+```
+
+```{r}
+# Friedman - Nemenyi Post-Hoc İkili Karşılaştırma Testi
+n_blok <- nrow(blok_siralari)
+k_grup <- ncol(blok_siralari)
+R_toplam <- colSums(blok_siralari)
+se_nemenyi <- sqrt(n_blok * k_grup * (k_grup + 1) / 12)
+
+ciftler <- combn(colnames(blok_siralari), 2)
+nemenyi_tablo <- data.frame(
+  Karsilastirma = character(),
+  Sira_Toplam_Farki = numeric(),
+  Sira_Ort_Farki = numeric(),
+  q_Istatistigi = numeric(),
+  p_Degeri = numeric(),
+  Karar = character(),
+  stringsAsFactors = FALSE
+)
+
+for (i in 1:ncol(ciftler)) {
+  g1 <- ciftler[1, i]
+  g2 <- ciftler[2, i]
+  fark_R <- R_toplam[g1] - R_toplam[g2]
+  q_val <- abs(fark_R) / se_nemenyi
+  p_val <- ptukey(q_val, nmeans = k_grup, df = Inf, lower.tail = FALSE)
+  karar <- ifelse(p_val < 0.05, "H0 Red (Fark Var)", "H0 Reddedilemez (Fark Yok)")
+  nemenyi_tablo <- rbind(nemenyi_tablo, data.frame(
+    Karsilastirma = paste(g1, "-", g2),
+    Sira_Toplam_Farki = fark_R,
+    Sira_Ort_Farki = fark_R / n_blok,
+    q_Istatistigi = q_val,
+    p_Degeri = p_val,
+    Karar = karar
+  ))
+}
+
+kable(nemenyi_tablo, digits = 5, row.names = FALSE,
+      col.names = c("Karşılaştırma", "Sıra Toplam Farkı", "Sıra Ort. Farkı", "q İstatistiği", "Adj. p Değeri", "Karar (α = 0.05)"),
+      caption = "Friedman Testi Sonrası Nemenyi Post-Hoc Çoklu Karşılaştırma Sonuçları")
+```
+
+```{r fig.width=9, fig.height=4.5}
+# Türkiye'nin 1950-2020 yılları arasındaki toplam nüfus verisinin filtrelenmesi
+tur_nufus <- veri_tabani %>%
+  filter(ISO3_code == "TUR", Time >= 1950, Time <= 2020) %>%
+  select(Yil = Time, Ulke = Location, Nufus_Bin = TPopulation1July) %>%
+  arrange(Yil)
+
+head(tur_nufus, 5)
+tail(tur_nufus, 5)
+
+# Özetleyici istatistikler
+summary(tur_nufus$Nufus_Bin)
+
+nufus_ozet <- data.frame(
+  n_Yil = nrow(tur_nufus),
+  Baslangic_1950 = tur_nufus$Nufus_Bin[1],
+  Bitis_2020 = tur_nufus$Nufus_Bin[nrow(tur_nufus)],
+  Ortalama = mean(tur_nufus$Nufus_Bin),
+  Ortanca = median(tur_nufus$Nufus_Bin),
+  Std_Sapma = sd(tur_nufus$Nufus_Bin),
+  Carpiklik = Skew(tur_nufus$Nufus_Bin),
+  Basiklik = Kurt(tur_nufus$Nufus_Bin)
+)
+
+kable(nufus_ozet, digits = 2,
+      col.names = c("Gözlem (Yıl)", "1950 Nüfusu (Bin)", "2020 Nüfusu (Bin)", "Ortalama", "Ortanca", "Std. Sapma", "Çarpıklık", "Basıklık"),
+      caption = "Türkiye Toplam Nüfus Zaman Serisi (1950–2020) Özet İstatistikleri")
+
+# Zaman serisi grafiği
+ggplot(tur_nufus, aes(x = Yil, y = Nufus_Bin / 1000)) +
+  geom_line(color = "steelblue", linewidth = 1.1) +
+  geom_point(color = "navy", size = 1.3, alpha = 0.7) +
+  labs(title = "Türkiye Toplam Nüfusunun Yıllara Göre Değişimi (1950–2020)",
+       subtitle = "Kaynak: UN World Population Prospects 2024 (1 Temmuz Tahminleri)",
+       x = "Yıl",
+       y = "Toplam Nüfus (Milyon Kişi)") +
+  theme_bw()
+```
+
+```{r}
+shapiro.test(tur_nufus$Nufus_Bin)
+lillie.test(tur_nufus$Nufus_Bin)
+```
+
+```{r}
+# 1. trend paketi ile Mann-Kendall testi
+mk_sonuc <- trend::mk.test(tur_nufus$Nufus_Bin)
+mk_sonuc
+
+# 2. Sen'in Eğim Tahmincisi (Sen's Slope - yıllık medyan artış miktarı)
+sen_sonuc <- trend::sens.slope(tur_nufus$Nufus_Bin)
+sen_sonuc
+
+# 3. Kendall paketi ile Mann-Kendall testi (doğrulama)
+Kendall::MannKendall(tur_nufus$Nufus_Bin)
+
+# 4. Yıl ve Nüfus arasında Kendall Tau sıra korelasyonu (Uygulama 3 yaklaşımı)
+cor.test(tur_nufus$Yil, tur_nufus$Nufus_Bin, method = "kendall")
+
+# Mann-Kendall sonuçları özet tablosu
+mk_tablo <- data.frame(
+  Test = "Mann-Kendall Eğilim Testi + Sen's Slope",
+  n = nrow(tur_nufus),
+  S_Istatistigi = mk_sonuc$estimates["S"],
+  Var_S = mk_sonuc$estimates["varS"],
+  Z_Istatistigi = as.numeric(mk_sonuc$statistic),
+  Kendall_Tau = mk_sonuc$estimates["tau"],
+  p_Degeri = mk_sonuc$p.value,
+  Sen_Egimi_Bin_Kisi_Yil = as.numeric(sen_sonuc$estimates)
+)
+
+---------------------------------------------------------------
+
+# Kaynakça
+
+- United Nations, Department of Economic and Social Affairs, Population Division (2024). *World Population Prospects 2024* (`WPP2024_Demographic_Indicators_Medium_csv.gz`). https://population.un.org/wpp/ adresinden 26 Kasım 2026 tarihinde erişildi.
+- Gamgam, H., & Altunkaynak, B. (2012). *Parametrik olmayan yöntemler: SPSS uygulamalı*. Seçkin Yayıncılık.
+- Türkan, S. (2025). *İST377 Parametrik Olmayan İstatistiksel Yöntemler Ders ve Uygulama Notları*. Hacettepe Üniversitesi İstatistik Bölümü.
