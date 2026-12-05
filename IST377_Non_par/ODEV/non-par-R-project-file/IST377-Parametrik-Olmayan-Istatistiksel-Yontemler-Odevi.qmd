@@ -1,8 +1,8 @@
 ---
 title: "İST377 Parametrik Olmayan İstatistiksel Yöntemler Ödevi"
 subtitle: "Bağımlı Değişkenler (TFR) ve Eğilim Analizi (Türkiye Nüfusu)"
-author: "Hasan Efe Kocasu, Ahmet Enes Kuzu"
-date: 04.12.2026
+author: "Hasan Efe Kocasu - 2240329066, Ahmet Enes Kuzu - 2230329059"
+date: "04.12.2026"
 lang: tr
 format: docx
 #  html:
@@ -20,14 +20,14 @@ editor: source
 
   Bu çalışma, **İST377 Parametrik Olmayan İstatistiksel Yöntemler** dersi grup ödevi kapsamında hazırlanmıştır. Birleşmiş Milletler Ekonomik ve Sosyal İşler Departmanı Nüfus Bölümü (United Nations, Department of Economic and Social Affairs, Population Division) tarafından yayımlanan World Population Prospects 2024 (WPP2024_Demographic_Indicators_Medium_csv.gz) veri tabanıdır. Ancak ödevimizde verinin ASA’ya (American Statistical Association) ait DataQuest 2026 yarışması kapsamında projeksiyon ve revize edilmiş hali kullanılmıştır. Ülkelerin ve belirlenmiş bazı bölgelerin (Merkezi Asya, Okyanusya, Güney Amerika, Avrupa, Orta Doğu, Kuzey Amerika vb.) demografik bilgilerine ilişkin değişkenler ve ölçümler yer almaktadır. 1950-2024 yılları arasında gözlenmiş veriler, 2024-2100 yılları arasında ise ileri dönük projeksiyon verileri bulunmaktadır. Bu ödev kapsamında ise sadece gözlenmiş veriler olan 1950-2024 yılları arasındaki gözlemler incelenmiş ve analiz edilmiştir.
 
-Çalışmada incelenen temel veri yapısı şu şekildedir:
+Bu çalışmada incelenen temel veri yapısı şu şekildedir:
 
 1. **Bağımsız k-Grup Analizleri (Maddeler 1,3,4,6):**
     - **Bağımsız Grup Değişkeni:** Kıtalar; Afrika, Asya, Avrupa
     - **Nicel Değişken:** IMR (Bebek Ölüm Hızı)
 
 2.  **Bağımlı k-Grup Analizler (Maddeler 2,5,7):**
-    - **Birimler:** Farklı coğrafi bölgelerden, farklı gelişmişlik düzeylerinden ve farklı demografik (doğurganlık) karakteristiklere sahip 25 ülke seçilmiştir. *Türkiye, Hindistan, Endonezya, Pakistan, Mısır, Güney Afrika, Suudi Arabistan, Brezilya, Meksika, Arjantin,Fransa, İzlanda, Japonya, Güney Kore, Çin, Almanya, İtalya, İsveç, ABD, Kanada, Avustralya.*
+    - **Birimler:** Farklı coğrafi bölgelerden, farklı gelişmişlik düzeylerinden ve farklı demografik (doğurganlık) karakteristiklere sahip 25 ülke seçilmiştir. *Nijer, Nİjerya, Etiyopya, Kenya, Türkiye, Hindistan, Endonezya, Pakistan, Mısır, Güney Afrika, Suudi Arabistan, Brezilya, Meksika, Arjantin,Fransa, İzlanda, Japonya, Güney Kore, Çin, Almanya, İtalya, İsveç, ABD, Kanada, Avustralya.*
     - **Tekrarlı Ölçüm Değişkenleri:** Toplam Doğurganlık Hızı (**TFR** — *Total Fertility Rate*, bir kadının yaşamı boyunca doğurması beklenen ortalama canlı çocuk sayısı) değişkeninin **2000**, **2010** ve **2020** yıllarındaki üç tekrarlı ölçümü (`TFR_2000`, `TFR_2010`, `TFR_2020`). Aynı ülkelere(25) ait farklı yıllardaki ölçümler alındığı için bu 3 grup bağımlı örneklemler oluşturmaktadır.
 3.  **Eğilim Analizi Veri Kümesi (Madde 8):**
     - **Zaman Serisi:** Türkiye'nin (`"TUR"`) **1950–2020** yılları arasındaki yıllık Toplam Nüfus (**TPopulation1July**, bin kişi cinsinden) verisi.
@@ -241,10 +241,8 @@ testler kullanılmıştır.
 
 # Madde 2: Bağımlı Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi
 
-Veri tabanının genel yapısını inceleyelim ve bağımlı analizlerde kullanacağımız 25 ülkeye ait TFR (2000, 2010, 2020) veri kümesi ile Türkiye'nin 1950–2020 nüfus zaman serisini oluşturalım:
-
 ```{r veri_hazirlama}
-#| echo: false
+#| include: false
 # 25 ülkenin ISO3 kodları
 secilen_ulkeler <- c(
   "TUR", "FRA", "ISL", "DEU", "ITA", "SWE", # TÜRKİYE ve Avrupa
@@ -268,6 +266,7 @@ tfr_veri <- tfr_uzun %>%
   arrange(desc(TFR_2000))
 class(tfr_veri)
 ```
+
 Seçilen 25 ülkeye ait `TFR_2000`, `TFR_2010` ve `TFR_2020` değerlerinin tamamı aşağıda tablo halinde sunulmuştur:
 
 ```{r ulke_tablosu}
@@ -282,7 +281,7 @@ kable(tfr_veri,
 
 ## 2.1. Özetleyici İstatistikler
 
-Her bir ölçüm yılı (`TFR_2000`, `TFR_2010`, `TFR_2020`) için özetleyici istatistikler (`mean`, `median`, `quantile`, `var`, `sd`, `Skew`, `Kurt`, `summary`) hesaplanmıştır:
+Her bir ölçüm yılı (`TFR_2000`, `TFR_2010`, `TFR_2020`) için özetleyici istatistikler (`ortalama`, `ortanca`, `Çeyreklikler`, `varyans`, `standart sapma`, `Çarpıklık`, `Basıklık`) hesaplanmıştır:
 
 ```{r ozet_istatistikler}
 #| echo: false
@@ -361,7 +360,7 @@ Bağımlı 3 grup arasında karşılaştırma yapmadan önce her bir grubun **No
 
 > **Kural:** $n < 50$ ise **Shapiro-Wilk** testi, $n > 50$ ise **Lilliefors düzeltmeli Kolmogorov-Smirnov** testi esas alınır.
 
-Veri kümesinde her bir grupta $n = 25 < 50$ gözlem bulunduğundan esas normallik testi olarak **Shapiro-Wilk testi** yorumlanacak; ayrıca destekleyici olarak Lilliefors düzeltmeli K-S testi (`lillie.test`) ile histogram ve Q-Q grafikleri de sunulacaktır.
+Veri kümesinde her bir grupta $n = 25 < 50$ gözlem bulunduğundan normallik testi olarak **Shapiro-Wilk testi** yorumlanacak; ayrıca destekleyici olarak histogram ve Q-Q grafikleri de sunulacaktır.
 
 **Normallik Hipotezleri (Her bir grup için ayrı ayrı):**
 
@@ -379,31 +378,20 @@ sw_2000
 sw_2010
 sw_2020
 
-# Destekleyici olarak Lilliefors düzeltmeli K-S Testleri
-lil_2000 <- lillie.test(tfr_2000)
-lil_2010 <- lillie.test(tfr_2010)
-lil_2020 <- lillie.test(tfr_2020)
-
-lil_2000
-lil_2010
-lil_2020
-
 # Normallik testleri özet tablosu
 normallik_tablo <- data.frame(
   Grup = c("TFR_2000", "TFR_2010", "TFR_2020"),
   n = c(25, 25, 25),
   Shapiro_W = c(sw_2000$statistic, sw_2010$statistic, sw_2020$statistic),
-  Shapiro_p = c(sw_2000$p.value, sw_2010$p.value, sw_2020$p.value),
-  Lilliefors_D = c(lil_2000$statistic, lil_2010$statistic, lil_2020$statistic),
-  Lilliefors_p = c(lil_2000$p.value, lil_2010$p.value, lil_2020$p.value)
+  Shapiro_p = c(sw_2000$p.value, sw_2010$p.value, sw_2020$p.value)
 )
 
 kable(normallik_tablo, digits = 5,
-      col.names = c("Grup", "n", "Shapiro-Wilk (W)", "Shapiro-Wilk (p)", "Lilliefors (D)", "Lilliefors (p)"),
+      col.names = c("Grup", "n", "Shapiro-Wilk (W)", "Shapiro-Wilk (p)"),
       caption = "TFR Grupları İçin Normallik Testi Sonuçları")
 ```
 
-Normallik durumunu görsel olarak da incelemek için her grup adına Normal dağılım eğrisi eklenmiş histogramlar ve Normal Q-Q grafikleri çizdirilmiştir:
+Normallik durumunu görsel olarak da incelemek için her grup adına Normal dağılım eğrisi eklenmiş histogramlar ve Normal Q-Q grafikleri:
 
 ```{r normallik_grafikleri, fig.width=10, fig.height=7}
 #| echo: false
@@ -434,13 +422,14 @@ par(mfrow = c(1, 1))
 
 **Normallik Testlerinin ve Grafiklerinin Yorumu:**
 
-- Bu veride her grup için gözlem sayısı $n = 25 < 50$ olduğu için **Shapiro-Wilk testi** sonuçlarına bakılmalıdır:
-  - **TFR_2000** için Shapiro-Wilk testi $p$ değeri $= `r round(sw_2000$p.value, 5)` \< 0.05\$ olduğundan $H_0$ reddedilir.
-  - **TFR_2010** için Shapiro-Wilk testi $p$ değeri $= `r round(sw_2010$p.value, 5)` \< 0.05\$ olduğundan $H_0$ reddedilir.
-  - **TFR_2020** için Shapiro-Wilk testi $p$ değeri $= `r round(sw_2020$p.value, 5)` \< 0.05\$ olduğundan $H_0$ reddedilir.
-  - (Benzer şekilde Lilliefors testi için de tüm gruplarda $p < 0.05$ elde edilmiştir.)
-- Histogramlardaki sağa çarpık yapı ve Normal Q-Q grafiklerinde noktaların teorik doğru boyunca sıralanmayıp özellikle üst uçta doğrudan belirgin biçimde sapması da test sonuçlarını görsel olarak doğrulamaktadır.
-- **Sonuç:** Her üç grup için de verilerin dağılımı ile Normal dağılım arasında fark olduğu **%95 güven ile** söylenebilir. Normallik varsayımı sağlanmadığı için **parametrik testler (Tekrarlı Ölçümler ANOVA veya Eşleştirilmiş t-testi) uygulanamaz**; bunun yerine **parametrik olmayan testler** (Wilcoxon İşaret Sıra Sayıları Testi ve Friedman Testi) uygulanmalıdır.
+- **Shapiro-Wilk testi** sonuçlarına göre:
+  - **TFR_2000** için Shapiro-Wilk testi $p$ değeri = `r round(sw_2000$p.value, 5)` < 0.05 olduğundan $H_0$ reddedilir.
+  - **TFR_2010** için Shapiro-Wilk testi $p$ değeri = `r round(sw_2010$p.value, 5)` < 0.05 olduğundan $H_0$ reddedilir.
+  - **TFR_2020** için Shapiro-Wilk testi $p$ değeri = `r round(sw_2020$p.value, 5)` < 0.05 olduğundan $H_0$ reddedilir.
+
+- Histogramlardaki sağa çarpık yapı ve Normal Q-Q grafiklerinde noktaların teorik doğru boyunca sıralanmayıp sapması da test sonuçlarını görsel olarak doğrulamaktadır.
+
+- **Sonuç:** Her üç grup için de verilerin dağılımı ile Normal dağılım arasında fark olduğu **%95 güven ile** söylenebilir. Normallik varsayımı sağlanmadığı için **parametrik testler (Tekrarlı Ölçümler ANOVA veya Eşleştirilmiş t-testi) uygulanamaz**; bunun yerine **parametrik olmayan testler** uygulanabilir.(Wilcoxon İşaret Sıra Sayıları Testi ve Friedman Testi) 
 
 -------------------------------------------------------------------------
 
@@ -453,8 +442,8 @@ doğum başına 20 bebek ölümü, bu çalışma için karşılaştırma
 değeri olarak alınmıştır. İşaret Testi ile
 referansın altında ve üstünde kalan gözlem sayıları karşılaştırılmıştır.
 
-- **$H₀$** Asya grubunun IMR medyanı binde 20’dir.
-- **$H₁$** Asya grubunun IMR medyanı binde 20’den farklıdır.
+- $H_0$ Asya grubunun IMR medyanı binde 20’dir.
+- $H_1$ Asya grubunun IMR medyanı binde 20’den farklıdır.
 
 ```{r}
 #| echo: false
@@ -649,7 +638,7 @@ qqline(fark, col = "red", lwd = 2)
 par(mfrow = c(1, 1))
 ```
 
-**Fark Değerleri Normallik Yorumu:** Shapiro-Wilk testi için $p$ değeri = `r round(sw_fark$p.value, 5)` < 0.05 olduğundan $H_0$ reddedilir. Bu durumda fark değerlerinin dağılımı ile Normal dağılım arasında fark olduğu %95 güven ile söylenebilir. Normallik varsayımı sağlanmadığından bağımlı iki örneklem parametrik testi (bağımlı $t$-testi) uygulanamaz; bunun yerine **Wilcoxon İşaret Sıra Sayıları Testi** uygulanmalıdır.
+**Fark Değerleri Normallik Yorumu:** Shapiro-Wilk testi için $p$ değeri = `r round(sw_fark$p.value, 5)` $< 0.05$ olduğundan $H_0$ reddedilir. Bu durumda fark değerlerinin dağılımı ile Normal dağılım arasında fark olduğu %95 güven ile söylenebilir. Normallik varsayımı sağlanmadığından bağımlı iki örneklem parametrik testi (bağımlı $t$-testi) uygulanamaz; bunun yerine **Wilcoxon İşaret Sıra Sayıları Testi** uygulanmalıdır.
 
 ## 5.2. Wilcoxon İşaret Sıra Sayıları Testi
 
@@ -695,7 +684,7 @@ kable(wilcox_sira_tablo, digits = 2,
 
 - Bağımlı iki örneklem Wilcoxon İşaret Sıra Sayıları Testi için test istatistiği $V$ = `r (wilcox_sonuc$statistic)` ve $p$ değeri $=$ `r format(wilcox_sonuc$p.value, scientific = TRUE, digits = 4)` $< 0.05$ olduğundan $H_0$ reddedilir.
 - Bu durumda seçilen 25 ülkenin **2000 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (TFR) değerleri arasında konum yönünden fark olduğu %95 güven ile söylenebilir**.
-- Sıra tablosu incelendiğinde, 25 ülkenin **`r length(neg_indeks)` tanesinde** 2020 yılı TFR değerinin 2000 yılına kıyasla azaldığı (Negatif Sıralar, sıra toplamı = `r sum(siralar[neg_indeks])`), yalnızca **`r length(poz_indeks)` ülkelerde** (Almanya ve İsveç) artış görüldüğü (Pozitif Sıralar, sıra toplamı = `r sum(siralar[poz_indeks])`) izlenmektedir. Bu sonuç, 2000'den 2020'ye doğru küresel ölçekte doğurganlık hızlarında istatistiksel olarak anlamlı bir düşüş yaşandığını ortaya koymaktadır.
+- Sıra tablosu incelendiğinde, 25 ülkenin **`r length(poz_indeks)` tanesinde** 2020 yılı TFR değerinin 2000 yılına kıyasla azaldığı (Pozitif Sıralar, sıra toplamı = `r sum(siralar[poz_indeks])`), yalnızca **`r length(neg_indeks)` ülkelerde** (Almanya ve İsveç) artış görüldüğü (Negatif Sıralar, sıra toplamı = `r sum(siralar[neg_indeks])`) izlenmektedir. Bu sonuç, 2000'den 2020'ye doğru küresel ölçekte doğurganlık hızlarında istatistiksel olarak anlamlı bir düşüş yaşandığını ortaya koymaktadır.
 
 ----------------------------------------------------------------------
 
@@ -872,7 +861,7 @@ kable(nemenyi_tablo, digits = 5, row.names = FALSE,
 - Nemenyi Post-Hoc testi sonuçlarına göre:
   - **2000 ve 2010 yılları** karşılaştırması için $p$ değeri = `r  round(nemenyi_tablo$p_Degeri[1], 4)`$> 0.05$ olduğundan $H_0$ reddedilemez. 2000 ile 2010 yılları arasında istatistiksel olarak anlamlı bir fark olmadığı %95 güven ile söylenebilir.
   - **2000 ve 2020 yılları** karşılaştırması için $p$ değeri = `r format(nemenyi_tablo$p_Degeri[2], scientific = TRUE, digits = 3)` $< 0.05$ olduğundan $H_0$ reddedilir.
-  - **2010 ve 2020 yılları** karşılaştırması için $p$ değeri = `r format(nemenyi_tablo$p_Degeri[3], scientific = TRUE, digits = 3)` $< 0.05$ olduğundan $H_0$ reddedilir (`2020`yılı`b` grubunda yer alarak diğer iki yıldan anlamlı biçimde ayrışmaktadır).
+  - **2010 ve 2020 yılları** karşılaştırması için $p$ değeri = `r format(nemenyi_tablo$p_Degeri[3], scientific = TRUE, digits = 3)` $< 0.05$ olduğundan $H_0$ reddedilir (`2020`yılı `b` grubunda yer alarak diğer iki yıldan anlamlı biçimde ayrışmaktadır).
 - Sonuç olarak, üç yıl/grup arasındaki genel farkın **2020 yılındaki belirgin doğurganlık düşüşünden** (`2000`–`2020` ve `2010`–`2020` farklarından) kaynaklandığı %95 güven ile söylenebilir.
 
 ------------------------------------------------------------------------
@@ -925,19 +914,10 @@ ggplot(tur_nufus, aes(x = Yil, y = Nufus_Bin / 1000)) +
 
 Grafik ve özet istatistikler incelendiğinde Türkiye'nin 1950 yılında yaklaşık `r round(tur_nufus$Nufus_Bin[1]/1000, 2)` milyon olan toplam nüfusunun 2020 yılında yaklaşık `r round(tur_nufus$Nufus_Bin[nrow(tur_nufus)]/1000, 2)` milyon kişiye ulaştığı ve 71 yıllık süreçte kesintisiz bir artış eğilimi gösterdiği görülmektedir.
 
-## 8.2. Normallik ve Yöntem Seçimi Kontrolü
 
-Zaman serisinde gözlem sayısı $n = 71 > 50$ olmakla birlikte, hem **Shapiro-Wilk** hem de **Lilliefors düzeltmeli Kolmogorov-Smirnov** testleri incelenmiştir. Ayrıca zaman serisi gözlemleri zamana bağlı ve ardışık bağımlı (*otokorelasyonlu*) yapıda olduğundan klasik parametrik eğilim testleri yerine sıralama temelli parametrik olmayan **Mann-Kendall Eğilim Testi** tercih edilmektedir.
+## 8.2. Mann-Kendall Eğilim Testi ve Sen'in Eğim Tahmincisi
 
-```{r tur_normallik}
-#| echo: false
-shapiro.test(tur_nufus$Nufus_Bin)
-lillie.test(tur_nufus$Nufus_Bin)
-```
-
-Shapiro-Wilk testinde $p =$ `r round(shapiro.test(tur_nufus$Nufus_Bin)$p.value, 4)` $< 0.05$ bulunmuş olup, seri hem normallik varsayımını sağlamamakta hem de zamana göre bağımlı bir seri niteliği taşımaktadır. Bu nedenle monotonik eğilim analizi için **Mann-Kendall testi** ve değişim hızını ölçmek amacıyla **Sen'in Eğim Tahmincisi** (*Sen's Slope*) uygulanmıştır.
-
-## 8.3. Mann-Kendall Eğilim Testi ve Sen'in Eğim Tahmincisi
+Seri zamana göre bağımlı bir seri niteliği taşımaktadır. Bu nedenle monotonik eğilim analizi için **Mann-Kendall testi** ve değişim hızını ölçmek amacıyla **Sen'in Eğim Tahmincisi** (*Sen's Slope*) uygulanmıştır.
 
 **Hipotezler:**
 
@@ -1203,7 +1183,7 @@ kable(ozet_tablo, digits = 4, caption = "Yıllara Göre Toplam Doğurganlık Hı
 ```
 
 ```{r fig.width=8, fig.height=5}
-# Temel R ile Box-plot grafiği
+# Box-plot grafiği
 boxplot(tfr_2000, tfr_2010, tfr_2020,
         names = c("2000", "2010", "2020"),
         main = "Seçilen 25 Ülke İçin TFR Değerlerinin Box-plot Grafiği",
@@ -1235,27 +1215,16 @@ sw_2000
 sw_2010
 sw_2020
 
-# Destekleyici olarak Lilliefors düzeltmeli K-S Testleri
-lil_2000 <- lillie.test(tfr_2000)
-lil_2010 <- lillie.test(tfr_2010)
-lil_2020 <- lillie.test(tfr_2020)
-
-lil_2000
-lil_2010
-lil_2020
-
 # Normallik testleri özet tablosu
 normallik_tablo <- data.frame(
   Grup = c("TFR_2000", "TFR_2010", "TFR_2020"),
   n = c(25, 25, 25),
   Shapiro_W = c(sw_2000$statistic, sw_2010$statistic, sw_2020$statistic),
-  Shapiro_p = c(sw_2000$p.value, sw_2010$p.value, sw_2020$p.value),
-  Lilliefors_D = c(lil_2000$statistic, lil_2010$statistic, lil_2020$statistic),
-  Lilliefors_p = c(lil_2000$p.value, lil_2010$p.value, lil_2020$p.value)
+  Shapiro_p = c(sw_2000$p.value, sw_2010$p.value, sw_2020$p.value)
 )
 
 kable(normallik_tablo, digits = 5,
-      col.names = c("Grup", "n", "Shapiro-Wilk (W)", "Shapiro-Wilk (p)", "Lilliefors (D)", "Lilliefors (p)"),
+      col.names = c("Grup", "n", "Shapiro-Wilk (W)", "Shapiro-Wilk (p)"),
       caption = "TFR Grupları İçin Normallik Testi Sonuçları")
 ```
 
@@ -1572,10 +1541,6 @@ ggplot(tur_nufus, aes(x = Yil, y = Nufus_Bin / 1000)) +
   theme_bw()
 ```
 
-```{r}
-shapiro.test(tur_nufus$Nufus_Bin)
-lillie.test(tur_nufus$Nufus_Bin)
-```
 
 ```{r}
 # 1. trend paketi ile Mann-Kendall testi
@@ -1603,11 +1568,12 @@ mk_tablo <- data.frame(
   p_Degeri = mk_sonuc$p.value,
   Sen_Egimi_Bin_Kisi_Yil = as.numeric(sen_sonuc$estimates)
 )
+```
 
 ---------------------------------------------------------------
 
 # Kaynakça
 
-- United Nations, Department of Economic and Social Affairs, Population Division (2024). *World Population Prospects 2024* (`WPP2024_Demographic_Indicators_Medium_csv.gz`). https://population.un.org/wpp/ adresinden 26 Kasım 2026 tarihinde erişildi.
+- [https://www.dropbox.com/scl/fo/0a10cwxgq3l2ascqpe926/AH5JxSDo6dYsMqqxqcT0NFk?rlkey=rea1m5k15ijcr3o86pfr6hbft&st=lioxqzvy&e=1&dl=0](https://www.dropbox.com/scl/fo/0a10cwxgq3l2ascqpe926/AH5JxSDo6dYsMqqxqcT0NFk?rlkey=rea1m5k15ijcr3o86pfr6hbft&st=lioxqzvy&e=1&dl=0) adresinden 26 Kasım 2026 tarihinde erişildi.
 - Gamgam, H., & Altunkaynak, B. (2012). *Parametrik olmayan yöntemler: SPSS uygulamalı*. Seçkin Yayıncılık.
 - Türkan, S. (2025). *İST377 Parametrik Olmayan İstatistiksel Yöntemler Ders ve Uygulama Notları*. Hacettepe Üniversitesi İstatistik Bölümü.
