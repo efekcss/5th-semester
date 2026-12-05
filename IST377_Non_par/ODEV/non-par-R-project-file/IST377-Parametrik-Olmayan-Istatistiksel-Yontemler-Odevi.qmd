@@ -27,19 +27,20 @@ editor: source
     - **Nicel Değişken:** IMR (Bebek Ölüm Hızı)
 
 2.  **Bağımlı k-Grup Analizler (Maddeler 2,5,7):**
-    - **Birimler:** Farklı coğrafi bölgelerden, farklı gelişmişlik düzeylerinden ve farklı demografik (doğurganlık) karakteristiklere sahip 25 ülke seçilmiştir. Seçilen ülkeler arasında yüksek doğurganlık yapısına sahip Sahra Altı Afrika ülkeleri (*Nijerya, Nijer, Etiyopya, Kenya*), gelişmekte olan veya demografik geçiş sürecindeki ülkeler (*Türkiye, Hindistan, Endonezya, Pakistan, Mısır, Güney Afrika, Suudi Arabistan, Brezilya, Meksika, Arjantin*), ile düşük/ultra-düşük doğurganlık rejimindeki gelişmiş ülkeler (*Fransa, İzlanda, Japonya, Güney Kore, Çin, Almanya, İtalya, İsveç, ABD, Kanada, Avustralya*) yer almaktadır. Ülkelerin gelişmişlik düzeyleri grup olarak algılanmamalı, veride çeşitliliğe önem verildiğini belirtmek adına bu yapılmıştır.
-    - **Tekrarlı Ölçüm Değişkenleri:** Toplam Doğurganlık Hızı (**TFR** — *Total Fertility Rate*, bir kadının yaşamı boyunca doğurması beklenen ortalama canlı çocuk sayısı) değişkeninin **2000**, **2010** ve **2020** yıllarındaki üç tekrarlı ölçümü (`TFR_2000`, `TFR_2010`, `TFR_2020`). Aynı ülkelere(25) ait farklı yıllardaki ölçümler alındığı için bu 3 grup **bağımlı örneklemler** oluşturmaktadır.
-3.  **Eğilim (Trend) Analizi Veri Kümesi (Madde 8 — Mann-Kendall Testi):**
-    - **Zaman Serisi:** Türkiye'nin (`"TUR"`) **1950–2020** yılları arasındaki yıllık 1 Temmuz Toplam Nüfusu (**TPopulation1July**, bin kişi cinsinden) verisi.
+    - **Birimler:** Farklı coğrafi bölgelerden, farklı gelişmişlik düzeylerinden ve farklı demografik (doğurganlık) karakteristiklere sahip 25 ülke seçilmiştir. *Türkiye, Hindistan, Endonezya, Pakistan, Mısır, Güney Afrika, Suudi Arabistan, Brezilya, Meksika, Arjantin,Fransa, İzlanda, Japonya, Güney Kore, Çin, Almanya, İtalya, İsveç, ABD, Kanada, Avustralya.*
+    - **Tekrarlı Ölçüm Değişkenleri:** Toplam Doğurganlık Hızı (**TFR** — *Total Fertility Rate*, bir kadının yaşamı boyunca doğurması beklenen ortalama canlı çocuk sayısı) değişkeninin **2000**, **2010** ve **2020** yıllarındaki üç tekrarlı ölçümü (`TFR_2000`, `TFR_2010`, `TFR_2020`). Aynı ülkelere(25) ait farklı yıllardaki ölçümler alındığı için bu 3 grup bağımlı örneklemler oluşturmaktadır.
+3.  **Eğilim Analizi Veri Kümesi (Madde 8):**
+    - **Zaman Serisi:** Türkiye'nin (`"TUR"`) **1950–2020** yılları arasındaki yıllık Toplam Nüfus (**TPopulation1July**, bin kişi cinsinden) verisi.
 
 -----------------------
 
 ```{r setup, message=FALSE, warning=FALSE}
 #| echo: false
+
 ### Paketlerin Çağrılması ve Verinin Hazırlanması
-#Öncelikle analizler için gerekli R paketleri çağrılmakta ve veri tabanı R ortamına aktarılmaktadır.
+# Öncelikle analizler için gerekli R paketleri çağrılmakta ve veri tabanı R ortamına aktarılmaktadır.
 # Gerekli paketlerin yüklenmesi (kurulu değilse bir defaya mahsus install.packages ile kurulabilir)
-# install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "agricolae", "trend", "Kendall", "knitr"))
+# install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "trend", "Kendall", "knitr"))
 
 
 library(stats)
@@ -50,7 +51,6 @@ library(moments)
 library(ggplot2)
 library(dplyr)
 library(tidyr)
-library(agricolae)
 library(trend)
 library(Kendall)
 library(knitr)
@@ -61,7 +61,7 @@ veri_tabani <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz")
 ```{r}
 #| label: bagimsiz-paketler
 #| echo: false
-# Kuzunun paket kurulumu
+# Bağımsız analizler için paketlerin kurulumu
 library(stats)
 library(graphics)
 library(knitr)
@@ -107,7 +107,7 @@ Analizde Afrika’dan `r bag_grup_sayilari[["Afrika"]]`, Asya’dan
 `r bag_grup_sayilari[["Asya"]]` ve Avrupa’dan
 `r bag_grup_sayilari[["Avrupa"]]` olmak üzere
 `r nrow(bag_veri)` ülke ve alan yer almıştır. Seçilen bölgelerde
-IMR değeri eksik olan kayıt sayısı `r bag_eksik_imr` olarak bulunmuştur.
+IMR değeri eksik olan kayıt sayısı (yoktur) `r bag_eksik_imr` olarak bulunmuştur.
 
 ## 1.1. Betimsel istatistikler
 
@@ -241,8 +241,6 @@ testler kullanılmıştır.
 
 # Madde 2: Bağımlı Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi
 
-> **Yönerge Madde 2:** *En az 3 bağımlı gruptan oluşan bir veri kümesi bulunuz. Bulduğunuz veri kümesine dair özetleyici istatistikleri bularak yorumlayınız. Uygun grafiksel gösterimleri veriniz (Box-plot vb.). Ayrıca her bir grup için verilerin normal dağılmadığını, dolayısıyla parametrik testlerin uygulanamayacağını (parametrik olmayan testlerin uygulanacağını) gerekli testler ve grafikler ile gösteriniz.*
-
 Veri tabanının genel yapısını inceleyelim ve bağımlı analizlerde kullanacağımız 25 ülkeye ait TFR (2000, 2010, 2020) veri kümesi ile Türkiye'nin 1950–2020 nüfus zaman serisini oluşturalım:
 
 ```{r veri_hazirlama}
@@ -256,7 +254,7 @@ secilen_ulkeler <- c(
   "AUS", "SAU"                              # Okyanusya ve Orta Doğu
 )
 
-# Sadece ülkeleri 3grup yıllarına göre filtreleyelim (LocTypeName == "Country/Area", 2000,2010,2020)
+# Sadece ülkeleri 3grup yıllarına göre filtreleme (LocTypeName == "Country/Area", 2000,2010,2020)
 tfr_uzun <- veri_tabani %>%
   filter(LocTypeName == "Country/Area",
          ISO3_code %in% secilen_ulkeler,
@@ -622,8 +620,6 @@ farklı olduğundan test sonucu sıralar üzerinden yorumlanmıştır.
 
 # Madde 5: Bağımlı İki Örneklem Konum Testi (Wilcoxon İşaret Sıra Sayıları Testi)
 
-> **Yönerge Madde 5:** *2'de bulduğunuz veri kümesinden herhangi iki grubu seçiniz. Veriye dair gerekli hipotezleri oluşturduktan sonra gruplar arasında konum yönünden fark olup olmadığını bağımlı iki örneklem testi (Wilcoxon İşaret Sıra Sayıları Testi) ile araştırınız.*
-
 Bu madde kapsamında 20 yıllık dönemdeki değişimi incelemek amacıyla **2000 yılı (`TFR_2000`)** ve **2020 yılı (`TFR_2020`)** grupları seçilmiştir. Aynı 25 ülkenin iki farklı yıldaki ölçümleri söz konusu olduğundan örneklemler **bağımlıdır**.
 
 ## 5.1. Fark Değerlerinin Hesaplanması ve Normallik Testi
@@ -788,9 +784,6 @@ Grup medyanlarının büyükten küçüğe betimsel sıralaması
 ------------------------------------------------------------------------
 
 # Madde 7: Bağımlı k Örneklem Konum Testi (Friedman Testi ve Post-Hoc Analizi)
-
-> **Yönerge Madde 7:** *2'deki veri kümesi için konum yönünden gruplar arasında fark olup olmadığını gerekli hipotezleri oluşturduktan sonra k örneklem konum testi (Friedman Testi) ile araştırınız. Gruplar arasında fark bulduğunuz takdirde, farkın hangi gruplardan kaynaklandığını bulmak için Post-Hoc testlerinden birini uygulayınız.*
-
 ## 7.1. Friedman Testi
 
 Madde 2'de tüm grupların (`TFR_2000`, `TFR_2010`, `TFR_2020`) normal dağılmadığı ($p < 0.05$) gösterildiğinden, bağımlı $k=3$ grup arasındaki konum farkı parametrik olmayan **Friedman Testi** ile araştırılmalıdır.
@@ -885,8 +878,6 @@ kable(nemenyi_tablo, digits = 5, row.names = FALSE,
 ------------------------------------------------------------------------
 
 # Madde 8: Eğilim (Trend) Analizi — Mann-Kendall Testi
-
-> **Yönerge Madde 8:** *Eğilim testi için uygun bir veri kümesi bulup Mann-Kendall testini uygulayınız.*
 
 Bu madde kapsamında Türkiye'nin (`"TUR"`) **1950–2020** yılları arasındaki yıllık **Toplam Nüfus** (`TPopulation1July`, bin kişi cinsinden) zaman serisi verisi incelenmektedir.
 
@@ -994,15 +985,16 @@ kable(mk_tablo, digits = 4, row.names = FALSE,
 - **Sen'in Eğim Tahmincisi** (*Sen's Slope*) değerine göre 1950–2020 döneminde Türkiye nüfusundaki yıllık medyan artış hızı **`r round(as.numeric(sen_sonuc$estimates), 2)` bin kişi/yıl** (yaklaşık **920 bin kişi/yıl**; %95 güven aralığı: `[906.67 ; 932.13]` bin kişi/yıl) olarak tahmin edilmiştir.
 
 -----------------------------------------------------------------------
+
 # Bağımsız Analizler İçin Genel Sonuç Özeti
 
-  1.2023 verilerinde IMR değerleri üç bölge arasında farklılık
+1. 2023 verilerinde IMR değerleri üç bölge arasında farklılık
 göstermiştir. Gözlenen medyan Afrika’da en yüksek, Avrupa’da en
 düşük, Asya’da ise bu ikisinin arasındadır. Asya grubunun binde
 20 ile karşılaştırılmasında, farklar sağa çarpık olduğu için
 medyan hakkındaki yorum İşaret Testine dayandırılmıştır.
 
-  2. Bu çalışma 2023’te üç coğrafi bölgedeki ülke ve alanlara eşit
+2. Bu çalışma 2023’te üç coğrafi bölgedeki ülke ve alanlara eşit
 ağırlık verir. Ülkeler rastgele örneklenmemiştir. Ortak bölgesel
 koşullar gözlemler arasında bağımlılık yaratabilir. Bu nedenle
 sonuçlar incelenen ülke ve alanları betimler. IMR tercihi normallik
@@ -1014,7 +1006,7 @@ sonuçlar incelenen ülke ve alanları betimler. IMR tercihi normallik
 
 1.  **Madde 2:** Seçilen 25 farklı ülkenin 2000, 2010 ve 2020 yıllarına ait Toplam Doğurganlık Hızı (`TFR`) verilerinin sağa çarpık olduğu ve Shapiro-Wilk normallik testine göre her üç grupta da ($p = 0.00061, 0.00014, 0.00018 < 0.05$) normal dağılım göstermediği kanıtlanmıştır. Dolayısıyla parametrik testler yerine parametrik olmayan testler uygulanmıştır.
 2.  **Madde 5:** `TFR_2000` ve `TFR_2020` grupları arasındaki fark değerleri de normal dağılmadığı ($p = 0.03593 < 0.05$) için uygulanan bağımlı iki örneklem **Wilcoxon İşaret Sıra Sayıları Testi** sonucunda $V = 314, p = 3.278 \times 10^{-6} < 0.05$ ile iki yıl arasında konum yönünden anlamlı fark bulunduğu ve ülkelerin büyük çoğunluğunda doğurganlığın azaldığı görülmüştür.
-3.  **Madde 7:** Üç tekrarlı ölçüm yılı arasındaki fark **Friedman Testi** ile incelenmiş ve $\chi^2 = 29.36, sd = 2, p = 4.213 \times 10^{-7} < 0.05$ ile anlamlı fark bulunmuştur. Uygulanan **Nemenyi** ve `agricolae` Post-Hoc testleri, 2000 ile 2010 arasında anlamlı bir fark olmadığını ($p = 0.838 > 0.05$), buna karşılık **2020 yılının hem 2000 (**$p < 0.001$) hem de 2010 ($p < 0.001$) yıllarından istatistiksel olarak anlamlı düzeyde düşük olduğunu göstermiştir.
+3.  **Madde 7:** Üç tekrarlı ölçüm yılı arasındaki fark **Friedman Testi** ile incelenmiş ve $\chi^2 = 29.36, sd = 2, p = 4.213 \times 10^{-7} < 0.05$ ile anlamlı fark bulunmuştur. Uygulanan **Nemenyi** Post-Hoc testi, 2000 ile 2010 arasında anlamlı bir fark olmadığını ($p = 0.838 > 0.05$), buna karşılık **2020 yılının hem 2000 (**$p < 0.001$) hem de 2010 ($p < 0.001$) yıllarından istatistiksel olarak anlamlı düzeyde düşük olduğunu göstermiştir.
 4.  **Madde 8:** Türkiye'nin 1950–2020 yılları arasındaki toplam nüfus serisine uygulanan **Mann-Kendall Testi** ($Z = 12.33, \tau = 1.00, p < 0.001$) nüfusta istatistiksel olarak anlamlı ve sürekli artan pozitif bir eğilim olduğunu; Sen'in eğim tahmincisi ise yıllık medyan artışın yaklaşık $919.64$ bin kişi olduğunu ortaya koymuştur.
 
 ------------------------------------------------------------------------
@@ -1026,7 +1018,7 @@ R kodları ve bu analiz tamamen R'da Quarto formatında hazırlanmıştır yukar
 ```{r message=FALSE, warning=FALSE}
 # Öncelikle analizler için gerekli R paketleri çağrılmakta ve veri tabanı R ortamına aktarılmaktadır.
 # Gerekli paketlerin yüklenmesi (kurulu değilse bir defaya mahsus install.packages ile kurulabilir)
-# install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "agricolae", "trend", "Kendall", "knitr"))
+# install.packages(c("DescTools", "nortest", "moments", "ggplot2", "dplyr", "tidyr", "trend", "Kendall", "knitr"))
 
 # Bağımlı analizler için gerekli paketlerin kurulumu
 library(stats)
@@ -1037,7 +1029,6 @@ library(moments)
 library(ggplot2)
 library(dplyr)
 library(tidyr)
-library(agricolae)
 library(trend)
 library(Kendall)
 library(knitr)
@@ -1176,6 +1167,39 @@ kable(tfr_veri,
       digits = 4,
       col.names = c("ISO3", "Ülke", "TFR (2000)", "TFR(2010)", "TFR (2020)"),
       caption = "Seçilen 25 Ülkenin 2000,2010 ve 2020 Yıllarına Ait Toplam Doğurganlık Hızı (TFR) Değerleri")
+```
+
+```{r}
+# Her bir grup için ayrı vektörlerin tanımlanması
+tfr_2000 <- tfr_veri$TFR_2000
+tfr_2010 <- tfr_veri$TFR_2010
+tfr_2020 <- tfr_veri$TFR_2020
+
+# Temel summary ve çeyreklik çıktıları
+summary(tfr_veri[, c("TFR_2000", "TFR_2010", "TFR_2020")])
+
+quantile(tfr_2000, c(0.25, 0.5, 0.75))
+quantile(tfr_2010, c(0.25, 0.5, 0.75))
+quantile(tfr_2020, c(0.25, 0.5, 0.75))
+
+# Özetleyici istatistik tablosu
+ozet_tablo <- data.frame(
+  Grup = c("TFR_2000", "TFR_2010", "TFR_2020"),
+  n = c(length(tfr_2000), length(tfr_2010), length(tfr_2020)),
+  Ortalama = c(mean(tfr_2000), mean(tfr_2010), mean(tfr_2020)),
+  Ortanca = c(median(tfr_2000), median(tfr_2010), median(tfr_2020)),
+  Std_Sapma = c(sd(tfr_2000), sd(tfr_2010), sd(tfr_2020)),
+  Varyans = c(var(tfr_2000), var(tfr_2010), var(tfr_2020)),
+  Minimum = c(min(tfr_2000), min(tfr_2010), min(tfr_2020)),
+  Q1 = c(quantile(tfr_2000, 0.25), quantile(tfr_2010, 0.25), quantile(tfr_2020, 0.25)),
+  Q3 = c(quantile(tfr_2000, 0.75), quantile(tfr_2010, 0.75), quantile(tfr_2020, 0.75)),
+  Maksimum = c(max(tfr_2000), max(tfr_2010), max(tfr_2020)),
+  IQR = c(IQR(tfr_2000), IQR(tfr_2010), IQR(tfr_2020)),
+  Carpiklik = c(Skew(tfr_2000), Skew(tfr_2010), Skew(tfr_2020)),
+  Basiklik = c(Kurt(tfr_2000), Kurt(tfr_2010), Kurt(tfr_2020))
+)
+
+kable(ozet_tablo, digits = 4, caption = "Yıllara Göre Toplam Doğurganlık Hızı (TFR) Özetleyici İstatistikleri")
 ```
 
 ```{r fig.width=8, fig.height=5}
