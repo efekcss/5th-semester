@@ -1,0 +1,486 @@
+---
+title: "İST 309 Örnekleme Ödevi"
+subtitle: "Galatasaray’ın Süper Lig Maçlarında Gol Performansı"
+author:
+  - name: "Ahmet Enes Kuzu"
+  - name: "Hasan Efe Kocasu"
+lang: tr
+engine: knitr
+format:
+  html:
+    toc: true
+    toc-title: "İçindekiler"
+    embed-resources: true
+  docx:
+    toc: true
+    toc-title: "İçindekiler"
+execute:
+  echo: false
+  warning: false
+---
+
+**Ders:** İST-309-01 Örnekleme
+
+**Öğretim üyesi:** Prof. Dr. Nursel Koyuncu
+
+**Öğrenci numaraları:** Ahmet Enes Kuzu – 2230329059, Hasan Efe Kocasu – 2240329066
+
+# Giriş
+
+Bu çalışmada Galatasaray’ın üç Süper Lig sezonundaki gol performansı örnekleme yoluyla incelenmiştir. İlk olarak ev sahibi ve deplasman maçlarından tabakalı rastgele örneklem seçilmiştir. Ardından ev sahibi maçları ayrı bir kitle olarak ele alınmış ve basit rastgele örnekleme ile sistematik örnekleme uygulanmıştır.
+
+# Araştırma konusu ve kitle (1. madde)
+
+- **Araştırma konusu** — Galatasaray’ın 2016–17, 2017–18 ve 2018–19 Süper Lig sezonlarındaki gol performansı. Maç başına ortalama gol, toplam gol ve en az iki gol atılan maçların oranı ile sayısı tahmin edilmiştir.
+- **Kitle** — Galatasaray’ın belirtilen üç sezonda oynadığı Süper Lig maçları. Kitle büyüklüğü 102 maçtır. Kitle birimi, bu maçlardan biridir.
+- **Örneklem** — İki tabakadan geri koymadan rastgele seçilen 44 maç. Örneklem birimi, seçilen maçlardan biridir. Örneklem büyüklüğünün hesabı 2. maddede verilmiştir.
+- **Tabakalar** — Galatasaray’ın ev sahibi olduğu 51 maç ve deplasmanda oynadığı 51 maç. Örnekleme her tabakadan 22 maç alınmıştır.
+- **Tahmin edilecek değişken** — Galatasaray’ın bir maçta attığı gol sayısı ($y$). Bu değer ev sahibi maçlarında `hgoal`, deplasman maçlarında `vgoal` sütunundan alınmıştır. Oran ve sayı tahminlerinde, Galatasaray en az iki gol attığında 1, diğer durumlarda 0 değerini alan $x$ göstergesi kullanılmıştır.
+- **Veri kaynağı** — `tsl_dataset.csv` (Kaggle, sürüm 14). [Turkish Super League Matches (1959–2021)](https://www.kaggle.com/datasets/faruky/turkish-super-league-matches-19592020)
+
+```{r veri-hazirlama}
+csv_yolu <- "tsl_dataset.csv"
+if (!file.exists(csv_yolu)) {
+  csv_yolu <- "data/tsl_dataset.csv"
+}
+maclar <- read.csv(csv_yolu, fileEncoding = "UTF-8-BOM")
+
+kitle <- subset(
+  maclar,
+  division == "T1" & tier == 1 & Season %in% 2016:2018 &
+    (home == "Galatasaray" | visitor == "Galatasaray")
+)
+kitle$Date <- as.Date(kitle$Date)
+kitle <- kitle[order(kitle$Date, kitle$home, kitle$visitor), ]
+
+kitle$tabaka <- factor(
+  ifelse(kitle$home == "Galatasaray", "Ev sahibi", "Deplasman"),
+  levels = c("Ev sahibi", "Deplasman")
+)
+kitle$y <- ifelse(kitle$home == "Galatasaray", kitle$hgoal, kitle$vgoal)
+kitle$x <- as.integer(kitle$y >= 2)
+
+stopifnot(
+  nrow(kitle) == 102,
+  all(table(kitle$tabaka) == 51),
+  !anyNA(kitle[c("Date", "y", "x")]),
+  !anyDuplicated(kitle[c("Season", "home", "visitor")])
+)
+```
+
+# Örneklem büyüklüğü ve dağıtım (2. madde)
+
+Maç başına ortalama gol tahmininde yaklaşık üçte bir gollük bir hata payı hedeflenmiştir. Örneklem büyüklüğü hesabında %95 güven düzeyi ve $d=0{,}35$ gol hoşgörü miktarı kullanılmıştır. Orantılı dağıtımda her tabakaya kitledeki payı kadar örneklem ayrılır. İki tabaka eşit büyüklükte olduğundan orantılı dağıtım bu çalışmada eşit dağıtımla aynı sonucu verir. Örneklem büyüklüğü hesabında Koyuncu’nun *İST 309 TRÖ Dağıtım* ders notundaki formül kullanılmıştır.
+
+$N$ kitle büyüklüğünü, $N_h$ tabaka büyüklüğünü, $W_h=N_h/N$ tabaka ağırlığını ve $S_h^2$ gol sayısının tabaka varyansını göstermektedir. Tabaka varyansları, örneklem tasarımı aşamasında tam maç listesinden hesaplanmıştır.
+
+$$
+V_0 = \left(\frac{d}{z_{0.975}}\right)^2,\qquad
+n_0 = \frac{\sum_h W_h S_h^2}{V_0},\qquad
+n^* = \frac{n_0}{1+n_0/N}.
+$$
+
+$V_0$, hoşgörü miktarına karşılık gelen hedef varyanstır. $z_{0.975}$, standart normal dağılımın %97,5 yüzdelik değeridir. $n_0$ hesabında tabaka varyansları kitle ağırlıklarıyla birleştirilir. $n^*$, sonlu kitle düzeltmesi uygulanmış örneklem büyüklüğüdür.
+
+```{r orneklem-buyuklugu}
+Nh <- tapply(kitle$y, kitle$tabaka, length)
+N <- sum(Nh)
+Wh <- Nh / N
+S2h <- tapply(kitle$y, kitle$tabaka, var)
+
+d <- 0.35
+z <- qnorm(0.975)
+V0 <- (d / z)^2
+n0 <- sum(Wh * S2h) / V0
+n_kesirli <- n0 / (1 + n0 / N)
+
+nh <- ceiling(n_kesirli * Wh)
+n <- sum(nh)
+
+V_plan <- sum(Wh^2 * (1 - nh / Nh) * S2h / nh)
+d_plan <- z * sqrt(V_plan)
+stopifnot(all(nh >= 2), all(nh <= Nh), d_plan <= d)
+```
+
+```{r dagitim-tablosu}
+dagitim <- data.frame(
+  Tabaka = names(Nh),
+  "Kitle büyüklüğü" = as.vector(Nh),
+  "Tabaka ağırlığı" = as.vector(Wh),
+  "Kitle varyansı" = as.vector(S2h),
+  "Örneklem büyüklüğü" = as.vector(nh),
+  check.names = FALSE
+)
+knitr::kable(dagitim, digits = 4, caption = "Tablo 1. Örneklemin tabakalara dağıtımı")
+```
+
+## Dağıtımın yorumu
+
+Hesaplanan örneklem büyüklüğü `r round(n_kesirli, 2)`, her tabakanın payı ise `r round(n_kesirli / 2, 2)` maçtır. Tabaka payları yukarı yuvarlanarak `r nh[1]` ev sahibi ve `r nh[2]` deplasman maçı olmak üzere toplam `r n` maçlık bir örneklem belirlenmiştir. Bu dağıtım için planlanan hata payı `r round(d_plan, 3)` gol olup 0,35 gollük sınırın altındadır.
+
+# Tabakalı rastgele seçim ve tahminler (3. madde)
+
+Her tabakadan, diğer tabakadan bağımsız olarak geri koymadan basit rastgele örnekleme yapılmıştır. Seçimin tekrarlanabilmesi için R’da rastgele sayı üretecinin başlangıç değeri 309 olarak belirlenmiştir.
+
+```{r tabakali-secim}
+set.seed(309)
+tabaka_satirlari <- split(seq_len(N), kitle$tabaka)
+
+secilen <- lapply(names(tabaka_satirlari), function(h) {
+  satirlar <- tabaka_satirlari[[h]]
+  satirlar[sample.int(length(satirlar), size = nh[h], replace = FALSE)]
+})
+
+orneklem <- kitle[sort(unlist(secilen)), ]
+stopifnot(
+  !anyDuplicated(unlist(secilen)),
+  all(tapply(orneklem$y, orneklem$tabaka, length) == nh)
+)
+```
+
+## Tahmin ediciler ve varyansları
+
+$\bar y_h$ tabaka örneklemindeki gol ortalamasını, $\hat p_h$ en az iki gol atılan maçların oranını gösterir. Tabaka ağırlıklarıyla ortalama ve oran tahmin edilir. Bu tahminler $N$ ile çarpılarak sırasıyla toplam gol ve ilgili maç sayısı tahminleri elde edilir.
+
+$$
+\widehat{\bar Y}=\sum_h W_h\bar y_h,\qquad
+\widehat Y=N\widehat{\bar Y},\qquad
+\hat P=\sum_h W_h\hat p_h,\qquad
+\hat M=N\hat P.
+$$
+
+$f_h=n_h/N_h$ örnekleme kesridir. $s_{yh}^2$ gol sayısının, $s_{xh}^2$ ise 0–1 göstergesinin tabaka örneklem varyansıdır. $(1-f_h)$ çarpanı, geri koymadan seçim için sonlu kitle düzeltmesidir.
+
+$$
+\widehat V(\widehat{\bar Y})
+=\sum_h W_h^2(1-f_h)\frac{s_{yh}^2}{n_h},
+\qquad
+\widehat V(\hat P)
+=\sum_h W_h^2(1-f_h)\frac{s_{xh}^2}{n_h}.
+$$
+
+$$
+\widehat V(\widehat Y)=N^2\widehat V(\widehat{\bar Y}),
+\qquad
+\widehat V(\hat M)=N^2\widehat V(\hat P).
+$$
+
+Formüllerde her tabakanın katkısı, kitle ağırlığının karesi ve sonlu kitle düzeltmesiyle ağırlıklandırılır. Toplam gol ve maç sayısı tahminleri, sırasıyla ortalama ve oran tahminlerinin $N$ katı olduğundan varyansları $N^2$ katına çıkar.
+
+```{r tro-tahminler}
+ybh <- tapply(orneklem$y, orneklem$tabaka, mean)
+s2yh <- tapply(orneklem$y, orneklem$tabaka, var)
+ph <- tapply(orneklem$x, orneklem$tabaka, mean)
+s2xh <- tapply(orneklem$x, orneklem$tabaka, var)
+fh <- nh / Nh
+
+y_st <- sum(Wh * ybh)
+Y_st <- N * y_st
+P_st <- sum(Wh * ph)
+M_st <- N * P_st
+
+V_y <- sum(Wh^2 * (1 - fh) * s2yh / nh)
+V_Y <- N^2 * V_y
+V_P <- sum(Wh^2 * (1 - fh) * s2xh / nh)
+V_M <- N^2 * V_P
+
+sonuclar <- data.frame(
+  "Ölçüt" = c(
+    "Maç başına ortalama gol",
+    "Toplam gol",
+    "En az iki gol atılan maçların oranı",
+    "En az iki gol atılan maçların sayısı"
+  ),
+  "Tahmin" = c(y_st, Y_st, P_st, M_st),
+  "Tahmini varyans" = c(V_y, V_Y, V_P, V_M),
+  check.names = FALSE
+)
+```
+
+```{r tro-tabaka-ozetleri}
+tabaka_ozetleri <- data.frame(
+  Tabaka = names(nh),
+  "Örneklem büyüklüğü" = as.vector(nh),
+  "Gol ortalaması" = as.vector(ybh),
+  "Gol varyansı" = as.vector(s2yh),
+  "En az iki gol oranı" = as.vector(ph),
+  "Gösterge varyansı" = as.vector(s2xh),
+  check.names = FALSE
+)
+knitr::kable(tabaka_ozetleri, digits = 4,
+             caption = "Tablo 2. TRÖ örnekleminin tabaka özetleri")
+```
+
+```{r tro-sonuc-tablosu}
+knitr::kable(sonuclar, digits = 6, caption = "Tablo 3. TRÖ tahminleri ve varyansları")
+```
+
+## Sonuçların yorumu
+
+Tabakalı rastgele örnekleme sonuçlarına göre maç başına ortalama gol sayısı `r round(y_st, 2)`, üç sezondaki toplam gol sayısı yaklaşık `r round(Y_st)` olarak tahmin edilmiştir. Galatasaray’ın en az iki gol attığı maçların tahmini oranı %`r round(100 * P_st, 1)` olup bu oran 102 maçlık kitlede yaklaşık `r round(M_st)` maça karşılık gelmektedir.
+
+Ortalama gol tahmininin varyansı `r round(V_y, 6)`, standart hatası ise maç başına `r round(sqrt(V_y), 3)` goldür. Oran tahmininin varyansı tabloda 0–1 ölçeğinde verilmiştir. Dört tahmin ve bunların varyansları seçilen `r n` maç kullanılarak hesaplanmıştır.
+
+```{r setup_bolum4_5, include=FALSE}
+kitle_ev <- kitle[kitle$tabaka == "Ev sahibi", ]
+kitle_ev <- kitle_ev[order(kitle_ev$Date), ]
+rownames(kitle_ev) <- NULL
+kitle_ev$Sira <- seq_len(nrow(kitle_ev))
+kitle_ev$Y <- kitle_ev$y
+kitle_ev$Z <- kitle_ev$x
+
+# Kitle parametreleri (N = 51)
+N_ev <- nrow(kitle_ev)
+Y_kitle_top <- sum(kitle_ev$Y)
+Y_kitle_ort <- mean(kitle_ev$Y)
+S2_kitle <- var(kitle_ev$Y) # Paydası N-1 olan kitle varyansı (S^2)
+A_kitle <- sum(kitle_ev$Z)
+P_kitle <- mean(kitle_ev$Z)
+
+# ---------------------------------------------------------
+# 4. SORU HESAPLAMALARI: BASİT RASTGELE ÖRNEKLEME (BRÖ-YKM)
+# ---------------------------------------------------------
+set.seed(309) # Tekrarlanabilirlik için
+k_sis <- 3
+n_bro <- N_ev / k_sis
+f_bro <- n_bro / N_ev
+d_t_bro <- 1 - f_bro # Sonlu kitle düzeltme terimi (1 - f)
+
+secilen_indeks_bro <- sort(sample(1:N_ev, size = n_bro, replace = FALSE))
+orn_bro <- kitle_ev[secilen_indeks_bro, ]
+
+# Ortalama ve Toplam Tahminleri (BRÖ)
+y_bar_bro <- mean(orn_bro$Y)
+s2_bro <- var(orn_bro$Y)
+V_hat_ybar_bro <- (1 - f_bro) * (s2_bro / n_bro)
+sh_ybar_bro <- sqrt(V_hat_ybar_bro)
+
+Y_hat_bro <- N_ev * y_bar_bro
+V_hat_Yhat_bro <- (N_ev^2) * V_hat_ybar_bro
+sh_Yhat_bro <- sqrt(V_hat_Yhat_bro)
+
+# Ortalama ve toplam için yaklaşık %95 güven aralıkları
+t_kritik <- qt(0.975, df = n_bro - 1)
+ga_ort_alt <- y_bar_bro - t_kritik * sh_ybar_bro
+ga_ort_ust <- y_bar_bro + t_kritik * sh_ybar_bro
+ga_top_alt <- Y_hat_bro - t_kritik * sh_Yhat_bro
+ga_top_ust <- Y_hat_bro + t_kritik * sh_Yhat_bro
+
+# Oran ve Sayı Tahminleri (BRÖ)
+a_bro <- sum(orn_bro$Z)
+p_bro <- a_bro / n_bro
+q_bro <- 1 - p_bro
+V_hat_p_bro <- (1 - f_bro) * ((p_bro * q_bro) / (n_bro - 1))
+sh_p_bro <- sqrt(V_hat_p_bro)
+
+A_hat_bro <- N_ev * p_bro
+V_hat_Ahat_bro <- (N_ev^2) * V_hat_p_bro
+sh_Ahat_bro <- sqrt(V_hat_Ahat_bro)
+
+# ---------------------------------------------------------
+# 5. SORU HESAPLAMALARI: SİSTEMATİK ÖRNEKLEME (k = 3)
+# ---------------------------------------------------------
+n_sis <- N_ev / k_sis # 51 / 3 = 17
+
+# 3 olası başlangıç noktası (i = 1, 2, 3) için sistematik örneklemler
+orn_sis_1 <- kitle_ev[seq(1, N_ev, by = k_sis), ]
+orn_sis_2 <- kitle_ev[seq(2, N_ev, by = k_sis), ] # Seçilen: 2. birim başlangıç noktası
+orn_sis_3 <- kitle_ev[seq(3, N_ev, by = k_sis), ]
+
+y_bar_i <- c(mean(orn_sis_1$Y), mean(orn_sis_2$Y), mean(orn_sis_3$Y))
+y_top_i <- c(sum(orn_sis_1$Y), sum(orn_sis_2$Y), sum(orn_sis_3$Y))
+
+# a) 2. birimi başlangıç noktası alarak ortalama ve toplam tahminleri
+y_bar_sis <- y_bar_i[2]
+Y_hat_sis <- N_ev * y_bar_sis
+
+# b) Üç olası başlangıç noktasını kullanarak tahminlerin varyansları
+V_ybar_sis <- (1 / k_sis) * sum((y_bar_i - Y_kitle_ort)^2)
+sh_ybar_sis <- sqrt(V_ybar_sis)
+
+V_Yhat_sis <- (N_ev^2) * V_ybar_sis
+sh_Yhat_sis <- sqrt(V_Yhat_sis)
+
+# Eşdeğer varyans kontrolü (S_ic^2 ile) ve BRÖ ile etkinlik karşılaştırması
+SS_ic <- sum((orn_sis_1$Y - y_bar_i[1])^2) +
+         sum((orn_sis_2$Y - y_bar_i[2])^2) +
+         sum((orn_sis_3$Y - y_bar_i[3])^2)
+S2_ic <- SS_ic / (k_sis * (n_sis - 1))
+V_ybar_sis_kontrol <- ((N_ev - 1) / N_ev) * S2_kitle - ((k_sis * (n_sis - 1)) / N_ev) * S2_ic
+
+# Aynı n = 17 için BRÖ gerçek varyansı ve tasarım etkisi (deff)
+V_ybar_bro_gercek <- (1 - n_sis / N_ev) * (S2_kitle / n_sis)
+deff_sis <- V_ybar_sis / V_ybar_bro_gercek
+```
+
+# 4. Tabakalardan Birinin Kitle Alınması ve Basit Rastgele Örnekleme (BRÖ)
+
+Bu bölümde, Tabakalı Rastgele Örnekleme (TRÖ) yapısında tanımlanan iki tabakadan biri olan **Galatasaray'ın 2016–17, 2017–18 ve 2018–19 sezonlarındaki ev sahibi maçları** tek başına bir kitle ($U$) olarak ele alınmıştır. İlgili üç sezonda Galatasaray'ın kendi sahasında oynadığı toplam $N = `r N_ev`$ karşılaşma bulunmaktadır.
+
+## 4.1. Kitle Parametreleri ve Notasyon
+
+Ev sahibi maçları kitlesine ($N = `r N_ev`$) ilişkin kitle birimi bir futbol karşılaşması olup çalışılan değişkenler aşağıdaki biçimde tanımlanmıştır:
+
+* $Y_i$: $i$. ev sahibi karşılaşmasında Galatasaray'ın attığı gol sayısı (`hgoal`), $i = 1, 2, \dots, N$.
+* $Z_i$: $i$. ev sahibi karşılaşmasında Galatasaray'ın en az 2 gol atıp atmadığını gösteren gösterge değişkeni:
+  $$Z_i = \begin{cases} 1, & Y_i \ge 2 \text{ (en az 2 gol atılan maç)} \\ 0, & Y_i < 2 \text{ (2'den az gol atılan maç)} \end{cases}$$
+
+Kitledeki $N = `r N_ev`$ ev sahibi maçının tamamı üzerinden hesaplanan kitle parametreleri; kitle toplamı $Y = \sum_{i=1}^{N} Y_i = `r Y_kitle_top`$ gol, kitle ortalaması $\bar{Y} = \frac{Y}{N} = `r round(Y_kitle_ort, 4)`$ gol, kitle varyansı $S^2 = \frac{1}{N-1}\sum_{i=1}^{N}(Y_i - \bar{Y})^2 = `r round(S2_kitle, 4)`$, en az 2 gol atılan maç sayısı $A = \sum_{i=1}^{N} Z_i = `r A_kitle`$ ve en az 2 gol atılan maç oranı $P = \frac{A}{N} = `r round(P_kitle, 4)`$ şeklindedir.
+
+## 4.2. Yerine Koymadan Basit Rastgele Örneklem Seçimi
+
+$N = `r N_ev`$ birimlik kitleden, olası tüm $\binom{N}{n}$ örneklemin seçilme olasılığı eşit olacak biçimde **yerine koymadan basit rastgele örnekleme (BRÖ-YKM)** ile $n = `r n_bro`$ birimlik örneklem seçilmiştir. İki yöntemi aynı örneklem büyüklüğünde karşılaştırmak için BRÖ örneklemi sistematik örneklemle aynı büyüklükte tutulmuştur. Basit rastgele örneklem seçimi ve sonlu kitle düzeltmesi için Cochran (1977) ile Koyuncu’nun örnekleme ders notları esas alınmıştır. Bu tasarımda örnekleme oranı ve sonlu kitle düzeltme terimi sırasıyla:
+
+$$f = \frac{n}{N} = \frac{`r n_bro`}{`r N_ev`} = `r round(f_bro, 4)`, \qquad 1 - f = 1 - \frac{n}{N} = `r round(d_t_bro, 4)`$$
+
+olarak elde edilir. R yazılımında tekrarlanabilirliği sağlamak amacıyla `set.seed(309)` komutu kullanılarak çekilen $n = `r n_bro`$ birimlik örnekleme giren maçların çerçeve sıra numaraları `{`r paste(secilen_indeks_bro, collapse = ", ")`}` olarak belirlenmiştir (seçilen örnekleme ait maç listesi **Ekler** bölümünde sunulmuştur).
+
+## 4.3. BRÖ ile Ortalama, Toplam, Oran ve Birim Sayısı Tahminleri
+
+Seçilen $n = `r n_bro`$ birimlik basit rastgele örneklemden yararlanılarak kitle parametrelerinin yansız tahmin edicileri, varyans tahminleri ve standart hataları aşağıdaki formüllerle hesaplanmıştır:
+
+1. **Kitle Ortalaması ($\bar{Y}$) Tahmini ve Varyansı:**
+   $$\bar{y} = \frac{1}{n}\sum_{i=1}^{n} y_i, \qquad s^2 = \frac{1}{n-1}\sum_{i=1}^{n}(y_i - \bar{y})^2$$
+   $$\hat{V}(\bar{y}) = \left(1 - \frac{n}{N}\right)\frac{s^2}{n} = (1 - f)\frac{s^2}{n}, \qquad sh(\bar{y}) = \sqrt{\hat{V}(\bar{y})}$$
+   Örneklem verilerinden örneklem ortalaması $\bar{y} = `r round(y_bar_bro, 4)`$ gol ve örneklem varyansı $s^2 = `r round(s2_bro, 4)`$ bulunmuştur. Buradan ortalamanın varyans tahmini $\hat{V}(\bar{y}) = `r round(d_t_bro, 4)` \times \frac{`r round(s2_bro, 4)`}{`r n_bro`} = `r round(V_hat_ybar_bro, 4)`$ ve standart hatası $sh(\bar{y}) = `r round(sh_ybar_bro, 4)`$ gol olarak hesaplanmıştır. Student $t$ dağılımından alınan $t_{16; 0.025} = `r round(t_kritik, 3)`$ kritik değeri ile $\bar{Y}$ için yaklaşık %95 güven aralığı $\bar{y} \mp t_{n-1; \alpha/2}\,sh(\bar{y}) = (`r round(ga_ort_alt, 4)`;\; `r round(ga_ort_ust, 4)`)$ gol olarak elde edilir.
+
+2. **Kitle Toplamı ($Y$) Tahmini ve Varyansı:**
+   $$\hat{Y} = N\bar{y}, \qquad \hat{V}(\hat{Y}) = N^2 \hat{V}(\bar{y}) = N^2(1 - f)\frac{s^2}{n}, \qquad sh(\hat{Y}) = N \cdot sh(\bar{y})$$
+   Galatasaray'ın $N = `r N_ev`$ ev sahibi maçında attığı toplam gol sayısı $\hat{Y} = `r N_ev` \times `r round(y_bar_bro, 4)` = `r round(Y_hat_bro, 4)`$ gol olarak tahmin edilmiştir. Toplam tahmininin varyans tahmini $\hat{V}(\hat{Y}) = `r N_ev`^2 \times `r round(V_hat_ybar_bro, 4)` = `r round(V_hat_Yhat_bro, 4)`$, standart hatası $sh(\hat{Y}) = `r round(sh_Yhat_bro, 4)`$ gol ve yaklaşık %95 güven aralığı $(`r round(ga_top_alt, 2)`;\; `r round(ga_top_ust, 2)`)$ gol bulunmuştur.
+
+3. **En Az 2 Gol Atılan Maç Oranı ($P$) Tahmini ve Varyansı:**
+   Örneklemdeki $n = `r n_bro`$ maçın $a = `r a_bro`$ tanesinde Galatasaray en az 2 gol atmıştır. İkili değişken yapısında $q = 1 - p$ olmak üzere yansız oran tahmin edicisi ve varyans tahmini:
+   $$p = \frac{a}{n}, \qquad \hat{V}(p) = \left(1 - \frac{n}{N}\right)\frac{pq}{n - 1} = (1 - f)\frac{pq}{n - 1}, \qquad sh(p) = \sqrt{\hat{V}(p)}$$
+   formülleriyle hesaplanır. Buna göre örneklem oranı $p = \frac{`r a_bro`}{`r n_bro`} = `r round(p_bro, 4)`$ ($q = `r round(q_bro, 4)`$), oran tahmininin varyansı $\hat{V}(p) = `r round(d_t_bro, 4)` \times \frac{`r round(p_bro, 4)` \times `r round(q_bro, 4)`}{`r n_bro - 1`} = `r round(V_hat_p_bro, 4)`$ ve standart hatası $sh(p) = `r round(sh_p_bro, 4)`$ olarak elde edilmiştir.
+
+4. **En Az 2 Gol Atılan Maç Sayısı ($A$) Tahmini ve Varyansı:**
+   $$\hat{A} = Np, \qquad \hat{V}(\hat{A}) = N^2 \hat{V}(p) = N^2(1 - f)\frac{pq}{n - 1}, \qquad sh(\hat{A}) = N \cdot sh(p)$$
+   Kitlede en az 2 gol atılan maç sayısı $\hat{A} = `r N_ev` \times `r round(p_bro, 4)` = `r round(A_hat_bro, 4)`$ (yaklaşık $`r round(A_hat_bro)`$ maç), varyans tahmini $\hat{V}(\hat{A}) = `r round(V_hat_Ahat_bro, 4)`$ ve standart hatası $sh(\hat{A}) = `r round(sh_Ahat_bro, 4)`$ maç olarak hesaplanmıştır.
+
+```{r tablo_bro}
+tablo4 <- data.frame(
+  Parametre = c(
+    "Kitle Ortalaması (Maç Başına Gol)",
+    "Kitle Toplamı (Toplam Gol Sayısı)",
+    "Kitle Oranı (En Az 2 Gol Atılan Maç Oranı)",
+    "Birim Sayısı (En Az 2 Gol Atılan Maç Sayısı)"
+  ),
+  Gosterim = c("$\\bar{Y}$", "$Y$", "$P$", "$A$"),
+  Gercek_Deger = round(c(Y_kitle_ort, Y_kitle_top, P_kitle, A_kitle), 4),
+  Tahmin_Edici = c("$\\bar{y}$", "$\\hat{Y}$", "$p$", "$\\hat{A}$"),
+  Tahmin_Degeri = round(c(y_bar_bro, Y_hat_bro, p_bro, A_hat_bro), 4),
+  Varyans_Tahmini = round(c(V_hat_ybar_bro, V_hat_Yhat_bro, V_hat_p_bro, V_hat_Ahat_bro), 4),
+  Standart_Hata = round(c(sh_ybar_bro, sh_Yhat_bro, sh_p_bro, sh_Ahat_bro), 4)
+)
+
+knitr::kable(
+  tablo4,
+  col.names = c("Parametre", "Gösterim", "Gerçek Değer", "Tahmin Edici", "Tahmin", "Varyans Tahmini", "Standart Hata"),
+  caption = "Tablo 4. Galatasaray’ın ev sahibi maçları için BRÖ tahminleri"
+)
+```
+
+Tablo 4’teki mutlak tahmin hataları, standart hata cinsinden ortalama gol için `r round(abs(y_bar_bro - Y_kitle_ort) / sh_ybar_bro, 2)`, toplam gol için `r round(abs(Y_hat_bro - Y_kitle_top) / sh_Yhat_bro, 2)`, en az iki gol atılan maçların oranı için `r round(abs(p_bro - P_kitle) / sh_p_bro, 2)` ve maç sayısı için `r round(abs(A_hat_bro - A_kitle) / sh_Ahat_bro, 2)` olarak hesaplanmıştır.
+
+---
+
+# 5. Sistematik Örnekleme Uygulaması ($k = 3$)
+
+Bu bölümde, 4. soruda kitle olarak alınan Galatasaray'ın $N = `r N_ev`$ ev sahibi maçı **maç tarihine (`Date`) göre kronolojik olarak sıralanmış** (`r format(min(kitle_ev$Date), "%d.%m.%Y")` – `r format(max(kitle_ev$Date), "%d.%m.%Y")`) ve bu sıralı çerçeve üzerinden **3'te bir sistematik örnekleme ($k = 3$)** uygulanmıştır. Kitle büyüklüğü örnekleme aralığına tam bölündüğünden ($N = n \cdot k \implies 51 = 17 \times 3$), her olası sistematik örneklem eşit sayıda $n = \frac{N}{k} = \frac{51}{3} = 17$ birimden oluşmaktadır ve her birimin örnekleme seçilme olasılığı $\pi_j = \frac{1}{k} = \frac{1}{3}$'tür.
+
+## 5.1. İkinci Birim Başlangıç Noktası Alınarak Ortalama ve Toplam Tahminleri
+
+Ödevde belirtildiği gibi 2. birim ($i=2$) başlangıç alındığında, örnekleme giren birimler $2, 5, 8, 11, 14, 17, 20, 23, 26, 29, 32, 35, 38, 41, 44, 47$ ve $50.$ sıradaki toplam $n = 17$ karşılaşmadır. Bu maçlarda Galatasaray'ın attığı gol sayıları sırasıyla:
+
+$$\{y_{2,1}, y_{2,2}, \dots, y_{2,17}\} = \{`r paste(orn_sis_2$Y, collapse = ", ")`\}$$
+
+olup örneklem toplamı $y_{2.} = \sum_{j=1}^{17} y_{2j} = `r y_top_i[2]`$ goldür.
+
+* **Sistematik Örneklem Ortalama Tahmini ($\bar{y}_{sis}$):**
+  $$\bar{y}_{sis} = \bar{y}_{2.} = \frac{1}{n}\sum_{j=1}^{n} y_{2j} = \frac{`r y_top_i[2]`}{`r n_sis`} = `r round(y_bar_sis, 4)` \text{ gol}$$
+
+* **Sistematik Örneklem Toplam Tahmini ($\hat{Y}_{sis}$):**
+  $$\hat{Y}_{sis} = N\bar{y}_{sis} = k\sum_{j=1}^{n} y_{2j} = `r N_ev` \times `r round(y_bar_sis, 4)` = `r round(Y_hat_sis, 4)` \text{ gol}$$
+
+Görüldüğü üzere 2. başlangıç noktasından elde edilen $\bar{y}_{sis} = `r round(y_bar_sis, 4)`$ tahmini gerçek kitle ortalaması olan $\bar{Y} = `r round(Y_kitle_ort, 4)`$ değerine, $\hat{Y}_{sis} = `r round(Y_hat_sis, 4)`$ tahmini ise gerçek kitle toplamı olan $Y = `r Y_kitle_top`$ gol değerine neredeyse birebir eşit çıkmıştır.
+
+## 5.2. Üç Olası Başlangıç Noktası Kullanılarak Varyans Hesabı ve Etkinlik Değerlendirmesi
+
+$k = 3$ olduğu için çerçeveden çekilebilecek tüm olası sistematik örneklemler $i \in \{1, 2, 3\}$ başlangıç noktalarına karşılık gelen $3$ örneklem kümesinden oluşur. Tüm olası örneklemler bilindiğinden tahmin edicilerin gerçek örnekleme varyansları doğrudan hesaplanabilmektedir:
+
+```{r tablo_sis_baslangic}
+tablo5_uzay <- data.frame(
+  Baslangic = c("i = 1 (1, 4, 7, ..., 49.)", "i = 2 (2, 5, 8, ..., 50.) [Seçilen]", "i = 3 (3, 6, 9, ..., 51.)"),
+  Orneklem_Boyutu = c(n_sis, n_sis, n_sis),
+  Orneklem_Toplami = y_top_i,
+  Orneklem_Ortalamasi = round(y_bar_i, 4),
+  Sapma_Karesi = round((y_bar_i - Y_kitle_ort)^2, 6)
+)
+
+knitr::kable(
+  tablo5_uzay,
+  col.names = c("Başlangıç Noktası (i)", "n", "Örneklem Toplamı (y_i.)", "Örneklem Ortalaması (ȳ_i.)", "(ȳ_i. - Ȳ)²"),
+  caption = "Tablo 5. Üç olası sistematik örneklemin özeti"
+)
+```
+
+Tablo 5’teki değerlerden yararlanılarak öncelikle tahmin edicinin yansızlığı doğrulanır:
+
+$$E(\bar{y}_{sis}) = \frac{1}{k}\sum_{i=1}^{k}\bar{y}_{i.} = \frac{`r round(y_bar_i[1], 4)` + `r round(y_bar_i[2], 4)` + `r round(y_bar_i[3], 4)`}{3} = `r round(mean(y_bar_i), 4)` = \bar{Y}$$
+
+Dolayısıyla $\bar{y}_{sis}$ ve $\hat{Y}_{sis} = N\bar{y}_{sis}$ yansız tahmin edicilerdir.
+
+1. **Ortalama Tahmin Edicisinin Varyansı ve Standart Hatası:**
+   $$V(\bar{y}_{sis}) = \frac{1}{k}\sum_{i=1}^{k}(\bar{y}_{i.} - \bar{Y})^2 \approx `r round(V_ybar_sis, 6)`$$
+   $$sh(\bar{y}_{sis}) = \sqrt{V(\bar{y}_{sis})} = \sqrt{`r round(V_ybar_sis, 4)`} = `r round(sh_ybar_sis, 4)` \text{ gol}$$
+
+2. **Toplam Tahmin Edicisinin Varyansı ve Standart Hatası:**
+   $$V(\hat{Y}_{sis}) = N^2 V(\bar{y}_{sis}) = `r round(V_Yhat_sis, 4)`$$
+   $$sh(\hat{Y}_{sis}) = \sqrt{V(\hat{Y}_{sis})} = N \cdot sh(\bar{y}_{sis}) = \sqrt{`r round(V_Yhat_sis, 4)`} = `r round(sh_Yhat_sis, 4)` \text{ gol}$$
+
+3. **Küme (Örneklem) İçi Varyans ($S_{iç}^2$) Kontrolü ve BRÖ ile Karşılaştırma:**
+   Sistematik örneklem içi varyans $S_{iç}^2 = \frac{1}{k(n-1)}\sum_{i=1}^{k}\sum_{j=1}^{n}(y_{ij} - \bar{y}_{i.})^2 = `r round(S2_ic, 4)`$ olarak hesaplanır. Eşdeğer varyans formülü ile kontrol edildiğinde:
+   $$V(\bar{y}_{sis}) = \frac{N-1}{N}S^2 - \frac{k(n-1)}{N}S_{iç}^2 = \frac{50}{51}(`r round(S2_kitle, 4)`) - \frac{48}{51}(`r round(S2_ic, 4)`) = `r round(V_ybar_sis_kontrol, 4)`$$
+   sonucu doğrulanmaktadır. Aynı örneklem büyüklüğü ($n = 17$) için yerine koymadan BRÖ'nün gerçek varyansı $V_{BRÖ}(\bar{y}) = \left(1 - \frac{n}{N}\right)\frac{S^2}{n} = `r round(V_ybar_bro_gercek, 4)`$ olup, $S_{iç}^2 = `r round(S2_ic, 4)` > S^2 = `r round(S2_kitle, 4)`$ koşulu sağlandığından ve tasarım etkisi $\text{deff} = \frac{V(\bar{y}_{sis})}{V_{BRÖ}(\bar{y})} = `r round(deff_sis, 4)` < 1$ olduğundan, tarihe göre sıralı maç listesinde **sistematik örnekleme BRÖ'ye göre yaklaşık `r round(1/deff_sis, 2)` kat daha etkindir**. Bu karşılaştırma, maçların tarih sırasına dizildiği bu kitle ve $k=3$ için geçerlidir.
+
+
+# Sonuç
+
+Tabakalı rastgele örneklemede Galatasaray’ın ev sahibi ve deplasman maçları birlikte değerlendirilmiş, maç başına ortalama gol sayısı `r round(y_st, 2)` olarak tahmin edilmiştir. Ev sahibi maçları ayrı bir kitle olarak alındığında, ortalama gol tahmini basit rastgele örneklemede `r round(y_bar_bro, 2)`, sistematik örneklemede `r round(y_bar_sis, 2)` olmuştur.
+
+Aynı 51 maçlık kitle ve aynı örneklem büyüklüğü için ortalama tahmininin tasarım varyansı basit rastgele örneklemede `r round(V_ybar_bro_gercek, 4)`, sistematik örneklemede `r round(V_ybar_sis, 4)` bulunmuştur. Tarih sırasına göre yapılan sistematik seçim, bu kitlede daha düşük varyans vermiştir.
+
+# Kaynaklar
+
+- [Turkish Super League Matches (1959–2021)](https://www.kaggle.com/datasets/faruky/turkish-super-league-matches-19592020). Kaggle, sürüm 14, `tsl_dataset.csv`.
+- Koyuncu, N. *İST 309 Tabakalı Örnekleme*. Ders notu, s. 43, R ile elle hesaplama.
+- Koyuncu, N. *İST 309 TRÖ Dağıtım*. Ders notu, ss. 23–24 ve 40–41.
+
+- Cochran, W. G. (1977). *Sampling Techniques* (3rd ed.). John Wiley & Sons.
+- Koyuncu, N. (2026). *İST309 Örnekleme Ders Notları (Basit Rastgele Örnekleme, Tabakalı Rastgele Örnekleme ve Sistematik Örnekleme)*. Hacettepe Üniversitesi, İstatistik Bölümü.
+
+# Ekler
+
+## Hesaplama kodu
+
+```{r hesaplama-kodu, ref.label=c('veri-hazirlama', 'orneklem-buyuklugu', 'dagitim-tablosu', 'tabakali-secim', 'tro-tahminler', 'tro-tabaka-ozetleri', 'tro-sonuc-tablosu', 'setup_bolum4_5', 'tablo_bro', 'tablo_sis_baslangic'), echo=TRUE, eval=FALSE}
+```
+
+## Tabakalı rastgele örneklemde seçilen maçlar
+
+```{r secilen-maclar}
+secili_maclar <- orneklem[c("Date", "tabaka", "home", "visitor", "y", "x")]
+names(secili_maclar) <- c(
+  "Tarih", "Tabaka", "Ev sahibi", "Deplasman",
+  "Galatasaray golü", "En az iki gol"
+)
+knitr::kable(secili_maclar, caption = "Tabakalı rastgele örnekleme ile seçilen maçlar")
+```
+
+## Basit rastgele ve sistematik örneklemde seçilen maçlar
+
+```{r ekler_kod_ve_cikti}
+mac_sutunlari <- c("Sira", "Date", "Season", "Week", "visitor", "FT", "Y", "Z")
+knitr::kable(orn_bro[mac_sutunlari], caption = "BRÖ ile seçilen ev sahibi maçları")
+knitr::kable(orn_sis_2[mac_sutunlari], caption = "İkinci başlangıçtan seçilen ev sahibi maçları")
+```
