@@ -26,13 +26,26 @@ ham_veri <- CPS1985
 
 # 2) Değişkenleri seçin, adlandırın, faktörlere çevirin -------------
 veri <- ham_veri |>
-  mutate(
-    cinsiyet = factor(gender, levels = c("male", "female"), labels = c("Erkek", "Kadın")),
-    sendika  = factor(union, levels = c("no", "yes"), labels = c("Yok", "Var"))
+  select(
+    wage, education, experience, age,
+    gender, union, married, sector, occupation
   )
 
 # 3) Yeni değişken(ler) türetin -----------------------------------
 # ör. veri <- veri |> mutate(yeni = case_when(...))
+
+veri <- veri |>
+  mutate(
+    education_level = factor(
+      case_when(
+        education < 12  ~ "Below High School",
+        education == 12 ~ "High School",
+        education > 12  ~ "Some College"
+      ),
+      levels = c("Below High School", "High School", "Some College"),
+      ordered = TRUE
+    )
+  )
 
 # 4) Eksik değerler -----------------------------------------------
 # Eksik değerleri raporda sayın; burada nasıl ele aldığınızı uygulayın.

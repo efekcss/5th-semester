@@ -43,11 +43,11 @@ YÖNERGE NOTLARI
 -->
 ```
 
-# 1.Giriş ve Araştırma Soruları
+# Giriş ve Araştırma Soruları
 
 <!-- Verinin kaynağı, birimi, gözlem ve değişken sayısı. Sayılar satır içi kodla. -->
 
-Bu çalışmada ... verisi kullanılmıştır. Veri `r nrow(veri)` gözlem ve `r ncol(veri)` değişkenden oluşmaktadır.
+Bu çalışmada `CPS1985` verisi kullanılmıştır. Veri `r nrow(veri)` gözlem ve `r ncol(veri)` değişkenden oluşmaktadır.
 
 <!-- Kullanılan değişkenlerin tablosu: ad, anlam, birim, tür -->
 
@@ -63,9 +63,9 @@ Bu çalışmada ... verisi kullanılmıştır. Veri `r nrow(veri)` gözlem ve `r
 2.  ...
 3.  ...
 
-# 2.Veri Hazırlama
+# Veri Hazırlama
 
-Verimizde değişken türetmeye gerek görmedik aynı zamanda <!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,
+<!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,
      faktör dönüşümleri, türetilen değişken(ler), eksik veri kararı ve gerekçesi. -->
 
 ```{r}
@@ -79,7 +79,7 @@ colSums(is.na(ham_veri))
 glimpse(veri)
 ```
 
-# 3.Kendi Fonksiyonumuz
+# Kendi Fonksiyonumuz
 
 <!-- Rapor boyunca en az iki kez kullanacağınız bir fonksiyon. stop() ile hata kontrolü olsun. -->
 
@@ -91,7 +91,7 @@ glimpse(veri)
 # }
 ```
 
-# 4.Keşifsel Veri Analizi ve Görselleştirme
+# Keşifsel Veri Analizi ve Görselleştirme
 
 ```{=html}
 <!-- En az 4 ggplot (dağılım, grup karşılaştırması, ilişki, kategorik) + en az 1 plotly.
@@ -106,7 +106,7 @@ glimpse(veri)
 
 @fig-dagilim ... göstermektedir.
 
-# 5.Betimsel İstatistikler
+# Betimsel İstatistikler
 
 ```{=html}
 <!-- Sayısal değişkenler tablosu; gruplara göre özet tablo (knitr::kable, başlıklı);
@@ -119,7 +119,7 @@ glimpse(veri)
 # veri |> group_by(...) |> summarise(...) |> knitr::kable(digits = 2)
 ```
 
-# 6.Dağılım, Güven Aralığı ve Bootstrap
+# Dağılım, Güven Aralığı ve Bootstrap
 
 ```{=html}
 <!-- Q-Q grafiği + histogram/normal eğri; ortalama için %95 GA (formül + t.test);
@@ -131,7 +131,7 @@ glimpse(veri)
 set.seed(347)
 ```
 
-# 7.Hipotez Testleri
+# Hipotez Testleri
 
 ## İki Grubun Karşılaştırılması
 
@@ -147,7 +147,7 @@ set.seed(347)
      Cramér's V; raporlama cümlesi. -->
 ```
 
-# 8.Üç ya da Daha Fazla Grubun Karşılaştırılması
+# Üç ya da Daha Fazla Grubun Karşılaştırılması
 
 ```{=html}
 <!-- ANOVA tablosu + eta kare; artık grafikleri, Shapiro–Wilk, Levene;
@@ -155,7 +155,7 @@ set.seed(347)
      Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. -->
 ```
 
-# 9.Korelasyon ve Basit Doğrusal Regresyon
+# Korelasyon ve Basit Doğrusal Regresyon
 
 ```{=html}
 <!-- Serpilme grafiği; Pearson + Spearman; lm() ve yorumu; confint();
@@ -163,7 +163,7 @@ set.seed(347)
      aykırı/etkili gözlemler. -->
 ```
 
-# 10.Sonuç
+# Sonuç
 
 <!-- Her araştırma sorusuna kısa cevap. Kısıtlar. -->
 
