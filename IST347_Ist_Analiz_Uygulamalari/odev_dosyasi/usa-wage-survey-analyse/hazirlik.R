@@ -16,15 +16,23 @@ suppressPackageStartupMessages({
   library(dplyr)
   library(tidyr)
   library(ggplot2)
+  library(car)
+  library(rstatix)
 })
 
 # 1) Veriyi yükleyin ---------------------------------------------
 # ÖRNEK: Şablonun çalışması için geçici olarak ToothGrowth verisi yüklenmiştir.
 # Bu satırı veri_havuzu.html'deki KENDİ veri setinizin yükleme koduyla değiştirin.
-data(CPS1985, package = "AER")
-ham_veri <- CPS1985
+
+data(CPS1985, package = "AER") #verimizi çağırmış olduk
+ham_veri <- CPS1985 #veriyi değişkene tanımladık
 
 # 2) Değişkenleri seçin, adlandırın, faktörlere çevirin -------------
+
+# NOT: ethnicity ve region analizimizde kullanılmadığından çıkarılmıştır
+# Araştırma sorularımız kapsamında yer almadıkları için ethnicity ve region 
+# diğer değişkenler orijinal adları ve faktör düzeyleriyle korunmuştur.
+
 veri <- ham_veri |>
   select(
     wage, education, experience, age,
@@ -50,6 +58,9 @@ veri <- veri |>
 # 4) Eksik değerler -----------------------------------------------
 # Eksik değerleri raporda sayın; burada nasıl ele aldığınızı uygulayın.
 # ör. veri <- veri |> filter(!is.na(degisken))
+
+#CPS1985 veri setinde eksik gözlem (NA) bulunmadığı için filtreleme/atama
+#işlemi yapılmamıştır (kontrolü Raporda Bölüm 2'de gösterilmektedir).
 
 # 5) Rapor ve sunumda ortak kullanılacak ayarlar -------------------
 theme_set(theme_minimal(base_size = 12))

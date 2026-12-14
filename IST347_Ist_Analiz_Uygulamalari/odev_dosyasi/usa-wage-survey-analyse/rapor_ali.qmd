@@ -1,0 +1,576 @@
+---
+title: "ABD ücret anketi 1985"
+subtitle: "İST347 Dönem Ödevi — Gentoolar"
+author:
+  - "Adem Yağbasan"
+  - "Ali İhsan Kıyak"
+  - "Hasan Efe Kocasu"
+  - "Erenalp Doğan"
+
+date: today
+date-format: "D MMMM YYYY"
+lang: tr
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    code-fold: show
+    code-tools: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: kurulum
+#| include: false
+source("hazirlik.R")   # Veri yükleme ve hazırlama (rapor ve sunum ortak)
+library(plotly)
+library(patchwork)
+knitr::opts_chunk$set(fig.align = "center", out.width = "85%")
+```
+
+<!--
+YÖNERGE NOTLARI
+- Başlıkları DEĞİŞTİRMEYİN; altlarını doldurun. Yorum etiketi
+  ile yazılmış açıklamaları tamamladıkça silebilirsiniz.
+- Her çıktının altına 1–2 cümlelik YORUM yazın. Yorumsuz çıktı puan almaz.
+- Metindeki sayıları elle değil, SATIR İÇİ KOD ile yazın.
+- Sık sık Render edin!
+-->
+
+# Giriş ve Araştırma Soruları
+
+<!-- Verinin kaynağı, birimi, gözlem ve değişken sayısı. Sayılar satır içi kodla. -->
+
+Bu çalışmada ... verisi kullanılmıştır. Veri `r nrow(veri)` gözlem ve `r ncol(veri)` değişkenden oluşmaktadır.
+
+<!-- Kullanılan değişkenlerin tablosu: ad, anlam, birim, tür -->
+
+| Değişken | Anlamı | Birim | Tür |
+|----------|--------|-------|-----|
+| `...` | ... | ... | Sayısal / Faktör |
+
+: Kullanılan değişkenler {#tbl-degiskenler}
+
+**Araştırma soruları**
+
+1. ...
+2. ...
+3. ...
+
+# Veri Hazırlama
+
+<!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,
+     faktör dönüşümleri, türetilen değişken(ler), eksik veri kararı ve gerekçesi. -->
+
+```{r}
+#| label: eksik-degerler
+# Eksik değerlerin sayısı (ham veride)
+colSums(is.na(ham_veri))
+```
+
+```{r}
+#| label: hazir-veri
+glimpse(veri)
+```
+
+# Kendi Fonksiyonumuz
+
+<!-- Rapor boyunca en az iki kez kullanacağınız bir fonksiyon. stop() ile hata kontrolü olsun. -->
+
+```{r}
+#| label: fonksiyon
+# fonksiyon_adi <- function(...) {
+#   if (...) stop("Anlaşılır bir hata mesajı")
+#   ...
+# }
+```
+
+# Keşifsel Veri Analizi ve Görselleştirme
+
+```{=html}
+<!-- En az 4 ggplot (dağılım, grup karşılaştırması, ilişki, kategorik) + en az 1 plotly.
+     Her grafik: label fig-..., fig-cap, Türkçe eksen adları + birim, altında yorum. -->
+```
+
+Bu bölümde araştırma sorularımızdaki değişkenler, hipotez testlerinden önce grafiklerle incelenmiştir. Verideki kategori adları İngilizce olduğu için grafiklerde ve tablolarda Türkçe karşılıkları kullanılmıştır.
+
+```{r}
+#| label: turkce-etiketler
+# -------------------------------------------------------------------
+# Verideki kategori adları İngilizce (ör. "male", "manufacturing").
+# hazirlik.R'deki `veri` nesnesini DEĞİŞTİRMEDEN, grafik ve tablolarda
+# Türkçe etiket göstermek için bir "sözlük" tanımlıyoruz.
+# Bu bir ADLANDIRILMIŞ VEKTÖRDÜR: solda verideki İngilizce ad,
+# sağda grafikte görünecek Türkçe karşılık.
+#   Örnek kullanım:  tr_etiket["female"]  ->  "Kadın"
+# -------------------------------------------------------------------
+tr_etiket <- c(
+  male = "Erkek", female = "Kadın",                      # gender
+  no = "Hayır", yes = "Evet",                            # union, married
+  manufacturing = "İmalat", construction = "İnşaat",     # sector
+  other = "Diğer",
+  worker = "İşçi", technical = "Teknik",                 # occupation
+  services = "Hizmet", office = "Büro",
+  sales = "Satış", management = "Yönetim",
+  "Below High School" = "Lise altı",                     # education_level
+  "High School" = "Lise",
+  "Some College" = "Lise üstü"
+)
+
+# Aynı kategori bütün grafiklerde aynı renkle görünsün diye sabit renkler.
+# (Okabe-Ito renkleri: renk körlüğüne uygun; ders kitabında da kullanılıyor.)
+renk_cinsiyet <- c(male = "#0072B2", female = "#D55E00")
+renk_sektor   <- c(manufacturing = "#0072B2", construction = "#E69F00",
+                   other = "#009E73")
+```
+
+## Saatlik ücretin dağılımı
+
+```{r}
+#| label: fig-dagilim
+#| fig-cap: "Saatlik ücretin dağılımı. Düz çizgi ortalamayı, kesikli çizgi ortancayı gösterir."
+# Ortalama ve ortancayı önce birer nesneye kaydediyoruz; hem grafikte
+# hem de yorumdaki satır içi kodda bu nesneleri kullanacağız.
+ort_ucret     <- mean(veri$wage)
+ortanca_ucret <- median(veri$wage)
+
+ggplot(veri, aes(x = wage)) +
+  # Histogram. binwidth = 1 -> her çubuk 1 dolarlık bir ücret aralığı.
+  # boundary = 0 -> çubuklar tam sayılardan başlar (0-1, 1-2, 2-3 ...).
+  geom_histogram(binwidth = 1, boundary = 0, fill = "grey65", colour = "white") +
+  # Ortalama (turuncu, düz çizgi) ve ortanca (mavi, kesikli çizgi)
+  geom_vline(xintercept = ort_ucret, colour = "#D55E00", linewidth = 1) +
+  geom_vline(xintercept = ortanca_ucret, colour = "#0072B2", linewidth = 1,
+             linetype = "dashed") +
+  # Çizgilerin adlarını grafiğin en üstüne yazıyoruz (y = Inf: en üst).
+  # hjust: yazıyı çizginin sağına (-0.1) ya da soluna (1.1) yaslar.
+  annotate("text", x = c(ort_ucret, ortanca_ucret), y = Inf,
+           label = c("ortalama", "ortanca"), hjust = c(-0.1, 1.1),
+           vjust = 1.5, colour = "grey20") +
+  labs(title = "Saatlik ücretlerin dağılımı",
+       x = "Saatlik ücret ($/saat)", y = "Çalışan sayısı")
+```
+
+@fig-dagilim'i incelediğimizde saatlik ücretlerin çoğunun 3 ile 12 dolar arasında toplandığı görülüyor. Ortalama ücret (`r round(ort_ucret, 2)` $) ortancadan (`r round(ortanca_ucret, 2)` $) büyüktür. Bu, birkaç yüksek ücretin ortalamayı yukarı çektiğini ve dağılımın sağa çarpık olduğunu gösterir.
+
+## Gruplara göre karşılaştırma
+
+```{r}
+#| label: fig-sektor-ucret
+#| fig-cap: "Sektörlere göre saatlik ücret. Kutular çeyreklikleri ve ortancayı, beyaz eşkenar dörtgenler ortalamayı, noktalar tek tek çalışanları gösterir."
+# x ekseninde sektör adının altına o sektördeki çalışan sayısını da yazalım.
+sektor_n <- table(veri$sector)                     # her sektörde kaç kişi var?
+eksen_etiketi <- paste0(tr_etiket[names(sektor_n)], "\n(n = ", sektor_n, ")")
+names(eksen_etiketi) <- names(sektor_n)            # "manufacturing" -> "İmalat\n(n = 99)"
+
+ggplot(veri, aes(x = sector, y = wage)) +
+  # Kutu grafiği. fill (dolgu rengi) eşlemesini YALNIZCA bu katmana yazıyoruz;
+  # böylece renk sadece kutulara uygulanır ve gereksiz bir açıklama kutusu çıkmaz.
+  # outlier.shape = NA: kutu aykırı noktaları ayrıca çizmesin, çünkü bir alt
+  # satırda BÜTÜN gözlemleri zaten nokta olarak çiziyoruz.
+  geom_boxplot(aes(fill = sector), alpha = 0.6, outlier.shape = NA,
+               show.legend = FALSE) +
+  # Noktalar üst üste binmesin diye yatayda biraz kaydırıyoruz (jitter).
+  # seed = 347 -> her Render'da noktalar aynı yere düşer (tekrarlanabilirlik).
+  geom_point(position = position_jitter(width = 0.15, height = 0, seed = 347),
+             alpha = 0.35, size = 1) +
+  # Her grubun ortalaması: beyaz eşkenar dörtgen (shape = 23)
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 3, fill = "white") +
+  scale_x_discrete(labels = eksen_etiketi) +   # İngilizce ad yerine Türkçe ad + n
+  scale_fill_manual(values = renk_sektor) +
+  labs(title = "Sektörlere göre saatlik ücret",
+       x = "Sektör", y = "Saatlik ücret ($/saat)")
+```
+
+@fig-sektor-ucret'yi incelediğimizde imalat sektörünün ortancası (`r median(veri$wage[veri$sector == "manufacturing"])` $)  ve inşaat sektörünün ortancasının (`r median(veri$wage[veri$sector == "construction"])` $) diğer sektörlerden (`r median(veri$wage[veri$sector == "other"])` $) biraz yüksek olduğu görülmektedir. Diğer sektörlerde yukarı doğru uzanan çok sayıda yüksek ücret bulunmaktadır. İnşaat sektöründe ise yalnızca `r sektor_n["construction"]` çalışan olduğu için bu grubun kutusu belirsizdir. Bu grafik, sektörlere göre saatlik ücretin farklı olup olmadığı sorusuna ilk ipucunu vermektedir. İmalat ve inşaatta ortanca ücret diğer sektörden biraz yüksektir, ancak fark oldukça küçüktür. Farkın istatistiksel olarak anlamlı olup olmadığı 8. bölümde sınanacaktır."
+
+
+```{r}
+#| label: fig-evli-cinsiyet
+#| fig-cap: "Medeni duruma göre saatlik ücret; paneller cinsiyete göre ayrılmıştır (facet). Beyaz eşkenar dörtgenler ortalamayı gösterir."
+#| fig-width: 8
+# Yorumda kullanmak için: kadınlarda ve erkeklerde medeni duruma göre ortanca ücret.
+# tapply(değişken, grup, fonksiyon): her grup için fonksiyonu uygular.
+kadin <- veri$gender == "female"                  # kadınlar için TRUE/FALSE vektörü
+ortanca_kadin <- tapply(veri$wage[kadin], veri$married[kadin], median)
+ortanca_erkek <- tapply(veri$wage[!kadin], veri$married[!kadin], median)
+
+ggplot(veri, aes(x = married, y = wage)) +
+  geom_boxplot(aes(fill = gender), alpha = 0.6, outlier.shape = NA,
+               show.legend = FALSE) +
+  geom_point(position = position_jitter(width = 0.15, height = 0, seed = 347),
+             alpha = 0.35, size = 1) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 3, fill = "white") +
+  # facet_wrap(): aynı grafiği cinsiyetin her düzeyi için AYRI PANELDE çizer.
+  # labeller: panel başlıklarını da sözlükle Türkçeye çeviriyoruz.
+  facet_wrap(~ gender, labeller = as_labeller(tr_etiket)) +
+  scale_x_discrete(labels = tr_etiket) +          # no/yes -> Hayır/Evet
+  scale_fill_manual(values = renk_cinsiyet) +
+  labs(title = "Medeni duruma ve cinsiyete göre saatlik ücret",
+       x = "Evli mi?", y = "Saatlik ücret ($/saat)")
+```
+
+@fig-evli-cinsiyet'teki sağ taraf birinci araştırma sorumuzla ilgilidir: Evli olan ve olmayan kadınların ücret dağılımları birbirine bir hayli benzemektedir (ortancalar sırasıyla `r ortanca_kadin["yes"]` $ ve `r ortanca_kadin["no"]` $). Evli olmayan kadınlardaki aykırı değer (`r max(veri$wage)` $) bu grubun ortalamasını yukarı çekmektedir. Erkeklerde ise evli olanların ortanca ücreti (`r ortanca_erkek["yes"]` $) evli olmayanlardan (`r ortanca_erkek["no"]` $) belirgin biçimde yüksektir; yani medeni durumun ücretle ilişkisi cinsiyete göre farklılaşıyor olabilir. Ancak yalnızca grafiğe bakarak kadınların medeni durumu ile saatlik ücret arasında bir ilişki görmek mümkün değildir.
+
+
+## İki sayısal değişkenin ilişkisi
+
+```{r}
+#| label: fig-deneyim-ucret
+#| fig-cap: "İş deneyimi ile saatlik ücret arasındaki ilişki. Renk ve nokta şekli cinsiyeti, eğriler her cinsiyet için esnek (loess) eğilimi gösterir."
+# Yorumda kullanmak için: deneyim ile ücret arasındaki korelasyon katsayıları
+r_tum   <- cor(veri$experience, veri$wage)
+r_erkek <- cor(veri$experience[!kadin], veri$wage[!kadin])
+r_kadin <- cor(veri$experience[kadin], veri$wage[kadin])
+
+# Üçüncü bir değişkeni (cinsiyet) hem RENGE hem ŞEKLE eşliyoruz:
+# grafik renk körü okuyucular ve siyah-beyaz baskı için de okunur olur.
+ggplot(veri, aes(x = experience, y = wage, colour = gender, shape = gender)) +
+  geom_point(alpha = 0.5, size = 1.8) +
+  # method = "loess": veriye göre bükülebilen esnek bir eğilim eğrisi.
+  # Düz doğru (lm) yerine bunu seçtik, çünkü ilişkinin doğrusal olup
+  # olmadığını görmek istiyoruz. se = FALSE: güven bandını çizme.
+  geom_smooth(method = "loess", formula = y ~ x, se = FALSE, linewidth = 1.2) +
+  scale_colour_manual(values = renk_cinsiyet, labels = tr_etiket) +
+  scale_shape_manual(values = c(male = 16, female = 17), labels = tr_etiket) +
+  labs(title = "İş deneyimi ile saatlik ücret arasındaki ilişki",
+       x = "İş deneyimi (yıl)", y = "Saatlik ücret ($/saat)",
+       colour = "Cinsiyet", shape = "Cinsiyet") +     # iki eşleme, tek açıklama kutusu
+  theme(legend.position = "bottom")
+```
+
+@fig-deneyim-ucret'ü incelediğimizde deneyim ile ücret arasındaki ilişkinin doğrusal olmadığı görülüyor. Erkeklerde ücret ilk 15 yılda belirgin biçimde artarken sonra düzleşiyor ve yaklaşık 35 yıldan sonra azalıyor. Kadınlarda ise eğri neredeyse yataydır; deneyim arttıkça kadınların ücreti pek değişmemektedir.
+Bu yüzden iki cinsiyet arasındaki ücret farkı deneyimin ilk yıllarında küçükken orta deneyim düzeylerinde büyümektedir.
+
+## Kategorik değişkenler
+```{r}
+#| label: fig-sendika-sektor
+#| fig-cap: "Sektörlere göre sendika üyeliği oranı. Her çubuk o sektördeki çalışanların tamamıdır; parantez içinde sektördeki çalışan sayısı verilmiştir."
+# Yorumda kullanmak için: her sektörde sendika üyesi olanların yüzdesi.
+# veri$union == "yes" TRUE/FALSE verir; TRUE'ların ortalaması = oran.
+sendika_yuzde <- tapply(veri$union == "yes", veri$sector, mean) * 100
+
+ggplot(veri, aes(x = sector, fill = union)) +
+  # position = "fill": çubukları sayı yerine ORAN olarak (0-1) yığar; böylece
+  # büyüklükleri çok farklı sektörler (24 ile 411 kişi) karşılaştırılabilir.
+  geom_bar(position = "fill", width = 0.6) +
+  scale_x_discrete(labels = eksen_etiketi) +
+  # y eksenini Türkçe yüzde biçiminde yaz: 0.25 -> "%25"
+  scale_y_continuous(labels = function(oran) paste0("%", oran * 100)) +
+  scale_fill_manual(values = c(no = "grey75", yes = "#0072B2"),
+                    labels = tr_etiket) +
+  labs(title = "Sektörlere göre sendika üyeliği",
+       x = "Sektör", y = "Çalışanların yüzdesi", fill = "Sendika üyesi mi?")
+```
+
+@fig-sendika-sektor incelediğimizde sendika üyeliği oranının en yüksek inşaat sektöründe (%`r round(sendika_yuzde["construction"], 1)`) olduğu ardından bunu imalat (%`r round(sendika_yuzde["manufacturing"], 1)`) ve diğer sektörlerin (%`r round(sendika_yuzde["other"], 1)`) takip ettiği görülmektedir. Bu, sendika üyeliği ile sektör arasında bir ilişki olabileceğini düşündürmektedir ancak inşaat sektöründe yalnızca `r sektor_n["construction"]` çalışan bulunduğu için bu oran dikkatle yorumlanmalıdır. İlişkinin istatistiksel olarak anlamlı olup olmadığı 7. bölümdeki ki-kare bağımsızlık testiyle sınanacaktır.
+
+## Etkileşimli grafik (plotly)
+
+```{r}
+#| label: fig-plotly
+#| fig-cap: "Eğitim süresi ile saatlik ücret (etkileşimli). Bir noktanın üzerine gelince o çalışanın bilgileri görünür; açıklama kutusundaki sektörlere tıklayarak onları gizleyebilirsiniz."
+# Önce normal bir ggplot çiziyoruz ve bir nesneye (g) kaydediyoruz.
+# NOT: ggplotly() açıklama kutusunda scale_colour_manual(labels = ...) ile
+# verilen Türkçe adları kullanmıyor. Bu yüzden rengi doğrudan Türkçe adlı
+# bir faktöre eşliyoruz: factor(sector, labels = ...) düzeylerin SIRASINI
+# korur, yalnızca adlarını değiştirir (manufacturing -> İmalat ...).
+# text: fareyle noktanın üzerine gelince görünecek bilgi (<br> = alt satır).
+g <- ggplot(veri, aes(x = education, y = wage,
+                      colour = factor(sector, labels = tr_etiket[levels(sector)]),
+                      text = paste0("Ücret: ", wage, " $/saat",
+                                    "<br>Eğitim: ", education, " yıl",
+                                    "<br>Deneyim: ", experience, " yıl",
+                                    "<br>Cinsiyet: ", tr_etiket[as.character(gender)],
+                                    "<br>Meslek: ", tr_etiket[as.character(occupation)],
+                                    "<br>Gözlem no: ", rownames(veri)))) +
+  # Eğitim yılları tam sayı olduğu için noktalar üst üste biner; biraz kaydırıyoruz.
+  geom_point(position = position_jitter(width = 0.2, height = 0, seed = 347),
+             alpha = 0.6) +
+  scale_colour_manual(values = unname(renk_sektor)) +   # renkler düzey sırasıyla
+  labs(title = "Eğitim süresi ve saatlik ücret (etkileşimli)",
+       x = "Eğitim süresi (yıl)", y = "Saatlik ücret ($/saat)", colour = "Sektör")
+
+# ggplotly(): hazır ggplot'u etkileşimli plotly grafiğine çevirir.
+# tooltip = "text": kutucukta yalnızca yukarıda hazırladığımız metni göster.
+ggplotly(g, tooltip = "text")
+```
+
+@fig-plotly incelediğimizde eğitim süresi arttıkça ücretlerin genel olarak yükseldiği ve aynı zamanda daha fazla yayıldığı görülmektedir. Ancak inşaat sektörünün örneklem sayısı az olduğu için bunu işaat sektöründe söylemek zordur. Grafikte en üstteki noktanın üzerine gelindiğinde, verideki en yüksek ücretin (`r max(veri$wage)` $) `r veri$education[which.max(veri$wage)]` yıl eğitimli ve yalnızca `r veri$experience[which.max(veri$wage)]` yıl deneyimli bir çalışana ait olduğu görülmektedir. Bu gözlem 5. bölümde aykırı değer olarak ele alınmıştır.
+
+# Betimsel İstatistikler
+
+```{=html}
+<!-- Sayısal değişkenler tablosu; gruplara göre özet tablo (knitr::kable, başlıklı);
+     frekans/yüzde tabloları; aykırı değerler; ortalama mı ortanca mı? -->
+```
+
+Bu bölümde değişkenlerin merkez, yayılım ve şekil ölçüleri tablolarla özetlenmiş, saatlik ücretteki aykırı değerler incelenmiştir.
+
+```{r}
+#| label: betimsel-fonksiyonlar
+#| 
+carpiklik <- function(x) {
+  if (!is.numeric(x)) stop("'x' sayısal bir vektör olmalıdır.")
+  m3 <- sum((x - mean(x))^3) / length(x)
+  s3 <- sd(x)^3
+  m3 / s3
+}
+
+ucret_ozeti <- function(gruplu_veri) {
+  if (!dplyr::is_grouped_df(gruplu_veri)) {
+    stop("Veri önce group_by() ile gruplanmalıdır.")
+  }
+  gruplu_veri |>
+    summarise(
+      n         = n(),              # gruptaki gözlem sayısı
+      Ortalama  = mean(wage),
+      SS        = sd(wage),         # standart sapma
+      Ortanca   = median(wage),
+      ÇAG       = IQR(wage),        # çeyrekler arası genişlik = Q3 - Q1
+      Min       = min(wage),
+      Maks      = max(wage),
+      Çarpıklık = carpiklik(wage),
+      .groups   = "drop"          
+    )
+}
+```
+
+## Sayısal değişkenler
+
+```{r}
+#| label: tbl-sayisal
+#| tbl-cap: "Sayısal değişkenlerin betimsel istatistikleri"
+sayisal_degiskenler <- c("wage", "education", "experience", "age")
+
+# sapply(): listedeki HER değişkene aynı fonksiyonu uygular.
+# Sonuç bir matristir: satırlar istatistikler, sütunlar değişkenler.
+sayisal_ozet <- sapply(veri[sayisal_degiskenler], function(x) c(
+  n         = length(x),
+  Ortalama  = mean(x),
+  SS        = sd(x),
+  Ortanca   = median(x),
+  ÇAG       = IQR(x),
+  Min       = min(x),
+  Maks      = max(x),
+  Çarpıklık = carpiklik(x)
+))
+
+# t(): matrisin satır ve sütunlarını yer değiştirir -> her satır bir değişken olur
+sayisal_ozet <- t(sayisal_ozet)
+rownames(sayisal_ozet) <- c("Saatlik ücret ($/saat)", "Eğitim süresi (yıl)",
+                            "İş deneyimi (yıl)", "Yaş (yıl)")
+knitr::kable(sayisal_ozet, digits = 2)
+```
+
+@tbl-sayisal incelediğimizde saatlik ücretin ortalaması `r round(mean(veri$wage), 2)` $, ortancası `r median(veri$wage)` $ ve çarpıklık katsayısı `r round(carpiklik(veri$wage), 2)` olup ücretin belirgin biçimde sağa çarpık olduğunu görürüz. Ayrıca standart sapmanın (`r round(sd(veri$wage), 2)` $) büyük olması ücretlerin çalışanlar arasında fazlasıyla değişkenlik gösterdiğini gösterir. Eğitim süresinde ortalama (`r round(mean(veri$education), 2)` yıl) ile ortanca (`r median(veri$education)` yıl) birbirine yakındır ve çarpıklık sıfıra yakındır (`r round(carpiklik(veri$education), 2)`). İş deneyimi ve yaş ise hafif sağa çarpıktır. Örneklemde genç ve az deneyimli çalışanlar daha fazladır diyebiliriz.
+
+## Saatlik ücretin gruplara göre özeti
+
+```{r}
+#| label: tbl-ozet
+#| tbl-cap: "Sektörlere göre saatlik ücretin betimsel istatistikleri ($/saat)"
+veri |>
+  group_by(sector) |>
+  ucret_ozeti() |>
+  # sektör adlarını Türkçeye çevir ve sütunun adını "Sektör" yap
+  mutate(sector = tr_etiket[as.character(sector)]) |>
+  rename(Sektör = sector) |>
+  knitr::kable(digits = 2)
+```
+
+@tbl-ozet'ü incelediğimizde üç sektörün ortalama ücretlerinin birbirine yakın olduğu görülüyor. Ortancaya bakıldığında ise imalat ve inşaat sektörlerinin ortanca ücreti diğer sektörlerden belirgin biçimde daha yüksektir. Diğer sektörler en yüksek çarpıklığa sahip olarak gözüküyor bunun nedeni verideki en yüksek ücretin (`r max(veri$wage)` $) bu sektörde olmasıdır. Ayrıca inşaat sektöründe yalnızca `r sektor_n["construction"]` çalışan olduğu için bu grubun özetleri daha az güvenilirdir.
+
+```{r}
+#| label: tbl-ozet-evli
+#| tbl-cap: "Cinsiyete ve medeni duruma göre saatlik ücretin betimsel istatistikleri ($/saat)"
+veri |>
+  group_by(gender, married) |>
+  ucret_ozeti() |>
+  mutate(gender  = tr_etiket[as.character(gender)],
+         married = tr_etiket[as.character(married)]) |>
+  rename(Cinsiyet = gender, `Evli mi?` = married) |>
+  knitr::kable(digits = 2)
+```
+
+@tbl-ozet-evli Aslında kadınlar için ilginç bir durumu gösteriyor: Evli olmayan kadınların ortalama ücreti evlilerden yüksek, ortanca ücreti ise düşüktür. Bunun nedeni, evli olmayan kadınlar grubundaki `r max(veri$wage)` $'lık uç değerdir. bu grubun çarpıklık katsayısı diğer gruplardan çok daha büyüktür. 
+
+
+## Kategorik değişkenler: frekans ve yüzde tabloları
+
+```{r}
+#| label: tbl-frekans
+#| tbl-cap: "Kategorik değişkenlerin frekans ve yüzde dağılımları"
+# Bir faktör için frekans (n) ve yüzde tablosu hazırlayan küçük bir fonksiyon yazalım
+frekans_tablosu <- function(x, degisken_adi) {
+  if (!is.factor(x)) stop("'x' bir faktör olmalıdır.")
+  sayilar <- table(x)                                # her düzeyin frekansı
+  data.frame(
+    Degisken = degisken_adi,
+    Duzey    = unname(tr_etiket[names(sayilar)]),    # düzey adlarını Türkçeye çevirir
+    n        = as.vector(sayilar),
+    Yuzde    = as.vector(100 * prop.table(sayilar))  
+  )
+}
+
+frekanslar <- rbind(
+  frekans_tablosu(veri$gender,          "Cinsiyet"),
+  frekans_tablosu(veri$married,         "Evli mi?"),
+  frekans_tablosu(veri$union,           "Sendika üyesi mi?"),
+  frekans_tablosu(veri$sector,          "Sektör"),
+  frekans_tablosu(veri$occupation,      "Meslek"),
+  frekans_tablosu(veri$education_level, "Eğitim düzeyi")
+)
+
+knitr::kable(frekanslar, digits = 1, row.names = FALSE,
+             col.names = c("Değişken", "Düzey", "n", "Yüzde (%)"))
+```
+
+@tbl-frekans'i incelediğimizde örneklemde erkeklerin oranının %`r round(100 * mean(veri$gender == "male"), 1)`, evlilerin oranının %`r round(100 * mean(veri$married == "yes"), 1)` olduğu görülmektedir. Sendika üyelerinin oranı yalnızca %`r round(100 * mean(veri$union == "yes"), 1)` düzeyindedir. Eğitim düzeyinde lise ve lise üstü gruplar baskındır.
+
+```{r}
+#| label: tbl-capraz
+#| tbl-cap: "Sektörlere göre sendika üyeliği: sayılar ve satır yüzdeleri"
+capraz <- table(veri$sector, veri$union)               # çapraz frekans tablosu
+capraz_yuzde <- 100 * prop.table(capraz, margin = 1)  # margin = 1: SATIR yüzdeleri
+
+capraz_tablo <- data.frame(
+  Sektor      = unname(tr_etiket[rownames(capraz)]),
+  Uye_degil   = capraz[, "no"],
+  Uye         = capraz[, "yes"],
+  Toplam      = rowSums(capraz),                     # her sektörün toplamı
+  Uye_yuzdesi = capraz_yuzde[, "yes"]
+)
+knitr::kable(capraz_tablo, digits = 1, row.names = FALSE,
+             col.names = c("Sektör", "Üye değil (n)", "Sendika üyesi (n)",
+                           "Toplam (n)", "Sendika üyesi (%)"))
+```
+
+@tbl-capraz, @fig-sendika-sektor ile aynı bilgiyi sayılarla vermektedir. Her sektörde çalışanların çoğu sendika üyesi değildir. Üyelik oranı inşaatta en yüksektir ancak örneklem sayısı az olduğu için bu pek güvenilir değildir. 
+
+## Aykırı değerler
+
+Saatlik ücretteki aykırı değerler iki kuralla belirlenmiştir: Tukey kuralı ($Q_1 - 1.5 \times \text{ÇAG}$ altındaki ya da $Q_3 + 1.5 \times \text{ÇAG}$ üstündeki değerler) ve $z$ kuralı ($|z| > 3$).
+
+```{r}
+#| label: aykiri-sinirlar
+
+q1  <- unname(quantile(veri$wage, 0.25))   # 1. çeyreklik
+q3  <- unname(quantile(veri$wage, 0.75))   # 3. çeyreklik
+cag <- IQR(veri$wage)                       # ÇAG = Q3 - Q1
+alt_sinir <- q1 - 1.5 * cag
+ust_sinir <- q3 + 1.5 * cag
+
+tukey_aykiri <- which(veri$wage < alt_sinir | veri$wage > ust_sinir)
+
+# 2) z KURALI: z = (x - ortalama) / ss  ->  |z| > 3 ise aykırı
+
+z_ucret  <- scale(veri$wage)[, 1]
+z_aykiri <- which(abs(z_ucret) > 3)
+
+# Sonuçların özeti
+c(Q1 = q1, Q3 = q3, CAG = cag, alt_sinir = alt_sinir, ust_sinir = ust_sinir,
+  Tukey_aykiri_sayisi = length(tukey_aykiri), z_aykiri_sayisi = length(z_aykiri))
+```
+
+```{r}
+#| label: tbl-aykiri
+#| tbl-cap: "Tukey kuralına göre aykırı saatlik ücretler (büyükten küçüğe)"
+veri[tukey_aykiri, ] |>
+  mutate(
+    gozlem     = rownames(veri)[tukey_aykiri],   # 9. bölümdeki grafiklerdeki numara
+    z          = z_ucret[tukey_aykiri],
+    gender     = tr_etiket[as.character(gender)],
+    occupation = tr_etiket[as.character(occupation)],
+    sector     = tr_etiket[as.character(sector)]
+  ) |>
+  arrange(desc(wage)) |>                         # en yüksek ücret en üstte
+  select(gozlem, wage, z, education, experience, gender, occupation, sector) |>
+  knitr::kable(digits = 2, row.names = FALSE,
+               col.names = c("Gözlem no", "Ücret ($/saat)", "z", "Eğitim (yıl)",
+                             "Deneyim (yıl)", "Cinsiyet", "Meslek", "Sektör"))
+```
+
+Tukey kuralına göre üst sınır `r ust_sinir` $'dır ve bu sınırın üzerinde `r length(tukey_aykiri)` gözlem bulunmaktadır. @tbl-aykiri incelendiğinde aykırı ücretlerin neredeyse tamamının lise üstü eğitimli, çoğunlukla yönetici ve teknik meslekteki çalışanlara ait olduğu görülmektedir. Yani bunlar muhtemelen hata değil, gerçek ama nadir yüksek ücretlerdir. En uç değer (`r max(veri$wage)` $, z = `r round(max(z_ucret), 2)`) çok yüksek olsa da hatalı olduğuna dair bir kanıt yoktur. Bu nedenle aykırı değerler veriden çıkarılmamış; etkilerini azaltmak için ortanca ve ÇAG raporlanmış, testlerde parametrik olmayan karşılıklara da bakılmıştır. En uç gözlemin regresyona etkisi 9. bölümde ayrıca incelenmiştir.
+
+## Merkez ölçüsünün seçimi
+
+<!-- ✍ YORUM TASLAĞI (Claude yazdı; kendi cümlelerinle yeniden yaz, sonra bu notu sil.)
+Saatlik ücret sağa çarpık (çarpıklık = `r round(carpiklik(veri$wage), 2)`) ve çok sayıda yüksek aykırı değer içerdiği için ortalaması (`r round(mean(veri$wage), 2)` $) ortancasından (`r median(veri$wage)` $) belirgin biçimde büyüktür; ortalama, çalışanların çoğunu temsil etmeyen yüksek ücretlerden etkilenmektedir. Bu nedenle ücretin merkezini göstermek için ortanca ve yayılımını göstermek için ÇAG (`r IQR(veri$wage)` $) raporlanmıştır. Ortalama ise t-testi ve ANOVA gibi ortalamaya dayanan testlerle karşılaştırma yapabilmek için tablolarda ayrıca verilmiştir. Eğitim süresi gibi simetriğe yakın değişkenlerde ortalama ile ortanca birbirine yakın olduğundan ortalama kullanılabilir.
+Kendine sor: Kitap 7.1.6 ve 7.7'deki "Raporlama İlkeleri"ne göre çarpık bir değişkende hangi ikili (ortalama + SS mi, ortanca + ÇAG mı) verilmelidir?
+-->
+
+Saatlik ücret sağa çarpık (çarpıklık = `r round(carpiklik(veri$wage), 2)`) ve çok sayıda yüksek aykırı değer içerdiği için ortalaması (`r round(mean(veri$wage), 2)` $) ortancasından (`r median(veri$wage)` $) belirgin biçimde büyüktür; ortalama, çalışanların çoğunu temsil etmeyen yüksek ücretlerden etkilenmektedir. Bu nedenle ücretin merkezini göstermek için ortanca ve yayılımını göstermek için ÇAG (`r IQR(veri$wage)` $) raporlanmıştır. Ortalama ise t-testi ve ANOVA gibi ortalamaya dayanan testlerle karşılaştırma yapabilmek için tablolarda ayrıca verilmiştir. Eğitim süresi gibi simetriğe yakın değişkenlerde ortalama ile ortanca birbirine yakın olduğundan ortalama kullanılabilir.
+
+# Dağılım, Güven Aralığı ve Bootstrap
+
+<!-- Q-Q grafiği + histogram/normal eğri; ortalama için %95 GA (formül + t.test);
+     bir oran için GA; ortanca (vb.) için bootstrap GA (set.seed ile). -->
+
+```{r}
+#| label: guven-araligi
+set.seed(347)
+```
+
+# Hipotez Testleri
+
+## İki Grubun Karşılaştırılması
+
+<!-- Hipotezler; varsayımlar (shapiro.test, var.test / Q-Q); Welch t-testi;
+     Mann–Whitney U; Cohen's d; raporlama cümlesi. -->
+
+## Kategorik Değişkenler Arasındaki İlişki
+
+<!-- Çapraz tablo; chisq.test + beklenen frekanslar; gerekirse fisher.test;
+     Cramér's V; raporlama cümlesi. -->
+
+# Üç ya da Daha Fazla Grubun Karşılaştırılması
+
+<!-- ANOVA tablosu + eta kare; artık grafikleri, Shapiro–Wilk, Levene;
+     gerekirse Welch ANOVA; post-hoc (Tukey / Games–Howell);
+     Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. -->
+
+# Korelasyon ve Basit Doğrusal Regresyon
+
+<!-- Serpilme grafiği; Pearson + Spearman; lm() ve yorumu; confint();
+     plot(model) ile artık analizi; predict() ile güven ve kestirim aralığı;
+     aykırı/etkili gözlemler. -->
+
+# Sonuç
+
+<!-- Her araştırma sorusuna kısa cevap. Kısıtlar. -->
+
+1. **Soru 1:** ...
+2. **Soru 2:** ...
+3. **Soru 3:** ...
+
+**Kısıtlar:** ...
+
+## Grup İçi İş Bölümü {.unnumbered}
+
+| Üye | Yaptığı bölümler / katkısı |
+|-----|----------------------------|
+| Ad Soyad | ... |
+| Ad Soyad | ... |
+
+## Yapay Zekâ Kullanım Beyanı {.unnumbered}
+
+<!-- Birini seçin ve gerekiyorsa doldurun. -->
+
+- [ ] Bu çalışmada yapay zekâ aracı kullanılmamıştır.
+- [ ] Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: ...
+
+Yorumlar grup üyeleri tarafından yazılmıştır.
+
+## Oturum Bilgisi {.unnumbered}
+
+```{r}
+#| label: oturum
+#| code-fold: true
+sessionInfo()
+```

@@ -53,20 +53,33 @@ Bu çalışmada `CPS1985` verisi kullanılmıştır. Veri `r nrow(veri)` gözlem
 
 | Değişken | Anlamı | Birim | Tür              |
 |----------|--------|-------|------------------|
-| `...`    | ...    | ...   | Sayısal / Faktör |
-
+| `wage`    | Saatlik Ücret | USD($) | Sayısal / Faktör |
+|`education`| Eğitim yılı | Yıl(zaman)| Sayısal |
+|`experience`| İş Deneyimi | Yıl(zaman) | Sayısal |
+|`age`| Yaş | Yıl(zaman) | Sayısal |
+|`gender`| Cinsiyet |  | Kategorik/String |
+|`union`| Sendika Üyeliği |
+|`married`| Medeni Durumu |
+|`sector`| Sektörü |
+|`occupation`| Meslek |
+|`education_level`| Eğitim Düzeyi |
 : Kullanılan değişkenler
+
+(Şuanlık yarım bıraktım ve türleri falan üstün körü yaptım ayrıntılı yapacağım)
 
 **Araştırma soruları**
 
-1.  ...
-2.  ...
-3.  ...
+1.  Evli olan ve evli olmayan kadınların saatlik ücretleri farklı mı? (t testi / mann whitney)
+2.  Sendika üyeliği ile sektör arasında ilişki var mı? (ki kare)
+3.  Sektörlere göre saatlik ücret farklı mı? (anova / kruskal wallis)
+4.  Eğitim yılı arttıkça saatlik ücret artıyor mu? (korelasyon ve regresyon)
 
 # Veri Hazırlama
 
 <!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,
      faktör dönüşümleri, türetilen değişken(ler), eksik veri kararı ve gerekçesi. -->
+
+Analiz öncesinde `hazirlik.R` betiği aracılığıyla `AER` paketindeki `CPS1985` veri seti yüklenmiştir. Toplam `r nrow(ham_veri)` gözlem ve `r ncol(ham_veri)` değişkenden oluşan ham veride, araştırma sorularımız kapsamında yer almadıkları için `ethnicity` ve `region` değişkenleri `select()` ile çıkarılmış; kalan 9 değişken orijinal adları ve faktör düzeyleriyle korunmuştur. Ayrıca ödev yönergesi doğrultusunda sayısal `education` (eğitim yılı) değişkeninden `mutate()` ve `case_when()` kullanılarak üç düzeyli sıralı bir faktör olan `education_level` (*Below High School*, *High School*, *Some College*) türetilmiştir.
 
 ```{r}
 #| label: eksik-degerler
@@ -74,10 +87,14 @@ Bu çalışmada `CPS1985` verisi kullanılmıştır. Veri `r nrow(veri)` gözlem
 colSums(is.na(ham_veri))
 ```
 
+Ham veri setindeki tüm değişkenler incelendiğinde toplam eksik değer sayısının `r sum(is.na(ham_veri))` olduğu görülmektedir. Veride herhangi bir kayıp gözlem bulunmadığından gözlem silme veya değer atama işlemi uygulanmamış, `r nrow(veri)` gözlemin tamamı analize dahil edilmiştir.
+
 ```{r}
 #| label: hazir-veri
 glimpse(veri)
 ```
+
+Veri hazırlama adımları tamamlandıktan sonra elde edilen `veri` tablosu `r nrow(veri)` gözlem ve `r ncol(veri)` değişkenden oluşmaktadır. Değişken türleri kontrol edildiğinde `wage`, `education`, `experience` ve `age` değişkenlerinin sayısal (`dbl`), `education_level` değişkeninin sıralı faktör (`ord`), diğer kategorik değişkenlerin ise orijinal etiketlerini koruyan faktör (`fct`) yapısında olduğu doğrulanmıştır.
 
 # Kendi Fonksiyonumuz
 
@@ -154,6 +171,145 @@ set.seed(347)
      gerekirse Welch ANOVA; post-hoc (Tukey / Games–Howell);
      Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. -->
 ```
+
+Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (`wage`) çalıştıkları sektöre (`sector`: *manufacturing*, *construction*, *other*) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir
+
+```{r}
+#| label: tbl-sektor-ozet
+#| tbl-cap: "Sektörlere göre saatlik ücret betimsel istatistikleri"
+veri |>
+  group_by(Sektör = sector) |>
+  summarise(
+    n = n(),
+    Ortalama = mean(wage),
+    SS = sd(wage),
+    Ortanca = median(wage),
+    IQR = IQR(wage),
+    .groups = "drop"
+  ) |>
+  knitr::kable(digits = 2)
+```
+
+#### Hipotez ve Tek Yönlü ANOVA
+
+* $H_0: \mu_{\text{manufacturing}} = \mu_{\text{construction}} = \mu_{\text{other}}$ (Sektörlere göre ortalama saatlik ücretler eşittir.)
+* $H_1:$ En az bir sektörün ortalama saatlik ücreti diğerlerinden farklıdır.
+
+```{r}
+#| label: anova-sektor
+anova_model <- aov(wage ~ sector, data = veri)
+anova_tablo <- summary(anova_model)[[1]]
+anova_tablo
+
+# Etki büyüklüğü: Eta kare (SKG / SKT)
+eta_kare <- anova_tablo[["Sum Sq"]][1] / sum(anova_tablo[["Sum Sq"]])
+sd_grup  <- anova_tablo[["Df"]][1]
+sd_artik <- anova_tablo[["Df"]][2]
+f_anova  <- anova_tablo[["F value"]][1]
+p_anova  <- anova_tablo[["Pr(>F)"]][1]
+```
+
+**Yorum:** Tek yönlü ANOVA sonucuna göre $F(`r sd_grup`, `r sd_artik`) = `r round(f_anova, 2)`$, $p = `r round(p_anova, 4)`$ ve etki büyüklüğü $\eta^2 = `r round(eta_kare, 3)`$ olarak bulunmuştur. *(Buraya $p$ değerini $\alpha = 0.05$ anlamlılık düzeyi ile karşılaştırarak $H_0$ hipotezine ilişkin kararınızı ve $\eta^2$ değerinin etki büyüklüğü açısından yorumunu kendi cümlelerinizle yazınız.)*
+
+#### Varsayım Kontrolleri ve Welch ANOVA
+
+```{r}
+#| label: fig-anova-artik
+#| fig-cap: "Sektörlere göre saatlik ücret ANOVA modeli artık grafikleri"
+par(mfrow = c(2, 2))
+plot(anova_model)
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#| label: anova-varsayimlar
+# Artıkların normalliği: Shapiro-Wilk testi
+shapiro_anova <- shapiro.test(residuals(anova_model))
+shapiro_anova
+
+# Varyans homojenliği: Levene testi
+levene_anova <- car::leveneTest(wage ~ sector, data = veri)
+levene_anova
+
+# Varyansların homojen olmaması durumuna karşı Welch ANOVA
+welch_anova <- oneway.test(wage ~ sector, data = veri, var.equal = FALSE)
+welch_anova
+```
+
+**Yorum:** @fig-anova-artik incelendiğinde ve varsayım testlerine bakıldığında, artıkların normalliği için Shapiro–Wilk testi $W = `r round(shapiro_anova$statistic, 3)`$ ($p = `r signif(shapiro_anova$p.value, 3)`$), varyans homojenliği için Levene testi $F = `r round(levene_anova[["F value"]][1], 2)`$ ($p = `r round(levene_anova[["Pr(>F)"]][1], 4)`$) sonuçlarını vermiştir. Varyans eşitliği varsayımı gevşetilerek uygulanan Welch ANOVA sonucunda ise $F = `r round(welch_anova$statistic, 2)`$, $p = `r round(welch_anova$p.value, 4)`$ elde edilmiştir. *(Buraya normallik ve varyans homojenliği varsayımlarının sağlanıp sağlanmadığını ve Welch ANOVA sonucunun klasik ANOVA ile tutarlılığını kendi cümlelerinizle ekleyiniz.)*
+
+#### Post-Hoc Çoklu Karşılaştırmalar (Tukey HSD ve Games–Howell)
+
+```{r}
+#| label: anova-posthoc
+# Varyans eşitliği varsayımı altında Tukey HSD
+tukey_sektor <- TukeyHSD(anova_model)
+tukey_sektor
+
+# Varyans heterojenliği durumuna uygun Games-Howell testi
+gh_sektor <- rstatix::games_howell_test(veri, wage ~ sector)
+knitr::kable(gh_sektor, digits = 3, caption = "Sektörlere göre Games–Howell ikili karşılaştırma sonuçları")
+```
+
+**Yorum:** *(ANOVA sonucu anlamlı değilse ikili farkların istatistiksel olarak anlamlı çıkmadığını; anlamlıysa Tukey HSD ve Games–Howell tablolarındaki düzeltilmiş $p$ değerlerine göre hangi sektör çiftlerinin farklılaştığını kendi cümlelerinizle açıklayınız.)*
+
+#### Parametrik Olmayan Alternatif: Kruskal–Wallis ve Dunn Testi
+
+```{r}
+#| label: kruskal-sektor
+# Kruskal-Wallis testi
+kw_sektor <- kruskal.test(wage ~ sector, data = veri)
+kw_sektor
+
+# İkili sıra karşılaştırmaları için Holm düzeltmeli Dunn testi
+dunn_sektor <- rstatix::dunn_test(veri, wage ~ sector, p.adjust.method = "holm")
+knitr::kable(dunn_sektor, digits = 3, caption = "Sektörlere göre Holm düzeltmeli Dunn testi sonuçları")
+```
+
+**Yorum:** Saatlik ücret değişkeninin sağa çarpık yapısı ve artıklardaki normallik sapması nedeniyle parametrik olmayan Kruskal–Wallis testi uygulanmış ve $\chi^2(`r kw_sektor$parameter`) = `r round(kw_sektor$statistic, 2)`$, $p = `r round(kw_sektor$p.value, 4)`$ bulunmuştur. *(Buraya parametrik olmayan Kruskal–Wallis ve Dunn testi sonuçlarının parametrik ANOVA ve Welch ANOVA bulgularıyla aynı sonuca ulaşıp ulaşmadığını kendi cümlelerinizle yazınız.)*
+
+#### Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği
+
+```{r}
+#| label: fig-sektor-ga
+#| fig-cap: "Sektörlere göre saatlik ücret dağılımı, grup ortalamaları ve %95 güven aralıkları"
+sektor_ozet_ga <- veri |>
+  group_by(sector) |>
+  summarise(
+    n = n(),
+    ortalama = mean(wage),
+    ss = sd(wage),
+    sh = ss / sqrt(n),
+    alt = ortalama - qt(0.975, df = n - 1) * sh,
+    ust = ortalama + qt(0.975, df = n - 1) * sh,
+    .groups = "drop"
+  )
+
+ggplot() +
+  geom_jitter(
+    data = veri,
+    aes(x = sector, y = wage, colour = sector),
+    width = 0.15, alpha = 0.35
+  ) +
+  geom_errorbar(
+    data = sektor_ozet_ga,
+    aes(x = sector, ymin = alt, ymax = ust),
+    width = 0.15, linewidth = 0.8, colour = "black"
+  ) +
+  geom_point(
+    data = sektor_ozet_ga,
+    aes(x = sector, y = ortalama),
+    size = 3, colour = "black"
+  ) +
+  labs(
+    x = "Sektör",
+    y = "Saatlik Ücret ($)",
+    subtitle = "Siyah noktalar grup ortalamalarını, hata çubukları %95 güven aralıklarını göstermektedir"
+  ) +
+  theme(legend.position = "none")
+```
+
+**Yorum:** @fig-sektor-ga incelendiğinde üç sektörün örneklem ortalamaları ve %95 güven aralıkları görülmektedir. *(Buraya grafikte hangi sektörün güven aralığının gözlem sayısı nedeniyle daha geniş olduğunu ve güven aralıklarının birbiriyle örtüşme durumunu 1–2 cümleyle yorumlayınız.)*
 
 # Korelasyon ve Basit Doğrusal Regresyon
 
