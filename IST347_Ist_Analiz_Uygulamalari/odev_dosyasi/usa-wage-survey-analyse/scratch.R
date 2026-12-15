@@ -1,9 +1,4 @@
 # Bu R dosyasını sketchbook gibi karalamalık kullanıcam junk kodlar burada olur
 
-install.packages("AER")
-library(AER)
+source("hazirlik.R")
 
-data("CPS1985",package = "AER")
-ham_veri <- CPS1985
-
-summary(ham_veri)
