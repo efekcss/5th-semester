@@ -3,9 +3,6 @@ title: "BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık"
 subtitle: "İST347 Dönem Ödevi — Grup 14"
 author:
   - "Hasan Efe Kocasu (2240329066)"
-  - "Ali İhsan Kıyak (2240329016)"
-  - "Adem Yağbasan (2240329043)"
-  - "Erenalp Doğan (2240329019)"
 date: today
 date-format: "D MMMM YYYY"
 lang: tr
@@ -53,19 +50,19 @@ Bu çalışmada `CPS1985` verisi kullanılmıştır. Veri `r nrow(veri)` gözlem
 
 | Değişken | Anlamı | Birim | Tür              |
 |----------|--------|-------|------------------|
-| `wage`    | Saatlik Ücret | USD($) | Sayısal / Faktör |
+| `wage`    | Saatlik Ücret | USD($) | Sayısal |
 |`education`| Eğitim yılı | Yıl(zaman)| Sayısal |
 |`experience`| İş Deneyimi | Yıl(zaman) | Sayısal |
 |`age`| Yaş | Yıl(zaman) | Sayısal |
-|`gender`| Cinsiyet |  | Kategorik/String |
-|`union`| Sendika Üyeliği |
-|`married`| Medeni Durumu |
-|`sector`| Sektörü |
-|`occupation`| Meslek |
-|`education_level`| Eğitim Düzeyi |
+|`gender`| Cinsiyet | male/female | Faktör |
+|`union`| Sendika Üyeliği | yes/no | Faktör  |
+|`married`| Medeni Durumu | yes/no | Faktör |
+|`sector`| Sektörü | Manufacturing/Construction/other| Faktör |
+|`occupation`| Meslek | worker/  | Faktör |
+|`education_level`| Eğitim Düzeyi | Below High School/High School/Some College | Ordinal |
 : Kullanılan değişkenler
 
-(Şuanlık yarım bıraktım ve türleri falan üstün körü yaptım ayrıntılı yapacağım)
+`occupation` değişkeninin kategorilerini tamamla
 
 **Araştırma soruları**
 
@@ -172,7 +169,7 @@ set.seed(347)
      Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. -->
 ```
 
-Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (`wage`) çalıştıkları sektöre (`sector`: *manufacturing*, *construction*, *other*) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir
+Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (`wage`) çalıştıkları sektöre (`sector`: *manufacturing*, *construction*, *other*) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir. Analizde öncelikle betimsel istatistikler sunulmuş, ardından varsayım testleri uygulanarak uygun hipotez testine karar verilmiştir.
 
 ```{r}
 #| label: tbl-sektor-ozet
@@ -190,32 +187,18 @@ veri |>
   knitr::kable(digits = 2)
 ```
 
-#### Hipotez ve Tek Yönlü ANOVA
+## Varsayım Kontrolleri
 
 * $H_0: \mu_{\text{manufacturing}} = \mu_{\text{construction}} = \mu_{\text{other}}$ (Sektörlere göre ortalama saatlik ücretler eşittir.)
 * $H_1:$ En az bir sektörün ortalama saatlik ücreti diğerlerinden farklıdır.
 
-```{r}
-#| label: anova-sektor
-anova_model <- aov(wage ~ sector, data = veri)
-anova_tablo <- summary(anova_model)[[1]]
-anova_tablo
-
-# Etki büyüklüğü: Eta kare (SKG / SKT)
-eta_kare <- anova_tablo[["Sum Sq"]][1] / sum(anova_tablo[["Sum Sq"]])
-sd_grup  <- anova_tablo[["Df"]][1]
-sd_artik <- anova_tablo[["Df"]][2]
-f_anova  <- anova_tablo[["F value"]][1]
-p_anova  <- anova_tablo[["Pr(>F)"]][1]
-```
-
-**Yorum:** Tek yönlü ANOVA sonucuna göre $F(`r sd_grup`, `r sd_artik`) = `r round(f_anova, 2)`$, $p = `r round(p_anova, 4)`$ ve etki büyüklüğü $\eta^2 = `r round(eta_kare, 3)`$ olarak bulunmuştur. *(Buraya $p$ değerini $\alpha = 0.05$ anlamlılık düzeyi ile karşılaştırarak $H_0$ hipotezine ilişkin kararınızı ve $\eta^2$ değerinin etki büyüklüğü açısından yorumunu kendi cümlelerinizle yazınız.)*
-
-#### Varsayım Kontrolleri ve Welch ANOVA
+Parametrik tek yönlü ANOVA'nın uygulanabilmesi için model artıklarının normal dağılması ve grup varyanslarının homojen olması gerekir. Bu çalışmada saatlik ücret değişkeninin orijinal ölçeğini korumak amacıyla logaritmik dönüşüm yapılmamasına karar verilmiş ve varsayımlar ham `wage` değerleri üzerinden sınanmıştır.
 
 ```{r}
 #| label: fig-anova-artik
-#| fig-cap: "Sektörlere göre saatlik ücret ANOVA modeli artık grafikleri"
+#| fig-cap: "Sektörlere göre saatlik ücret modeli artık tanı grafikleri"
+anova_model <- aov(wage ~ sector, data = veri)
+
 par(mfrow = c(2, 2))
 plot(anova_model)
 par(mfrow = c(1, 1))
@@ -223,52 +206,58 @@ par(mfrow = c(1, 1))
 
 ```{r}
 #| label: anova-varsayimlar
-# Artıkların normalliği: Shapiro-Wilk testi
+# 1) Artıkların normalliği: Shapiro-Wilk testi
 shapiro_anova <- shapiro.test(residuals(anova_model))
 shapiro_anova
 
-# Varyans homojenliği: Levene testi
+# 2) Varyans homojenliği: Levene testi
 levene_anova <- car::leveneTest(wage ~ sector, data = veri)
 levene_anova
-
-# Varyansların homojen olmaması durumuna karşı Welch ANOVA
-welch_anova <- oneway.test(wage ~ sector, data = veri, var.equal = FALSE)
-welch_anova
 ```
 
-**Yorum:** @fig-anova-artik incelendiğinde ve varsayım testlerine bakıldığında, artıkların normalliği için Shapiro–Wilk testi $W = `r round(shapiro_anova$statistic, 3)`$ ($p = `r signif(shapiro_anova$p.value, 3)`$), varyans homojenliği için Levene testi $F = `r round(levene_anova[["F value"]][1], 2)`$ ($p = `r round(levene_anova[["Pr(>F)"]][1], 4)`$) sonuçlarını vermiştir. Varyans eşitliği varsayımı gevşetilerek uygulanan Welch ANOVA sonucunda ise $F = `r round(welch_anova$statistic, 2)`$, $p = `r round(welch_anova$p.value, 4)`$ elde edilmiştir. *(Buraya normallik ve varyans homojenliği varsayımlarının sağlanıp sağlanmadığını ve Welch ANOVA sonucunun klasik ANOVA ile tutarlılığını kendi cümlelerinizle ekleyiniz.)*
+**Varsayım Değerlendirmesi ve Karar:** @fig-anova-artik üzerindeki Normal Q-Q grafiğinde sağ kuyrukta belirgin sapmalar görülmekte olup Shapiro–Wilk testi de artıkların normal dağılmadığını doğrulamaktadır ($W = `r round(shapiro_anova$statistic, 3)`$, $p = `r signif(shapiro_anova$p.value, 3)`$). Varyans homojenliği için uygulanan Levene testinde ise $F = `r round(levene_anova[["F value"]][1], 2)`$ ($p = `r round(levene_anova[["Pr(>F)"]][1], 4)`$) elde edilmiştir. Log dönüşümü uygulanmadığı ve normallik varsayımı sağlanmadığı için karar akışı doğrultusunda **esas analiz olarak parametrik olmayan Kruskal–Wallis testi** seçilmiş; yönerge gereği parametrik sonuçlarla karşılaştırma yapmak üzere **Welch ANOVA ve tek yönlü ANOVA ($\eta^2$)** ayrıca raporlanmıştır.
 
-#### Post-Hoc Çoklu Karşılaştırmalar (Tukey HSD ve Games–Howell)
-
-```{r}
-#| label: anova-posthoc
-# Varyans eşitliği varsayımı altında Tukey HSD
-tukey_sektor <- TukeyHSD(anova_model)
-tukey_sektor
-
-# Varyans heterojenliği durumuna uygun Games-Howell testi
-gh_sektor <- rstatix::games_howell_test(veri, wage ~ sector)
-knitr::kable(gh_sektor, digits = 3, caption = "Sektörlere göre Games–Howell ikili karşılaştırma sonuçları")
-```
-
-**Yorum:** *(ANOVA sonucu anlamlı değilse ikili farkların istatistiksel olarak anlamlı çıkmadığını; anlamlıysa Tukey HSD ve Games–Howell tablolarındaki düzeltilmiş $p$ değerlerine göre hangi sektör çiftlerinin farklılaştığını kendi cümlelerinizle açıklayınız.)*
-
-#### Parametrik Olmayan Alternatif: Kruskal–Wallis ve Dunn Testi
+## Kruskal–Wallis Testi (Parametrik Olmayan)
 
 ```{r}
 #| label: kruskal-sektor
-# Kruskal-Wallis testi
 kw_sektor <- kruskal.test(wage ~ sector, data = veri)
 kw_sektor
-
-# İkili sıra karşılaştırmaları için Holm düzeltmeli Dunn testi
-dunn_sektor <- rstatix::dunn_test(veri, wage ~ sector, p.adjust.method = "holm")
-knitr::kable(dunn_sektor, digits = 3, caption = "Sektörlere göre Holm düzeltmeli Dunn testi sonuçları")
 ```
 
-**Yorum:** Saatlik ücret değişkeninin sağa çarpık yapısı ve artıklardaki normallik sapması nedeniyle parametrik olmayan Kruskal–Wallis testi uygulanmış ve $\chi^2(`r kw_sektor$parameter`) = `r round(kw_sektor$statistic, 2)`$, $p = `r round(kw_sektor$p.value, 4)`$ bulunmuştur. *(Buraya parametrik olmayan Kruskal–Wallis ve Dunn testi sonuçlarının parametrik ANOVA ve Welch ANOVA bulgularıyla aynı sonuca ulaşıp ulaşmadığını kendi cümlelerinizle yazınız.)*
+**Yorum:** Normallik varsayımının sağlanmaması nedeniyle uygulanan Kruskal–Wallis testi sonucunda $\chi^2(`r kw_sektor$parameter`) = `r round(kw_sektor$statistic, 2)`$, $p = `r round(kw_sektor$p.value, 4)`$ bulunmuştur. $p > 0.05$ olduğundan $H_0$ hipotezi reddedilememiştir; sektörler arasında saatlik ücret açısından istatistiksel olarak anlamlı bir fark yoktur. Ana hipotez testi anlamlı çıkmadığı için post-hoc (Dunn) çoklu karşılaştırma testine geçilmemiştir.
 
-#### Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği
+## Parametrik Karşılaştırma: Welch ANOVA ve Tek Yönlü ANOVA
+
+```{r}
+#| label: welch-ve-anova
+# Varyans eşitliği varsayımına dayanmayan Welch ANOVA
+welch_anova <- oneway.test(wage ~ sector, data = veri, var.equal = FALSE)
+welch_anova
+
+# Etki büyüklüğü (eta kare) ve klasik ANOVA tablosu
+anova_tablo <- summary(anova_model)[[1]]
+eta_kare <- anova_tablo[["Sum Sq"]][1] / sum(anova_tablo[["Sum Sq"]])
+sd_grup  <- anova_tablo[["Df"]][1]
+sd_artik <- anova_tablo[["Df"]][2]
+f_anova  <- anova_tablo[["F value"]][1]
+p_anova  <- anova_tablo[["Pr(>F)"]][1]
+```
+
+```{r}
+#| label: tbl-anova-sektor
+#| tbl-cap: "Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyüklüğü tablosu"
+options(knitr.kable.NA = "")
+knitr::kable(
+  anova_tablo,
+  digits = c(0, 2, 2, 2, 4),
+  col.names = c("Serbestlik Derecesi (sd)", "Kareler Toplamı", "Kareler Ortalaması", "F Değeri", "p-değeri")
+)
+```
+
+**Yorum:** Parametrik olmayan bulguyu desteklemek amacıyla uygulanan Welch ANOVA ($F = `r round(welch_anova$statistic, 2)`$, $p = `r round(welch_anova$p.value, 4)`$) ve klasik tek yönlü ANOVA ($F(`r sd_grup`, `r sd_artik`) = `r round(f_anova, 2)`$, $p = `r round(p_anova, 4)`$, $\eta^2 = `r round(eta_kare, 3)`$) sonuçları da Kruskal–Wallis testiyle tamamen tutarlıdır. Hesaplanan $\eta^2 = `r round(eta_kare, 3)`$ değeri, saatlik ücretteki toplam değişkenliğin yalnızca %`r round(eta_kare * 100, 1)`'inin sektör farkıyla açıklandığını ve etki büyüklüğünün ihmal edilebilir düzeyde olduğunu göstermektedir. Parametrik testler de anlamlı çıkmadığından ($p > 0.05$) post-hoc karşılaştırmalar yapılmamıştır.
+
+## Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği
 
 ```{r}
 #| label: fig-sektor-ga

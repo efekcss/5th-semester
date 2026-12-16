@@ -2,3 +2,5 @@
 
 source("hazirlik.R")
 
+anova_model <- aov(wage ~ sector, data = veri)
+summary(anova_model)
