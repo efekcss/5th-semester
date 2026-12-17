@@ -1,0 +1,568 @@
+---
+title: "BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık"
+subtitle: "İST347 Dönem Ödevi — Grup NN"
+author:
+  - "Adem Yağbasan (2240329043)"
+  - "Ad Soyad (Öğrenci No)"
+date: today
+date-format: "D MMMM YYYY"
+lang: tr
+format:
+  html:
+    toc: true
+    toc-depth: 2
+    number-sections: true
+    embed-resources: true
+    code-fold: show
+    code-tools: true
+    theme: cosmo
+execute:
+  warning: false
+  message: false
+---
+
+```{r}
+#| label: kurulum
+#| include: false
+source("hazirlik.R")   # Veri yükleme ve hazırlama (rapor ve sunum ortak)
+library(plotly)
+library(patchwork)
+knitr::opts_chunk$set(fig.align = "center", out.width = "85%")
+```
+
+```{=html}
+<!--
+YÖNERGE NOTLARI
+- Başlıkları DEĞİŞTİRMEYİN; altlarını doldurun. Yorum etiketi
+  ile yazılmış açıklamaları tamamladıkça silebilirsiniz.
+- Her çıktının altına 1–2 cümlelik YORUM yazın. Yorumsuz çıktı puan almaz.
+- Metindeki sayıları elle değil, SATIR İÇİ KOD ile yazın.
+- Sık sık Render edin!
+-->
+```
+
+# Giriş ve Araştırma Soruları
+
+<!-- Verinin kaynağı, birimi, gözlem ve değişken sayısı. Sayılar satır içi kodla. -->
+
+Bu çalışmada ... verisi kullanılmıştır. Veri `r nrow(veri)` gözlem ve `r ncol(veri)` değişkenden oluşmaktadır.
+
+<!-- Kullanılan değişkenlerin tablosu: ad, anlam, birim, tür -->
+
+| Değişken | Anlamı | Birim | Tür              |
+|----------|--------|-------|------------------|
+| `...`    | ...    | ...   | Sayısal / Faktör |
+
+: Kullanılan değişkenler
+
+**Araştırma soruları**
+
+1.  Evli olan ve evli olmayan kadınların saatlik ücretleri farklı mıdır?
+2.  Sendika üyeliği ile çalışılan sektör arasında bir ilişki var mıdır?
+3.  Sektörlere göre saatlik ücret farklı mıdır?
+4.  Eğitim yılı arttıkça saatlik ücret artar mı?
+
+# Veri Hazırlama
+
+```{=html}
+<!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,
+     faktör dönüşümleri, türetilen değişken(ler), eksik veri kararı ve gerekçesi. -->
+```
+
+```{r}
+#| label: eksik-degerler
+# Eksik değerlerin sayısı (ham veride)
+colSums(is.na(ham_veri))
+```
+
+```{r}
+#| label: hazir-veri
+glimpse(veri)
+```
+
+# Kendi Fonksiyonumuz
+
+Raporda kullanılan hipotez testlerinin sonuçlarını elle yazmak yerine `test_raporu()` fonksiyonu yazılmıştır. Fonksiyon bir test sonucundan test istatistiğini, serbestlik derecesini, p değerini ve güven aralığını alarak tek satırlık bir raporlama metni oluşturur; test çıktısında bulunmayan öğeleri atlar. Etki büyüklüğü ayrıca hesaplanıp fonksiyona verilir. Test sonucu dışında bir nesne verildiğinde `stop()` ile hata mesajı verir.
+
+```{r}
+#| label: fonksiyon
+#bir testin sonucunu tek cümleyle raporlayan fonksiyon
+
+test_raporu <- function(test, etki = NULL, etki_ad = NULL, basamak = 2) {
+  # 1) Hata kontrolleri
+  if (!inherits(test, "htest")) {
+    stop("'test' bir hipotez testi sonucu olmalıdır (t.test, chisq.test, cor.test vb.).")
+  }
+  if (!is.null(etki) && (!is.numeric(etki) || length(etki) != 1)) {
+    stop("'etki' tek bir sayı olmalıdır (ör. Cohen'in d'si).")
+  }
+  if (!is.null(etki) && is.null(etki_ad)) {
+    stop("'etki' verildiğinde 'etki_ad' da verilmelidir (ör. \"d\" ya da \"V\").")
+  }
+
+  yaz <- function(x) formatC(x, format = "f", digits = basamak)
+  parcalar <- c()
+
+  # 2) Korelasyon katsayısı (varsa)
+  if (length(test$estimate) == 1 && names(test$estimate) %in% c("cor", "rho")) {
+    k_ad <- if (names(test$estimate) == "cor") "r" else "rho"
+    parcalar <- c(parcalar, paste0(k_ad, " = ", yaz(test$estimate)))
+  }
+
+  # 3) Test istatistiği ve sd (varsa)
+  if (!is.null(test$statistic)) {
+    ist_ad <- names(test$statistic)
+    if (grepl("chi-squared|X-squared", ist_ad)) ist_ad <- "X2"
+    if (!is.null(test$parameter)) {
+      sd <- round(test$parameter, 2)
+      ist_ad <- paste0(ist_ad, "(", paste(sd, collapse = ", "), ")")
+    }
+    parcalar <- c(parcalar, paste0(ist_ad, " = ", yaz(test$statistic)))
+  }
+
+  # 4) p değeri (her testte var)
+  p <- test$p.value
+  parcalar <- c(parcalar, if (p < 0.001) "p < .001" else paste0("p = ", formatC(p, format = "f", digits = 3)))
+
+  # 5) Güven aralığı (varsa)
+  if (!is.null(test$conf.int)) {
+    duzey <- round(100 * attr(test$conf.int, "conf.level"))
+    parcalar <- c(parcalar, paste0("%", duzey, " GA [", yaz(test$conf.int[1]), ", ", yaz(test$conf.int[2]), "]"))
+  }
+
+  # 6) Etki büyüklüğü (verildiyse)
+  if (!is.null(etki)) {
+    parcalar <- c(parcalar, paste0(etki_ad, " = ", yaz(etki)))
+  }
+
+  paste(parcalar, collapse = ", ")
+}
+
+```
+
+```{r}
+#| label: fonksiyon-hata-ornegi
+#| error: true
+test_raporu(veri)
+```
+
+# Keşifsel Veri Analizi ve Görselleştirme
+
+```{=html}
+<!-- En az 4 ggplot (dağılım, grup karşılaştırması, ilişki, kategorik) + en az 1 plotly.
+     Her grafik: label fig-..., fig-cap, Türkçe eksen adları + birim, altında yorum. -->
+```
+
+```{r}
+#| label: fig-dagilim
+#| fig-cap: "... değişkeninin dağılımı"
+# ggplot(veri, aes(...)) + geom_histogram(...) + labs(x = "...", y = "...")
+```
+
+@fig-dagilim ... göstermektedir.
+
+# Betimsel İstatistikler
+
+```{=html}
+<!-- Sayısal değişkenler tablosu; gruplara göre özet tablo (knitr::kable, başlıklı);
+     frekans/yüzde tabloları; aykırı değerler; ortalama mı ortanca mı? -->
+```
+
+```{r}
+#| label: tbl-ozet
+#| tbl-cap: "Gruplara göre ... özeti"
+# veri |> group_by(...) |> summarise(...) |> knitr::kable(digits = 2)
+```
+
+# Dağılım, Güven Aralığı ve Bootstrap
+
+Bu bölümde saatlik ücretin dağılımı normal dağılıma uygunluk açısından incelenmiş, ardından ortalama ve ortanca saatlik ücret ile sendika üyesi çalışanların oranı için %95 güven aralıkları kurulmuştur.
+
+```{r}
+#| label: fig-dagilim-normallik
+#| fig-cap: "Saatlik ücretin (üst) ve log-saatlik ücretin (alt) histogram ve normal Q-Q grafikleri"
+#| fig-height: 7
+
+p1 <- ggplot(veri, aes(x = wage)) +
+  geom_histogram(aes(y = after_stat(density)), bins = 25, fill = "grey75", colour = "white") +
+  stat_function(fun = dnorm, colour = "#D55E00", linewidth = 1,
+                args = list(mean = mean(veri$wage), sd = sd(veri$wage))) +
+  labs(title = "Saatlik Ücret Dağılımı", x = "Saatlik ücret ($)", y = "Yoğunluk")
+
+p2 <- ggplot(veri, aes(sample = wage)) +
+  geom_qq(alpha = 0.5) +
+  geom_qq_line(colour = "#D55E00", linewidth = 0.8) +
+  labs(title = "Saatlik Ücret Q-Q Grafiği", x = "Kuramsal nicelikler", y = "Örneklem nicelikleri")
+
+p3 <- ggplot(veri, aes(x = log(wage))) +
+  geom_histogram(aes(y = after_stat(density)), bins = 25, fill = "grey75", colour = "white") +
+  stat_function(fun = dnorm, colour = "#0072B2", linewidth = 1,
+                args = list(mean = mean(log(veri$wage)), sd = sd(log(veri$wage)))) +
+  labs(title = "Log(Saatlik Ücret) Dağılımı", x = "log(Saatlik ücret)", y = "Yoğunluk")
+
+p4 <- ggplot(veri, aes(sample = log(wage))) +
+  geom_qq(alpha = 0.5) +
+  geom_qq_line(colour = "#0072B2", linewidth = 0.8) +
+  labs(title = "Log(Saatlik Ücret) Q-Q Grafiği", x = "Kuramsal nicelikler", y = "Örneklem nicelikleri")
+
+(p1 + p2) / (p3 + p4)
+```
+
+
+@fig-dagilim-normallik incelendiğinde saatlik ücret değişkeninin histogramına baktığımızda normal dağılıma uymadığı ve sağa çarpık olduğunu gözlemliyoruz. Q-Q grafiğine bakarsak da kuramsal doğruya yakın gitmesine karşın iki uç kısımda da yukarıya doğru bir sapma gözlemlenmekte. Bu sağa çarpıklığı ve doğrudan sapmayı gidermek için de logaritmik dönüşüm uygulanabilir. Alttaki grafiklerde de görüldüğü üzere normalliğe yaklaşılmış ve Q-Q grafiğindeki noktalar da normal kuramsal doğruya daha iyi bir şekilde oturmuştur. Ancak raporumuzun devamında dönüşüm uygulamak yerine ham ücret üzerinde hem Welch t-testi hem de parametrik olmayan Mann–Whitney testi birlikte uygulanmıştır.
+
+```{r}
+#| label: guven-araligi
+set.seed(347)
+
+# 1) Ortalama saatlik ücret için %95 GA: Formül ve t.test() karşılaştırması
+ucret <- veri$wage
+n_ucret <- length(ucret)
+ort_ucret <- mean(ucret)
+sh_ucret <- sd(ucret) / sqrt(n_ucret)
+t_kritik <- qt(0.975, df = n_ucret - 1)
+
+ga_formul <- c(
+  alt = ort_ucret - t_kritik * sh_ucret,
+  ust = ort_ucret + t_kritik * sh_ucret
+)
+ga_ttest <- t.test(ucret)$conf.int
+
+ga_formul
+ga_ttest
+
+# 2) Bir oran için %95 GA: Sendika üyesi çalışanların oranı
+sendikali_sayi <- sum(veri$union == "yes")
+toplam_kisi <- nrow(veri)
+oran_test <- prop.test(sendikali_sayi, toplam_kisi)
+oran_test
+
+# 3) Ortanca saatlik ücret için Bootstrap %95 GA (10.000 tekrar)
+boot_ortanca <- replicate(10000, median(sample(ucret, replace = TRUE)))
+ortanca_ucret <- median(ucret)
+ga_boot <- quantile(boot_ortanca, c(0.025, 0.975))
+
+ortanca_ucret
+ga_boot
+
+```
+
+Örneklemdeki çalışanların ortalama saatlik ücreti `r round(ort_ucret, 2)` olarak hesaplanmış ve bu ortalama için %95 güven aralığı manuel formül ile [`r round(ga_formul[1], 2)`, `r round(ga_formul[2], 2)`], `t.test()` fonksiyonu ile ise [`r round(ga_ttest[1], 2)`, `r round(ga_ttest[2], 2)`] olarak elde edilmiştir. İki yöntemin birbirinin aynısı sonuçlar vermesi beklenen bir durumdur; çünkü `t.test()` fonksiyonu da arka planda $n - 1$ serbestlik dereceli $t$ kritik değerini ve $s / \sqrt{n}$ standart hatasını kullanarak aynı teorik formülü işletmektedir. Elde edilen bu güven aralığı, aynı yöntemle kitleden çok sayıda rastgele örneklem çekilip her biri için ayrı bir güven aralığı hesaplandığında, oluşturulan aralıkların yaklaşık %95'inin gerçek kitle ortalama saatlik ücretini kapsayacağı anlamına gelmektedir. Aralığın toplam genişliğinin yalnızca `r round(ga_formul[2] - ga_formul[1], 2)` gibi oldukça dar bir bantta kalması, örneklem büyüklüğünün geniş olması nedeniyle standart hatanın küçüldüğünü ve kitle ortalamasının yüksek bir kesinlikle (duyarlılıkla) tahmin edildiğini göstermektedir. Ayrıca yukarıda saatlik ücret dağılımının sağa çarpık olduğu görülmesine rağmen ortalama için $t$ güven aralığının güvenle kullanılabilmesi, örneklem hacminin yeterli büyüklükte ($n =$ `r n_ucret`) olması sayesinde Merkezi Limit Teoremi'nin devreye girmesi ve örneklem ortalamasının örnekleme dağılımının normale yakınsamasıyla açıklanmaktadır.
+
+
+Kategorik değişkenler açısından incelendiğinde, örneklemdeki `r toplam_kisi` çalışanın `r sendikali_sayi` tanesinin (%`r round(oran_test$estimate * 100, 1)`) sendika üyesi olduğu görülmektedir. `prop.test()` fonksiyonu ile hesaplanan kitledeki gerçek sendikalaşma oranına ilişkin %95 güven aralığı [`r round(oran_test$conf.int[1], 3)`, `r round(oran_test$conf.int[2], 3)`] (yüzdesel olarak %`r round(oran_test$conf.int[1] * 100, 1)` ile %`r round(oran_test$conf.int[2] * 100, 1)`) aralığında elde edilmiştir. Bu aralık, aynı yöntemle kitleden çok sayıda rastgele örneklem çekilmesi halinde hesaplanan aralıkların yaklaşık %95'inin gerçek kitle sendikalaşma oranını kapsayacağını göstermektedir ve aralık oldukça dardır (yaklaşık ±`r round(50 * diff(oran_test$conf.int), 1)` yüzde puan); bu da kitle oranının makul bir duyarlılıkla tahmin edildiğini göstermektedir.
+
+Öte yandan, saatlik ücret dağılımının sağa çarpık yapısı nedeniyle uç değerlerden etkilenmeyen merkezi eğilim ölçüsü olan ortanca saatlik ücret (`r round(ortanca_ucret, 2)` dolar) incelenmiştir. Ortancanın standart hatası için basit bir parametrik formül bulunmadığından 10.000 tekrarlı bootstrap yeniden örnekleme yöntemi uygulanmış ve gerçek kitle ortanca saatlik ücretine ilişkin %95 güven aralığı [`r round(ga_boot[1], 2)` dolar, `r round(ga_boot[2], 2)` dolar] olarak bulunmuştur. Ortalama saatlik ücret (`r round(ort_ucret, 2)` \$) ortancadan (`r round(ortanca_ucret, 2)` \$) `r round(ort_ucret - ortanca_ucret, 2)` \$ yüksektir. Bu fark, @fig-dagilim-normallik'te görülen sağa çarpıklıkla uyumludur: az sayıdaki yüksek ücret ortalamayı yukarı çekerken ortanca bu değerlerden etkilenmemektedir. Bu nedenle tipik bir çalışanın ücretini yansıtmak için ortanca daha uygun bir merkez ölçüsüdür. Ortanca için kurulan aralığın dar olması (`r round(diff(ga_boot), 2)` \$ genişliğinde), ortancanın örneklemden yeterince kesin tahmin edildiğini göstermektedir.
+
+# Hipotez Testleri
+
+## İki Grubun Karşılaştırılması
+
+
+Birinci araştırma sorusu kapsamında evli olan ve olmayan kadınların saatlik ücretleri karşılaştırılmıştır.
+
+- $H_0$: Evli ve evli olmayan kadınların ortalama saatlik ücretleri eşittir.
+- $H_1$: Evli ve evli olmayan kadınların ortalama saatlik ücretleri farklıdır.
+
+```{r}
+#| label: tbl-evlilik-ozet
+#| tbl-cap: "Medeni duruma göre kadınların saatlik ücret özeti"
+kadinlar <- veri |> filter(gender == "female")
+
+kadinlar |>
+  group_by(married) |>
+  summarise(n = n(), ortalama = mean(wage), ss = sd(wage),
+            ortanca = median(wage)) |>
+  knitr::kable(digits = 2,
+               col.names = c("Evli", "n", "Ortalama", "SS", "Ortanca"))
+```
+
+Toplam `r nrow(kadinlar)` kadın çalışana ait özet istatistikler incelendiğinde, evli olmayan kadınların ($n = `r sum(kadinlar$married == "no")`$) ortalama saatlik ücreti `r round(mean(kadinlar$wage[kadinlar$married == "no"]), 2)` dolar (ortanca `r round(median(kadinlar$wage[kadinlar$married == "no"]), 2)` dolar), evli kadınların ($n = `r sum(kadinlar$married == "yes")`$) ortalama saatlik ücreti ise `r round(mean(kadinlar$wage[kadinlar$married == "yes"]), 2)` dolar (ortanca `r round(median(kadinlar$wage[kadinlar$married == "yes"]), 2)` dolar) olarak bulunmuştur. Her iki grupta da ortalamanın ortancadan yüksek olması ve evli olmayan gruptaki standart sapmanın (`r round(sd(kadinlar$wage[kadinlar$married == "no"]), 2)`) yüksekliği, ücretlerin sağa çarpık olduğuna ve uç değerler içerdiğine işaret etmektedir.
+
+```{r}
+#| label: fig-qq-evlilik
+#| fig-cap: "Medeni duruma göre kadınların saatlik ücretlerinin Q-Q grafikleri (no: evli değil, yes: evli)"
+ggplot(kadinlar, aes(sample = wage)) +
+  geom_qq() + geom_qq_line(colour = "red") +
+  facet_wrap(~ married) +
+  labs(x = "Kuramsal nicelikler", y = "Saatlik ücret ($)")
+```
+
+@fig-qq-evlilik incelendiğinde, her iki grupta da gözlemlerin orta kısımda kuramsal normal dağılım doğrusuna yakın seyretmesine karşın sağ üst kuyrukta doğrudan belirgin biçimde yukarı saptığı görülmektedir. Özellikle evli olmayan kadınlar (`no`) panelinde 40 doların üzerine çıkan uç gözlem normallikten sapmayı daha da belirginleştirmektedir.
+
+
+- $H_0$: Evli ve evli olmayan kadınların saatlik ücretlerinin varyansları eşittir.
+- $H_1$: Evli ve evli olmayan kadınların saatlik ücretlerinin varyansları farklıdır.
+
+
+```{r}
+#| label: varsayimlar
+sw_hayir <- shapiro.test(kadinlar$wage[kadinlar$married == "no"])
+sw_evet  <- shapiro.test(kadinlar$wage[kadinlar$married == "yes"])
+f_testi  <- var.test(wage ~ married, data = kadinlar)
+```
+
+- Shapiro–Wilk (evli değil): `r test_raporu(sw_hayir)`
+- Shapiro–Wilk (evli): `r test_raporu(sw_evet)`
+- Varyans eşitliği (F testi): `r test_raporu(f_testi)`
+
+
+Varsayım testleri birlikte değerlendirildiğinde, Shapiro–Wilk normallik testi sonuçlarına göre hem evli olmayan kadınların ($p < .001$) hem de evli kadınların ($p < .001$) saatlik ücret dağılımları normal dağılımdan istatistiksel olarak anlamlı düzeyde sapmaktadır. Benzer biçimde varyans homojenliği için uygulanan $F$-testi sonucunda da $p < .001$ elde edildiğinden $H_0$ reddedilmiş ve iki grubun saatlik ücret varyanslarının eşit olmadığı sonucuna ulaşılmıştır. Grup içi normallik ve varyans eşitliği varsayımlarının her ikisi de sağlanmadığı için, izleyen adımda klasik Student $t$-testi yerine varyans eşitliği varsayımı gerektirmeyen **Welch iki örneklem $t$-testi** ile dağılım biçiminden bağımsız parametrik olmayan **Mann–Whitney $U$ testi** birlikte uygulanmıştır.
+
+
+**Welch t-testi ve Mann–Whitney U testi**
+
+```{r}
+#| label: iki-grup-testleri
+cohen_d <- function(x, y) {
+  if (!is.numeric(x) || !is.numeric(y)) stop("x ve y sayısal olmalıdır.")
+  n1 <- length(x); n2 <- length(y)
+  sp <- sqrt(((n1 - 1) * var(x) + (n2 - 1) * var(y)) / (n1 + n2 - 2))
+  (mean(x) - mean(y)) / sp
+}
+
+welch <- t.test(wage ~ married, data = kadinlar)
+mw <- wilcox.test(wage ~ married, data = kadinlar,
+                  exact = FALSE, conf.int = TRUE)
+
+# t.test ile aynı yön: evli değil - evli
+d <- cohen_d(kadinlar$wage[kadinlar$married == "no"],
+             kadinlar$wage[kadinlar$married == "yes"])
+```
+
+- **Welch İki Örneklem $t$-Testi:** `r test_raporu(welch, etki = abs(d), etki_ad = "Cohen d")`
+
+- **Mann–Whitney $U$ Testi:** `r test_raporu(mw)`
+
+Varsayım kontrollerinde grup içi normallik ve varyans homojenliği sağlanmadığı için iki test birlikte değerlendirilmiştir. Her iki testte de $p > .05$ elde edildiğinden yokluk hipotezi ($H_0$) reddedilememiştir; dolayısıyla evli olan ve olmayan kadın çalışanların saatlik ücretleri arasında istatistiksel olarak anlamlı bir fark bulunamamıştır. Hesaplanan etki büyüklüğünün ($|d| = `r round(abs(d), 2)`$) ihmal edilebilir düzeyde kalması da gözlenen farkın pratik açıdan önemsiz olduğunu göstermektedir.
+
+## Kategorik Değişkenler Arasındaki İlişki
+
+```{=html}
+<!-- Çapraz tablo; chisq.test + beklenen frekanslar; gerekirse fisher.test;
+     Cramér's V; raporlama cümlesi. -->
+```
+
+İkinci araştırma sorusu kapsamında sendika üyeliği ile sektör arasındaki ilişki incelenmiştir.
+
+**Hipotezler**
+
+- $H_0$: Sendika üyeliği ile sektör arasında ilişki yoktur.
+- $H_1$: Sendika üyeliği ile sektör arasında ilişki vardır.
+
+```{r}
+#| label: tbl-capraz
+#| tbl-cap: "Sendika üyeliği ve sektör çapraz tablosu"
+tablo <- table(Sendika = veri$union, Sektör = veri$sector)
+knitr::kable(addmargins(tablo))
+```
+
+```{r}
+#| label: tbl-sutun-yuzde
+#| tbl-cap: "Sektör içinde sendika üyeliği yüzdeleri"
+sutun_yuzde <- 100 * prop.table(tablo, margin = 2)
+knitr::kable(sutun_yuzde, digits = 1)
+```
+
+
+**Ki-kare testi, beklenen frekanslar ve Fisher kesin testi**
+
+```{r}
+#| label: ki-kare
+cramer_v <- function(tablo) {
+  if (!is.table(tablo)) stop("'tablo' bir çapraz tablo (table) olmalıdır.")
+  chi2 <- suppressWarnings(chisq.test(tablo, correct = FALSE)$statistic)
+  unname(sqrt(chi2 / (sum(tablo) * (min(dim(tablo)) - 1))))
+}
+
+ki <- chisq.test(tablo)
+V <- cramer_v(tablo)
+fisher <- fisher.test(tablo)
+
+```
+
+```{r}
+#| label: tbl-beklenen
+#| tbl-cap: "Ki-kare testi için beklenen frekanslar"
+knitr::kable(ki$expected, digits = 2)
+```
+
+Beklenen frekansların %`r round(100 * mean(ki$expected >= 5), 1)` kadarı en az 5'tir; en küçük beklenen frekans `r round(min(ki$expected), 2)` olarak bulunmuştur.
+
+- Ki-kare bağımsızlık testi: `r test_raporu(ki, etki = V, etki_ad = "Cramér V")`
+- Fisher kesin testi: `r test_raporu(fisher)`
+
+Sektörlere göre sendika üyeliği dağılımını gösteren @tbl-sutun-yuzde incelendiğinde, sendikalı çalışan oranı en yüksek inşaat sektöründe (%`r round(sutun_yuzde["yes", "construction"], 1)`), ardından imalat sektöründe (%`r round(sutun_yuzde["yes", "manufacturing"], 1)`) görülmekte, en düşük oran ise diğer sektörlerde (%`r round(sutun_yuzde["yes", "other"], 1)`) bulunmaktadır. İnşaat sektöründe yalnızca `r sum(veri$sector == "construction")` çalışan bulunduğundan bu sektörün oranı az sayıda gözleme dayanmaktadır ve kararsız olabilir.
+
+Ki-kare testinin varsayımı @tbl-beklenen üzerinden kontrol edilmiştir: beklenen frekansların %`r round(mean(ki$expected >= 5) * 100, 1)`'i 5 ve üzerindedir, en küçük beklenen frekans ise `r round(min(ki$expected), 2)` olup 1'in üzerindedir. `r sum(ki$expected < 5)` hücrenin beklenen frekansı 5'in altında kaldığı için Fisher kesin testi de uygulanmıştır. Pearson ki-kare testi sonucu: `r test_raporu(ki, etki = V, etki_ad = "Cramér V")`. Fisher kesin testi sonucu: `r test_raporu(fisher)`. İki test de aynı sonuca varmakta ve sendika üyeliği ile sektörün bağımsız olduğunu söyleyen yokluk hipotezi ($H_0$) reddedilememektedir. Cramér V değeri (`r round(V, 2)`), küçük etki eşiğine (0.10) yakındır; ilişki zayıftır. Örneklemde inşaat ve imalat sektörlerinde sendikalaşma oranı daha yüksek görünse de sendika üyeliği ile sektör arasında bir ilişki bulunamamıştır. Ancak p değeri (`r round(ki$p.value, 3)`) 0.05'e yakın olduğundan ve inşaat sektörü yalnızca `r sum(veri$sector == "construction")` gözlemden oluştuğundan testin gücü sınırlı olabilir.
+
+# Üç ya da Daha Fazla Grubun Karşılaştırılması
+
+```{=html}
+<!-- ANOVA tablosu + eta kare; artık grafikleri, Shapiro–Wilk, Levene;
+     gerekirse Welch ANOVA; post-hoc (Tukey / Games–Howell);
+     Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. -->
+```
+
+# Korelasyon ve Basit Doğrusal Regresyon
+
+## Korelasyon
+
+Bu bölümde dördüncü araştırma sorusu kapsamında eğitim yılı ile saatlik ücret arasındaki ilişki incelenmiştir.
+
+```{r}
+#| label: fig-serpilme
+#| fig-cap: "Eğitim yılı ile saatlik ücret arasındaki ilişki"
+ggplot(veri, aes(x = education, y = wage)) +
+  geom_jitter(width = 0.2, alpha = 0.5) +
+  geom_smooth(method = "lm", formula = y ~ x) +
+  labs(title = "Eğitim yılı ve saatlik ücret",
+       x = "Eğitim (yıl)", y = "Saatlik ücret ($)")
+```
+
+@fig-serpilme incelendiğinde eğitim yılı ile saatlik ücretlerin birlikte artması pozitif bir ilişki olduğuna işaret eder. Eğitim yılı arttıkça ücretlerin yayılımının da arttığı görülmektedir; bu durum değişen varyansa işaret etmektedir. Grafikte bir aykırı değer dikkat çekmektedir ancak bu gözlem eğitim yılı ortalamasına yakın olduğu için ilişki eğiliminin üzerindeki etkisinin sınırlı olması beklenir.
+
+```{r}
+#| label: korelasyon
+pearson  <- cor.test(veri$education, veri$wage)
+spearman <- cor.test(veri$education, veri$wage, method = "spearman", exact = FALSE)
+```
+
+Pearson korelasyon testi sonucu:\
+**`r test_raporu(pearson)`**.\
+Spearman korelasyon testi sonucu:\
+**`r test_raporu(spearman)`**.
+
+Katsayıların pozitif olması ilişkinin de pozitif olduğunu gösteriyor. İki katsayı değerinin de aynı olması, aykırı değerlerin yeterince fazla ve etkili değerler olmamasından kaynaklanıyor olabilir. p değerinin 0.05'ten küçük olması ve Pearson testi sonucunda güven aralığının 0'ı içermemesi "ilişki yoktur" hipotezinin reddedildiğini gösteriyor. Katsayı değerinin yaklaşık **(r=`r round(pearson$estimate, 2)`)** çıkması ilişki gücünün orta düzeyde olduğunu açıklıyor.
+
+## Basit Doğrusal Regresyon
+
+Saatlik ücretin eğitim yılıyla açıklanması için basit doğrusal regresyon modeli kurulmuştur.
+
+```{r}
+#| label: model
+model <- lm(wage ~ education, data = veri)
+summary(model)
+```
+
+```{r}
+#| label: tbl-katsayi-ga
+#| tbl-cap: "Regresyon katsayıları ve %95 güven aralıkları"
+katsayi_tablo <- data.frame(
+  Tahmin = coef(model),
+  Alt    = confint(model)[, 1],
+  Ust    = confint(model)[, 2]
+)
+knitr::kable(katsayi_tablo, digits = 3,
+             col.names = c("Tahmin", "%95 GA alt", "%95 GA üst"))
+```
+
+Modelin eğim katsayısı **`r round(coef(model)[2], 3)`** olarak bulunmuştur.\
+Eğim katsayısına göre eğitim 1 yıl arttığında saatlik ücretin ortalama `r round(coef(model)[2], 3)`\$ arttığı tahmin edilmektedir.
+
+Sabit terim **`r round(coef(model)[1], 3)`** olarak bulunmuştur.\
+Eğitimi 0 yıl olan kişinin saatlik ücretinin **`r round(coef(model)[1], 3)`** olması gerçek hayatta mümkün değildir. Dolayısıyla modelin verdiği sabit terim değerinin tek başına anlamlı bir pratik yorumu yoktur. Veride en az eğitimli kişinin `r min(veri$education)` yıl olması ile birlikte okunması gerekmektedir.
+
+Modelin belirlilik katsayısı R² = **`r round(summary(model)$r.squared, 3)`** olarak hesaplanmıştır.\
+Saatlik ücretlerdeki değişkenliğin yüzde **`r round(summary(model)$r.squared * 100, 1)`** kadarlık kısmı eğitim yılıyla açıklanmaktadır. Ücretlerin geri kalan değişkenliği cinsiyet, sektör gibi etkenlerden kaynaklanıyor olabilir. Belirlilik katsayısı (R²)'nin (`r round(summary(model)$r.squared, 3)`) düşük olması, saatlik ücretin eğitim yılıyla tek başına açıklanamayacağını göstermektedir. Bu durum saatlik ücret değişkeninin diğer etkenler ile birlikte çalışılmasını gerektirebilir.
+
+Eğim katsayısı için %95 güven aralığı **\[`r round(confint(model)[2, 1], 3)`, `r round(confint(model)[2, 2], 3)`\]** bulunmuştur.\
+Kitlede eğitim düzeyinin 1 yıl artışının saatlik ücrete ortalama etkisinin dolar **(\$)** cinsinden bu aralıkta olduğu %95 güven düzeyinde söylenebilir ve güven aralığının 0'ı içermemesi "eğim katsayısı sıfırdır." hipotezinin reddedildiğinin göstergesidir.
+
+## Artık Analizi
+
+Modelin varsayımları artık grafikleri ile incelenmiştir.
+
+```{r}
+#| label: fig-artiklar
+#| fig-cap: "Regresyon modelinin artık grafikleri"
+#| fig-height: 7
+par(mfrow = c(2, 2))
+plot(model)
+par(mfrow = c(1, 1))
+```
+
+@fig-artiklar incelendiğinde; **1.grafikte** (Residuals vs Fitted) noktaların büyük çoğunluğunun bulunduğu orta ve sağ bölgede çizgi 0'a yakın olduğu için doğrusallık varsayımı genel olarak kabul edilir. \
+**2.grafikte** (Q-Q Residuals) sağa doğru gidildikçe noktaların ve aykırı değerlerin normal dağılım çizgisi üstünde kaldığından dolayı artıkların dağılımı sağa çarpık olarak görülüyor. Çarpık bir dağılım normal olamayacağından dolayı normallik varsayımı sağlanmamaktadır.\
+**3.grafikte** (Scale-Location) sağ taraftaki noktaların y ekseninde daha yukarıda yer almasından dolayı kırmızı çizgi sağa doğru yükselmektedir. Bu durum  varyansın arttığını, yani değişen varyansı gösterir. Bu nedenle varyans sabitliği varsayımı sağlanmamaktadır.\
+**4.grafikte** (Residuals vs Leverage) göze çarpan 170 numaralı  aykırı  değer, ilişki eğilimi doğrusundan uzak olmasına rağmen eğitim yılı ortalamasına yakın olması sebebiyle kesik çizgili kısımları (Cook uzaklığı sınırlarını) aşmamıştır. Bu nedenle aykırı değerin etkili gözlem olmadığını söyleriz.
+
+
+
+```{r}
+#| label: artik-normallik
+artik_sw <- shapiro.test(resid(model))
+```
+
+Artıkların normalliği Shapiro–Wilk testi ile de incelenmiştir: \
+`r test_raporu(artik_sw)`.\
+p değerinin 0.05'ten küçük olması sebebiyle normal dağılıma uygundur hipotezi reddedilir. Bu durum Q-Q Residuals grafiğindeki çarpıklık durumuyla uyumludur.
+
+## Güven Aralığı ve Kestirim Aralığı
+
+Eğitim süresi 16 yıl (lise sonrası dört yıllık üniversite) olan çalışanlar için güven aralığı ve kestirim aralığı hesaplanmıştır.
+
+```{r}
+#| label: tahmin
+yeni <- data.frame(education = 16)
+ga <- predict(model, yeni, interval = "confidence")
+ka <- predict(model, yeni, interval = "prediction")
+```
+
+16 yıl eğitimli çalışanların tahmini saatlik ücreti **`r round(ga[1, "fit"], 2)` \$'**dır. Ortalama ücret için %95 güven aralığı **\[`r round(ga[1, "lwr"], 2)`, `r round(ga[1, "upr"], 2)`\]**, tek bir çalışanın ücreti için %95 kestirim aralığı **\[`r round(ka[1, "lwr"], 2)`, `r round(ka[1, "upr"], 2)`\]** olarak bulunmuştur. 
+
+Güven aralığının, kestirim aralığından daha dar olmasının sebebi güven aralığının 16 yıl eğitimli çalışanların saatlik ücretlerinin ortalaması iken kestirim aralığı 16 yıl eğitimli tek bir çalışanın alabileceği saatlik ücret aralığını göstermesidir. Dolayısıyla kestirim aralığı bireyler arası doğal farklılıktan dolayı daha geniştir. Ek olarak daha önce bulduğumuz belirlilik katsayısı (R²)'nin (`r round(summary(model)$r.squared, 3)`) düşük olmasından dolayı eğitim yılının tek başına saatlik ücreti açıklamaması kestirim aralığını genişletir.
+
+
+## Aykırı ve Etkili Gözlemler
+
+Grafiklerde dikkat çeken en uç gözlemin (en yüksek saatlik ücret) modele etkisini incelemek için bu gözlem çıkarılarak model yeniden kurulmuştur.
+
+```{r}
+#| label: tbl-etkili-karsilastirma
+#| tbl-cap: "En uç gözlem çıkarılmadan ve çıkarıldıktan sonra regresyon katsayıları"
+uc <- which.max(veri$wage)
+model2 <- lm(wage ~ education, data = veri[-uc, ])
+knitr::kable(
+  rbind("Tüm veri" = coef(model), "Uç gözlem çıkarılmış" = coef(model2)),
+  digits = 3, col.names = c("Sabit", "Eğim")
+)
+```
+
+En uç gözlemin veriden çıkarılıp tekrar modelin kurulmasıyla eğim `r round(coef(model2)[2], 3)` olurken
+model sabiti `r round(coef(model2)[1], 3)` olmuştur. Farkların küçük olması aykırı değerin etkili değer olmamasından kaynaklıdır. Bu sonuç, @fig-artiklar içindeki 4.grafikte vardığımız sonucu desteklemektedir. Bu gözlemin etkisi küçük olduğundan asıl modelde kalmalıdır.
+
+# Sonuç
+
+<!-- Her araştırma sorusuna kısa cevap. Kısıtlar. -->
+
+1.  **Soru 1:** ...
+2.  **Soru 2:** ...
+3.  **Soru 3:** ...
+4.  **Soru 4:** ...
+
+**Kısıtlar:** ...
+
+## Grup İçi İş Bölümü {.unnumbered}
+
+| Üye      | Yaptığı bölümler / katkısı |
+|----------|----------------------------|
+| Adem Yağbasan | 3. ve 9. Madde             |
+| Ad Soyad      | ...                        |
+
+## Yapay Zekâ Kullanım Beyanı {.unnumbered}
+
+<!-- Birini seçin ve gerekiyorsa doldurun. -->
+
+- [ ] Bu çalışmada yapay zekâ aracı kullanılmamıştır.
+- [x] Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: 
+
+Yorumlar grup üyeleri tarafından yazılmıştır.
+
+## Oturum Bilgisi {.unnumbered}
+
+```{r}
+#| label: oturum
+#| code-fold: true
+sessionInfo()
+```

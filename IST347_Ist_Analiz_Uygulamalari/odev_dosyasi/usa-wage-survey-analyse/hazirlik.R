@@ -18,6 +18,7 @@ suppressPackageStartupMessages({
   library(ggplot2)
   library(car)
   library(rstatix)
+  library(patchwork)
 })
 
 # 1) Veriyi yükleyin ---------------------------------------------

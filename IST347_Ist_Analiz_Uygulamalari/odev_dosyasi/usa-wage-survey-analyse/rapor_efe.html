@@ -2363,9 +2363,9 @@ window.Quarto = {
   </ul></li>
   <li><a href="#üç-ya-da-daha-fazla-grubun-karşılaştırılması" id="toc-üç-ya-da-daha-fazla-grubun-karşılaştırılması" class="nav-link" data-scroll-target="#üç-ya-da-daha-fazla-grubun-karşılaştırılması"><span class="header-section-number">8</span> Üç ya da Daha Fazla Grubun Karşılaştırılması</a>
   <ul class="collapse">
-  <li><a href="#varsayım-kontrolleri" id="toc-varsayım-kontrolleri" class="nav-link" data-scroll-target="#varsayım-kontrolleri"><span class="header-section-number">8.1</span> Varsayım Kontrolleri</a></li>
-  <li><a href="#kruskalwallis-testi-parametrik-olmayan" id="toc-kruskalwallis-testi-parametrik-olmayan" class="nav-link" data-scroll-target="#kruskalwallis-testi-parametrik-olmayan"><span class="header-section-number">8.2</span> Kruskal–Wallis Testi (Parametrik Olmayan)</a></li>
-  <li><a href="#parametrik-karşılaştırma-welch-anova-ve-tek-yönlü-anova" id="toc-parametrik-karşılaştırma-welch-anova-ve-tek-yönlü-anova" class="nav-link" data-scroll-target="#parametrik-karşılaştırma-welch-anova-ve-tek-yönlü-anova"><span class="header-section-number">8.3</span> Parametrik Karşılaştırma: Welch ANOVA ve Tek Yönlü ANOVA</a></li>
+  <li><a href="#varsayımların-testleri" id="toc-varsayımların-testleri" class="nav-link" data-scroll-target="#varsayımların-testleri"><span class="header-section-number">8.1</span> Varsayımların Testleri</a></li>
+  <li><a href="#kruskalwallis-testi" id="toc-kruskalwallis-testi" class="nav-link" data-scroll-target="#kruskalwallis-testi"><span class="header-section-number">8.2</span> Kruskal–Wallis Testi</a></li>
+  <li><a href="#parametrik-karşılaştırmatek-yönlü-anova-ve-etki-büyüklüğü-eta2" id="toc-parametrik-karşılaştırmatek-yönlü-anova-ve-etki-büyüklüğü-eta2" class="nav-link" data-scroll-target="#parametrik-karşılaştırmatek-yönlü-anova-ve-etki-büyüklüğü-eta2"><span class="header-section-number">8.3</span> Parametrik Karşılaştırma(Tek Yönlü ANOVA) ve Etki Büyüklüğü (<span class="math inline">\(\eta^2\)</span>)</a></li>
   <li><a href="#sektörlere-göre-ortalama-ve-95-güven-aralığı-grafiği" id="toc-sektörlere-göre-ortalama-ve-95-güven-aralığı-grafiği" class="nav-link" data-scroll-target="#sektörlere-göre-ortalama-ve-95-güven-aralığı-grafiği"><span class="header-section-number">8.4</span> Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği</a></li>
   </ul></li>
   <li><a href="#korelasyon-ve-basit-doğrusal-regresyon" id="toc-korelasyon-ve-basit-doğrusal-regresyon" class="nav-link" data-scroll-target="#korelasyon-ve-basit-doğrusal-regresyon"><span class="header-section-number">9</span> Korelasyon ve Basit Doğrusal Regresyon</a></li>
@@ -2400,7 +2400,7 @@ window.Quarto = {
     <div>
     <div class="quarto-title-meta-heading">Yayınlanma Tarihi</div>
     <div class="quarto-title-meta-contents">
-      <p class="date">15 Aralık 2026</p>
+      <p class="date">16 Aralık 2026</p>
     </div>
   </div>
   
@@ -2626,7 +2626,7 @@ Tablo 1: Gruplara göre … özeti
 <!-- ANOVA tablosu + eta kare; artık grafikleri, Shapiro–Wilk, Levene;
      gerekirse Welch ANOVA; post-hoc (Tukey / Games–Howell);
      Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. -->
-<p>Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (<code>wage</code>) çalıştıkları sektöre (<code>sector</code>: <em>manufacturing</em>, <em>construction</em>, <em>other</em>) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir. Analizde öncelikle betimsel istatistikler sunulmuş, ardından varsayım testleri uygulanarak uygun hipotez testine karar verilmiştir.</p>
+<p>Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (<code>wage</code>) çalıştıkları sektöre (<code>sector</code>: <em>manufacturing</em>, <em>construction</em>, <em>other</em>) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir.</p>
 <div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
@@ -2637,7 +2637,7 @@ Tablo 1: Gruplara göre … özeti
 <span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">Ortalama =</span> <span class="fu">mean</span>(wage),</span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">SS =</span> <span class="fu">sd</span>(wage),</span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">Ortanca =</span> <span class="fu">median</span>(wage),</span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">IQR =</span> <span class="fu">IQR</span>(wage),</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    Ç<span class="at">AG =</span> <span class="fu">IQR</span>(wage),</span>
 <span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
 <span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
 <span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
@@ -2645,7 +2645,7 @@ Tablo 1: Gruplara göre … özeti
 <div id="tbl-sektor-ozet" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sektor-ozet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tablo 2: Sektörlere göre saatlik ücret betimsel istatistikleri
+Tablo 2: Sektörlere göre saatlik ücret ($) betimsel istatistikleri
 </figcaption>
 <div aria-describedby="tbl-sektor-ozet-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -2657,7 +2657,7 @@ Tablo 2: Sektörlere göre saatlik ücret betimsel istatistikleri
 <th style="text-align: right;">Ortalama</th>
 <th style="text-align: right;">SS</th>
 <th style="text-align: right;">Ortanca</th>
-<th style="text-align: right;">IQR</th>
+<th style="text-align: right;">ÇAG</th>
 </tr>
 </thead>
 <tbody>
@@ -2692,13 +2692,14 @@ Tablo 2: Sektörlere göre saatlik ücret betimsel istatistikleri
 </figure>
 </div>
 </div>
-<section id="varsayım-kontrolleri" class="level2" data-number="8.1">
-<h2 data-number="8.1" class="anchored" data-anchor-id="varsayım-kontrolleri"><span class="header-section-number">8.1</span> Varsayım Kontrolleri</h2>
+<section id="varsayımların-testleri" class="level2" data-number="8.1">
+<h2 data-number="8.1" class="anchored" data-anchor-id="varsayımların-testleri"><span class="header-section-number">8.1</span> Varsayımların Testleri</h2>
+<section id="normallik-varsayımı-shapirowilk-testi" class="level3" data-number="8.1.1">
+<h3 data-number="8.1.1" class="anchored" data-anchor-id="normallik-varsayımı-shapirowilk-testi"><span class="header-section-number">8.1.1</span> Normallik Varsayımı (Shapiro–Wilk Testi):</h3>
 <ul>
-<li><span class="math inline">\(H_0: \mu_{\text{manufacturing}} = \mu_{\text{construction}} = \mu_{\text{other}}\)</span> (Sektörlere göre ortalama saatlik ücretler eşittir.)</li>
-<li><span class="math inline">\(H_1:\)</span> En az bir sektörün ortalama saatlik ücreti diğerlerinden farklıdır.</li>
+<li><span class="math inline">\(H_0:\)</span> Sektör gruplarındaki saatlik ücretler (ve model artıkları) normal dağılıma uymaktadır.</li>
+<li><span class="math inline">\(H_1:\)</span> Sektör gruplarındaki saatlik ücretler (ve model artıkları) normal dağılıma uymamaktadır.</li>
 </ul>
-<p>Parametrik tek yönlü ANOVA’nın uygulanabilmesi için model artıklarının normal dağılması ve grup varyanslarının homojen olması gerekir. Bu çalışmada saatlik ücret değişkeninin orijinal ölçeğini korumak amacıyla logaritmik dönüşüm yapılmamasına karar verilmiş ve varsayımlar ham <code>wage</code> değerleri üzerinden sınanmıştır.</p>
 <div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
@@ -2724,9 +2725,64 @@ Tablo 2: Sektörlere göre saatlik ücret betimsel istatistikleri
 <div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) Artıkların normalliği: Shapiro-Wilk testi</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>shapiro_anova <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(anova_model))</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>shapiro_anova</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>veri <span class="sc">|&gt;</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Sektör <span class="ot">=</span> sector) <span class="sc">|&gt;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">W =</span> <span class="fu">shapiro.test</span>(wage)<span class="sc">$</span>statistic,</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">p =</span> <span class="fu">shapiro.test</span>(wage)<span class="sc">$</span>p.value,</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">4</span>))</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+</details>
+<div id="tbl-sektor-normallik" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
+<figure class="quarto-float quarto-float-tbl figure">
+<figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-sektor-normallik-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Tablo 3: Sektör bazında saatlik ücret ($) Shapiro–Wilk normallik testi sonuçları
+</figcaption>
+<div aria-describedby="tbl-sektor-normallik-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<div class="cell-output-display">
+<table class="cell caption-top table table-sm table-striped small">
+<thead>
+<tr class="header">
+<th style="text-align: left;">Sektör</th>
+<th style="text-align: right;">n</th>
+<th style="text-align: right;">W</th>
+<th style="text-align: right;">p</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">manufacturing</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">0.917</td>
+<td style="text-align: right;">0.0000</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">construction</td>
+<td style="text-align: right;">24</td>
+<td style="text-align: right;">0.959</td>
+<td style="text-align: right;">0.4176</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">other</td>
+<td style="text-align: right;">411</td>
+<td style="text-align: right;">0.847</td>
+<td style="text-align: right;">0.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</figure>
+</div>
+</div>
+<div class="cell" data-layout-align="center">
+<details open class="code-fold">
+<summary>Kod</summary>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Model artıklarının normalliği: Shapiro-Wilk testi</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>shapiro_anova <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(anova_model))</span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>shapiro_anova</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -2735,11 +2791,21 @@ Tablo 2: Sektörlere göre saatlik ücret betimsel istatistikleri
 data:  residuals(anova_model)
 W = 0.86709, p-value &lt; 2.2e-16</code></pre>
 </div>
+</div>
+<p><strong>Yorum:</strong> <a href="#tbl-sektor-normallik" class="quarto-xref">Tablo 3</a> incelendiğinde üç sektörün hiçbirinde saatlik ücretin <strong>normal dağılmadığı</strong> (<span class="math inline">\(p &lt; 0.05\)</span>, <span class="math inline">\(H_0\)</span> reddedilir), <a href="#fig-anova-artik" class="quarto-xref">Şekil 1</a> üzerindeki Normal Q-Q grafiğinde ve model artıklarının Shapiro–Wilk testinde de (<span class="math inline">\(W = 0.867\)</span>, <span class="math inline">\(p = 6.7\times 10^{-21}\)</span>) sağa çarpıklık kaynaklı belirgin normallik sapması bulunduğu söylenebilir.</p>
+</section>
+<section id="varyans-homojenliği-varsayımı-levene-testi" class="level3" data-number="8.1.2">
+<h3 data-number="8.1.2" class="anchored" data-anchor-id="varyans-homojenliği-varsayımı-levene-testi"><span class="header-section-number">8.1.2</span> Varyans Homojenliği Varsayımı (Levene Testi)</h3>
+<ul>
+<li><span class="math inline">\(H_0: \sigma^2_{\text{manufacturing}} = \sigma^2_{\text{construction}} = \sigma^2_{\text{other}}\)</span> (Sektörlere göre saatlik ücret varyansları eşittir / homojendir.)</li>
+<li><span class="math inline">\(H_1:\)</span> En az bir sektörün saatlik ücret varyansı diğerlerinden farklıdır (varyanslar homojen değildir).</li>
+</ul>
+<div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) Varyans homojenliği: Levene testi</span></span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>levene_anova <span class="ot">&lt;-</span> car<span class="sc">::</span><span class="fu">leveneTest</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
-<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>levene_anova</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Varyans homojenliği: Levene testi</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>levene_anova <span class="ot">&lt;-</span> car<span class="sc">::</span><span class="fu">leveneTest</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a>levene_anova</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>Levene&#39;s Test for Homogeneity of Variance (center = median)
@@ -2748,15 +2814,21 @@ group   2  0.8924 0.4103
       531               </code></pre>
 </div>
 </div>
-<p><strong>Varsayım Değerlendirmesi ve Karar:</strong> <a href="#fig-anova-artik" class="quarto-xref">Şekil 1</a> üzerindeki Normal Q-Q grafiğinde sağ kuyrukta belirgin sapmalar görülmekte olup Shapiro–Wilk testi de artıkların normal dağılmadığını doğrulamaktadır (<span class="math inline">\(W = 0.867\)</span>, <span class="math inline">\(p = 6.7\times 10^{-21}\)</span>). Varyans homojenliği için uygulanan Levene testinde ise <span class="math inline">\(F = 0.89\)</span> (<span class="math inline">\(p = 0.4103\)</span>) elde edilmiştir. Log dönüşümü uygulanmadığı ve normallik varsayımı sağlanmadığı için karar akışı doğrultusunda <strong>esas analiz olarak parametrik olmayan Kruskal–Wallis testi</strong> seçilmiş; yönerge gereği parametrik sonuçlarla karşılaştırma yapmak üzere <strong>Welch ANOVA ve tek yönlü ANOVA (<span class="math inline">\(\eta^2\)</span>)</strong> ayrıca raporlanmıştır.</p>
+<p><strong>Yorum:</strong> Normallik varsayımı sağlanmadığı için normalde varyansların homojenliğine bakmaksızın parametrik olmayan yöntemler kullanılarak gruplar arası fark incelenmelidir. Ancak sektörlere göre saatlik ücret değişkeni normal dağıldığı varsayılarak gruplar arası homojenlik için Levene testi inclenemiş ve sonucunda <span class="math inline">\(F = 0.89\)</span>, <span class="math inline">\(p = 0.4103\)</span> elde edilmiştir. <span class="math inline">\(p &gt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> hipotezi reddedilememiştir; sektörlere göre saatlik ücret varyanslarının homojen olduğu görülmektedir. Varyans homojenliği sağlandığından Welch ANOVA’ya gerek duyulmamış bunun yerine tek yönlü ANOVA parametrik analiz için incelenmiş; normallik varsayımı sağlanmadığı için esas analiz olarak ise Kruskal–Wallis testi incelenmiştir.</p>
 </section>
-<section id="kruskalwallis-testi-parametrik-olmayan" class="level2" data-number="8.2">
-<h2 data-number="8.2" class="anchored" data-anchor-id="kruskalwallis-testi-parametrik-olmayan"><span class="header-section-number">8.2</span> Kruskal–Wallis Testi (Parametrik Olmayan)</h2>
+</section>
+<section id="kruskalwallis-testi" class="level2" data-number="8.2">
+<h2 data-number="8.2" class="anchored" data-anchor-id="kruskalwallis-testi"><span class="header-section-number">8.2</span> Kruskal–Wallis Testi</h2>
+<p><strong>Hipotezler:</strong></p>
+<ul>
+<li><span class="math inline">\(H_0: M_{\text{manufacturing}} = M_{\text{construction}} = M_{\text{other}}\)</span> (Sektörlere göre saatlik ücret ortancaları arasında anlamlı bir fark yoktur.)</li>
+<li><span class="math inline">\(H_1:\)</span> En az bir sektörün saatlik ücret ortancası diğerlerinden farklıdır.</li>
+</ul>
 <div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>kw_sektor <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>kw_sektor</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a>kw_sektor <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>kw_sektor</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>
@@ -2766,49 +2838,38 @@ data:  wage by sector
 Kruskal-Wallis chi-squared = 4.41, df = 2, p-value = 0.1102</code></pre>
 </div>
 </div>
-<p><strong>Yorum:</strong> Normallik varsayımının sağlanmaması nedeniyle uygulanan Kruskal–Wallis testi sonucunda <span class="math inline">\(\chi^2(2) = 4.41\)</span>, <span class="math inline">\(p = 0.1102\)</span> bulunmuştur. <span class="math inline">\(p &gt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> hipotezi reddedilememiştir; sektörler arasında saatlik ücret açısından istatistiksel olarak anlamlı bir fark yoktur. Ana hipotez testi anlamlı çıkmadığı için post-hoc (Dunn) çoklu karşılaştırma testine geçilmemiştir.</p>
+<p><strong>Yorum:</strong> Sektörlerin saatlik ücret dağılımlarını ve ortancalarını karşılaştıran Kruskal–Wallis testi sonucunda <span class="math inline">\(\chi^2(2) = 4.41\)</span>, <span class="math inline">\(p = 0.1102\)</span> bulunmuştur. <span class="math inline">\(p &gt; 0.05\)</span> olduğundan <span class="math inline">\(H_0\)</span> hipotezi reddedilememiştir; sektörler arasında saatlik ücret ortancaları açısından istatistiksel olarak anlamlı bir fark yoktur. Test anlamlı çıkmadığı için post-hoc (Dunn) çoklu karşılaştırma testine geçilmemiştir.</p>
 </section>
-<section id="parametrik-karşılaştırma-welch-anova-ve-tek-yönlü-anova" class="level2" data-number="8.3">
-<h2 data-number="8.3" class="anchored" data-anchor-id="parametrik-karşılaştırma-welch-anova-ve-tek-yönlü-anova"><span class="header-section-number">8.3</span> Parametrik Karşılaştırma: Welch ANOVA ve Tek Yönlü ANOVA</h2>
+<section id="parametrik-karşılaştırmatek-yönlü-anova-ve-etki-büyüklüğü-eta2" class="level2" data-number="8.3">
+<h2 data-number="8.3" class="anchored" data-anchor-id="parametrik-karşılaştırmatek-yönlü-anova-ve-etki-büyüklüğü-eta2"><span class="header-section-number">8.3</span> Parametrik Karşılaştırma(Tek Yönlü ANOVA) ve Etki Büyüklüğü (<span class="math inline">\(\eta^2\)</span>)</h2>
+<p><strong>Hipotezler:</strong></p>
+<ul>
+<li><span class="math inline">\(H_0: \mu_{\text{manufacturing}} = \mu_{\text{construction}} = \mu_{\text{other}}\)</span> (Sektörlere göre saatlik ücret ortalamaları arasında anlamlı bir fark yoktur.)</li>
+<li><span class="math inline">\(H_1:\)</span> En az bir sektörün saatlik ücret ortalaması diğerlerinden farklıdır.</li>
+</ul>
 <div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Varyans eşitliği varsayımına dayanmayan Welch ANOVA</span></span>
-<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>welch_anova <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>welch_anova</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-<div class="cell-output cell-output-stdout">
-<pre><code>
-    One-way analysis of means (not assuming equal variances)
-
-data:  wage and sector
-F = 0.87068, num df = 2.000, denom df = 63.484, p-value = 0.4236</code></pre>
-</div>
-<details open class="code-fold">
-<summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Etki büyüklüğü (eta kare) ve klasik ANOVA tablosu</span></span>
-<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>anova_tablo <span class="ot">&lt;-</span> <span class="fu">summary</span>(anova_model)[[<span class="dv">1</span>]]</span>
-<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>eta_kare <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]][<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]])</span>
-<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>sd_grup  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">1</span>]</span>
-<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>sd_artik <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">2</span>]</span>
-<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>f_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;F value&quot;</span>]][<span class="dv">1</span>]</span>
-<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>p_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Pr(&gt;F)&quot;</span>]][<span class="dv">1</span>]</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
-</details>
-</div>
-<div class="cell" data-layout-align="center">
-<details open class="code-fold">
-<summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">knitr.kable.NA =</span> <span class="st">&quot;&quot;</span>)</span>
-<span id="cb20-2"><a href="#cb20-2" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb20-3"><a href="#cb20-3" aria-hidden="true" tabindex="-1"></a>  anova_tablo,</span>
-<span id="cb20-4"><a href="#cb20-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>),</span>
-<span id="cb20-5"><a href="#cb20-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serbestlik Derecesi (sd)&quot;</span>, <span class="st">&quot;Kareler Toplamı&quot;</span>, <span class="st">&quot;Kareler Ortalaması&quot;</span>, <span class="st">&quot;F Değeri&quot;</span>, <span class="st">&quot;p-değeri&quot;</span>)</span>
-<span id="cb20-6"><a href="#cb20-6" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb18"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a>anova_tablo <span class="ot">&lt;-</span> <span class="fu">summary</span>(anova_model)[[<span class="dv">1</span>]]</span>
+<span id="cb18-2"><a href="#cb18-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-3"><a href="#cb18-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Etki büyüklüğü: Eta kare (SKG / SKT)</span></span>
+<span id="cb18-4"><a href="#cb18-4" aria-hidden="true" tabindex="-1"></a>eta_kare <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]][<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]])</span>
+<span id="cb18-5"><a href="#cb18-5" aria-hidden="true" tabindex="-1"></a>sd_grup  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">1</span>]</span>
+<span id="cb18-6"><a href="#cb18-6" aria-hidden="true" tabindex="-1"></a>sd_artik <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">2</span>]</span>
+<span id="cb18-7"><a href="#cb18-7" aria-hidden="true" tabindex="-1"></a>f_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;F value&quot;</span>]][<span class="dv">1</span>]</span>
+<span id="cb18-8"><a href="#cb18-8" aria-hidden="true" tabindex="-1"></a>p_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Pr(&gt;F)&quot;</span>]][<span class="dv">1</span>]</span>
+<span id="cb18-9"><a href="#cb18-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb18-10"><a href="#cb18-10" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">knitr.kable.NA =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb18-11"><a href="#cb18-11" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb18-12"><a href="#cb18-12" aria-hidden="true" tabindex="-1"></a>  anova_tablo,</span>
+<span id="cb18-13"><a href="#cb18-13" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>),</span>
+<span id="cb18-14"><a href="#cb18-14" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serbestlik Derecesi (sd)&quot;</span>, <span class="st">&quot;Kareler Toplamı&quot;</span>, <span class="st">&quot;Kareler Ortalaması&quot;</span>, <span class="st">&quot;F Değeri&quot;</span>, <span class="st">&quot;p-değeri&quot;</span>)</span>
+<span id="cb18-15"><a href="#cb18-15" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div id="tbl-anova-sektor" class="cell quarto-float quarto-figure quarto-figure-center anchored" data-layout-align="center">
 <figure class="quarto-float quarto-float-tbl figure">
 <figcaption class="quarto-float-caption-top quarto-float-caption quarto-float-tbl" id="tbl-anova-sektor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyüklüğü tablosu
+Tablo 4: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA tablosu
 </figcaption>
 <div aria-describedby="tbl-anova-sektor-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
 <div class="cell-output-display">
@@ -2855,47 +2916,47 @@ Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyük
 </figure>
 </div>
 </div>
-<p><strong>Yorum:</strong> Parametrik olmayan bulguyu desteklemek amacıyla uygulanan Welch ANOVA (<span class="math inline">\(F = 0.87\)</span>, <span class="math inline">\(p = 0.4236\)</span>) ve klasik tek yönlü ANOVA (<span class="math inline">\(F(2, 531) = 0.83\)</span>, <span class="math inline">\(p = 0.4381\)</span>, <span class="math inline">\(\eta^2 = 0.003\)</span>) sonuçları da Kruskal–Wallis testiyle tamamen tutarlıdır. Hesaplanan <span class="math inline">\(\eta^2 = 0.003\)</span> değeri, saatlik ücretteki toplam değişkenliğin yalnızca %0.3’inin sektör farkıyla açıklandığını ve etki büyüklüğünün ihmal edilebilir düzeyde olduğunu göstermektedir. Parametrik testler de anlamlı çıkmadığından (<span class="math inline">\(p &gt; 0.05\)</span>) post-hoc karşılaştırmalar yapılmamıştır.</p>
+<p><strong>Yorum:</strong> Parametrik olmayan bulguyu kıyaslamak amacıyla uygulanan tek yönlü ANOVA sonucunda <span class="math inline">\(F(2, 531) = 0.83\)</span>, <span class="math inline">\(p = 0.4381\)</span> (<span class="math inline">\(H_0\)</span> reddedilemez) ve <span class="math inline">\(\eta^2 = 0.003\)</span> elde edilmiştir. Bu sonuç Kruskal–Wallis testiyle tamamen tutarlıdır; <span class="math inline">\(\eta^2 = 0.003\)</span> değeri saatlik ücretteki toplam değişkenliğin yalnızca %0.3’inin sektör farkıyla açıklandığını ve etki büyüklüğünün ihmal edilebilir düzeyde olduğunu göstermektedir. Parametrik test de anlamlı çıkmadığından (<span class="math inline">\(p &gt; 0.05\)</span>) post-hoc testleri yapılmamıştır. Veri normal dağılmamasına rağmen hem parametrik hem parametrik olmayan testlerin sonuçlarının yakın çıkmasının nedeni gözlem sayısının (534) çok büyük olması ve Merkezi Limit Teoreminin de dediği gibi parametrelerin normal dağılıma yakınsamasından kaynaklı denebilir.</p>
 </section>
 <section id="sektörlere-göre-ortalama-ve-95-güven-aralığı-grafiği" class="level2" data-number="8.4">
 <h2 data-number="8.4" class="anchored" data-anchor-id="sektörlere-göre-ortalama-ve-95-güven-aralığı-grafiği"><span class="header-section-number">8.4</span> Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği</h2>
 <div class="cell" data-layout-align="center">
 <details open class="code-fold">
 <summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb21"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a>sektor_ozet_ga <span class="ot">&lt;-</span> veri <span class="sc">|&gt;</span></span>
-<span id="cb21-2"><a href="#cb21-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sector) <span class="sc">|&gt;</span></span>
-<span id="cb21-3"><a href="#cb21-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb21-4"><a href="#cb21-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb21-5"><a href="#cb21-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">ortalama =</span> <span class="fu">mean</span>(wage),</span>
-<span id="cb21-6"><a href="#cb21-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss =</span> <span class="fu">sd</span>(wage),</span>
-<span id="cb21-7"><a href="#cb21-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">sh =</span> ss <span class="sc">/</span> <span class="fu">sqrt</span>(n),</span>
-<span id="cb21-8"><a href="#cb21-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">alt =</span> ortalama <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
-<span id="cb21-9"><a href="#cb21-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ust =</span> ortalama <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
-<span id="cb21-10"><a href="#cb21-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb21-11"><a href="#cb21-11" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb21-12"><a href="#cb21-12" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb21-13"><a href="#cb21-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb21-14"><a href="#cb21-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(</span>
-<span id="cb21-15"><a href="#cb21-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> veri,</span>
-<span id="cb21-16"><a href="#cb21-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> wage, <span class="at">colour =</span> sector),</span>
-<span id="cb21-17"><a href="#cb21-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.35</span></span>
-<span id="cb21-18"><a href="#cb21-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb21-19"><a href="#cb21-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(</span>
-<span id="cb21-20"><a href="#cb21-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
-<span id="cb21-21"><a href="#cb21-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">ymin =</span> alt, <span class="at">ymax =</span> ust),</span>
-<span id="cb21-22"><a href="#cb21-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
-<span id="cb21-23"><a href="#cb21-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb21-24"><a href="#cb21-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
-<span id="cb21-25"><a href="#cb21-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
-<span id="cb21-26"><a href="#cb21-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> ortalama),</span>
-<span id="cb21-27"><a href="#cb21-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
-<span id="cb21-28"><a href="#cb21-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb21-29"><a href="#cb21-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb21-30"><a href="#cb21-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Sektör&quot;</span>,</span>
-<span id="cb21-31"><a href="#cb21-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Saatlik Ücret ($)&quot;</span>,</span>
-<span id="cb21-32"><a href="#cb21-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Siyah noktalar grup ortalamalarını, hata çubukları %95 güven aralıklarını göstermektedir&quot;</span></span>
-<span id="cb21-33"><a href="#cb21-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb21-34"><a href="#cb21-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;none&quot;</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb19"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a>sektor_ozet_ga <span class="ot">&lt;-</span> veri <span class="sc">|&gt;</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sector) <span class="sc">|&gt;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">ortalama =</span> <span class="fu">mean</span>(wage),</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss =</span> <span class="fu">sd</span>(wage),</span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">sh =</span> ss <span class="sc">/</span> <span class="fu">sqrt</span>(n),</span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">alt =</span> ortalama <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">ust =</span> ortalama <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb19-13"><a href="#cb19-13" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb19-14"><a href="#cb19-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(</span>
+<span id="cb19-15"><a href="#cb19-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> veri,</span>
+<span id="cb19-16"><a href="#cb19-16" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> wage, <span class="at">colour =</span> sector),</span>
+<span id="cb19-17"><a href="#cb19-17" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.35</span></span>
+<span id="cb19-18"><a href="#cb19-18" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb19-19"><a href="#cb19-19" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(</span>
+<span id="cb19-20"><a href="#cb19-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
+<span id="cb19-21"><a href="#cb19-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">ymin =</span> alt, <span class="at">ymax =</span> ust),</span>
+<span id="cb19-22"><a href="#cb19-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
+<span id="cb19-23"><a href="#cb19-23" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb19-24"><a href="#cb19-24" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb19-25"><a href="#cb19-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
+<span id="cb19-26"><a href="#cb19-26" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> ortalama),</span>
+<span id="cb19-27"><a href="#cb19-27" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
+<span id="cb19-28"><a href="#cb19-28" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb19-29"><a href="#cb19-29" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb19-30"><a href="#cb19-30" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Sektör&quot;</span>,</span>
+<span id="cb19-31"><a href="#cb19-31" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Saatlik Ücret ($)&quot;</span>,</span>
+<span id="cb19-32"><a href="#cb19-32" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Siyah noktalar grup ortalamalarını, hata çubukları %95 güven aralıklarını göstermektedir&quot;</span></span>
+<span id="cb19-33"><a href="#cb19-33" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb19-34"><a href="#cb19-34" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;none&quot;</span>)</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output-display">
 <div id="fig-sektor-ga" class="quarto-float quarto-figure quarto-figure-center anchored" data-fig-align="center">
@@ -2910,7 +2971,7 @@ Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyük
 </div>
 </div>
 </div>
-<p><strong>Yorum:</strong> <a href="#fig-sektor-ga" class="quarto-xref">Şekil 2</a> incelendiğinde üç sektörün örneklem ortalamaları ve %95 güven aralıkları görülmektedir. <em>(Buraya grafikte hangi sektörün güven aralığının gözlem sayısı nedeniyle daha geniş olduğunu ve güven aralıklarının birbiriyle örtüşme durumunu 1–2 cümleyle yorumlayınız.)</em></p>
+<p><strong>Yorum:</strong> <a href="#fig-sektor-ga" class="quarto-xref">Şekil 2</a> incelendiğinde üç sektörün örneklem ortalamalarının birbirine yakın olduğu ve %95 güven aralıklarının büyük ölçüde örtüştüğü görülmektedir. İnşaat (<code>construction</code>) grubunun güven aralığı diğerlerine göre daha geniş olduğu grafikten görülmektedir. Gözlem sayısının belirgin şekilde diğerlerinden az olması da bu duruma neden olabileceği söylenebilir.</p>
 </section>
 </section>
 <section id="korelasyon-ve-basit-doğrusal-regresyon" class="level1" data-number="9">
@@ -2931,6 +2992,10 @@ Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyük
 <section id="grup-içi-iş-bölümü" class="level2 unnumbered">
 <h2 class="unnumbered anchored" data-anchor-id="grup-içi-iş-bölümü">Grup İçi İş Bölümü</h2>
 <table class="caption-top table">
+<colgroup>
+<col style="width: 28%">
+<col style="width: 71%">
+</colgroup>
 <thead>
 <tr class="header">
 <th>Üye</th>
@@ -2940,11 +3005,11 @@ Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyük
 <tbody>
 <tr class="odd">
 <td>Hasan Efe Kocasu</td>
-<td>2 ve 8. maddeler/ raporun genel düzenlemesi</td>
+<td>2 ve 8. maddeler/ raporun birleştirilmesi, genel düzenlemesi</td>
 </tr>
 <tr class="even">
 <td>Adem Yağbasan</td>
-<td>3 ve 9.maddeler/sunumun genel düzenlemesi</td>
+<td>3 ve 9.maddeler/ sunumun genel düzenlemesi</td>
 </tr>
 <tr class="odd">
 <td>Erenalp Doğan</td>
@@ -2962,7 +3027,7 @@ Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyük
 <!-- Birini seçin ve gerekiyorsa doldurun. -->
 <ul class="task-list">
 <li><label><input type="checkbox">Bu çalışmada yapay zekâ aracı kullanılmamıştır.</label></li>
-<li><label><input type="checkbox" checked>Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: Claude, antigravity ve Gemini Pro grafiklerin kodlamalarında ve genel analizler için elle yazdığımız kodlamaların hata düzeltmelerinde</label></li>
+<li><label><input type="checkbox" checked>Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: Claude, antigravity ve Gemini Pro(Neon,Hydrogen) grafiklerin kodlamalarında ve genel analizler için elle yazdığımız kodlamaların hata düzeltmelerinde kullanılmıştır.</label></li>
 </ul>
 <p>Yorumlar grup üyeleri tarafından yazılmıştır.</p>
 </section>
@@ -2971,7 +3036,7 @@ Tablo 3: Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyük
 <div class="cell" data-layout-align="center">
 <details class="code-fold">
 <summary>Kod</summary>
-<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb22"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb20"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span></code></pre></div><button title="Panoya Kopyala" class="code-copy-button"><i class="bi"></i></button></div>
 </details>
 <div class="cell-output cell-output-stdout">
 <pre><code>R version 4.5.2 (2025-10-31)
@@ -3475,351 +3540,379 @@ loaded via a namespace (and not attached):
     }
   });
   </script><div class="modal fade" id="quarto-embedded-source-code-modal" tabindex="-1" aria-labelledby="quarto-embedded-source-code-modal-label" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="quarto-embedded-source-code-modal-label">Kaynak Kodu</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><div class>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb24" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb24-1"><a href="#cb24-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb24-2"><a href="#cb24-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &quot;BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık&quot;</span></span>
-<span id="cb24-3"><a href="#cb24-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> &quot;İST347 Dönem Ödevi — Grup 14&quot;</span></span>
-<span id="cb24-4"><a href="#cb24-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span></span>
-<span id="cb24-5"><a href="#cb24-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - &quot;Hasan Efe Kocasu (2240329066)&quot;</span></span>
-<span id="cb24-6"><a href="#cb24-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
-<span id="cb24-7"><a href="#cb24-7" aria-hidden="true" tabindex="-1"></a><span class="an">date-format:</span><span class="co"> &quot;D MMMM YYYY&quot;</span></span>
-<span id="cb24-8"><a href="#cb24-8" aria-hidden="true" tabindex="-1"></a><span class="an">lang:</span><span class="co"> tr</span></span>
-<span id="cb24-9"><a href="#cb24-9" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
-<span id="cb24-10"><a href="#cb24-10" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
-<span id="cb24-11"><a href="#cb24-11" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
-<span id="cb24-12"><a href="#cb24-12" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 2</span></span>
-<span id="cb24-13"><a href="#cb24-13" aria-hidden="true" tabindex="-1"></a><span class="co">    number-sections: true</span></span>
-<span id="cb24-14"><a href="#cb24-14" aria-hidden="true" tabindex="-1"></a><span class="co">    embed-resources: true</span></span>
-<span id="cb24-15"><a href="#cb24-15" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: show</span></span>
-<span id="cb24-16"><a href="#cb24-16" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
-<span id="cb24-17"><a href="#cb24-17" aria-hidden="true" tabindex="-1"></a><span class="co">    theme: cosmo</span></span>
-<span id="cb24-18"><a href="#cb24-18" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
-<span id="cb24-19"><a href="#cb24-19" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
-<span id="cb24-20"><a href="#cb24-20" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
-<span id="cb24-21"><a href="#cb24-21" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
-<span id="cb24-22"><a href="#cb24-22" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-25"><a href="#cb24-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-26"><a href="#cb24-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: kurulum</span></span>
-<span id="cb24-27"><a href="#cb24-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
-<span id="cb24-28"><a href="#cb24-28" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;hazirlik.R&quot;</span>)   <span class="co"># Veri yükleme ve hazırlama (rapor ve sunum ortak)</span></span>
-<span id="cb24-29"><a href="#cb24-29" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
-<span id="cb24-30"><a href="#cb24-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
-<span id="cb24-31"><a href="#cb24-31" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">fig.align =</span> <span class="st">&quot;center&quot;</span>, <span class="at">out.width =</span> <span class="st">&quot;85%&quot;</span>)</span>
-<span id="cb24-32"><a href="#cb24-32" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-33"><a href="#cb24-33" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-34"><a href="#cb24-34" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-35"><a href="#cb24-35" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!--</span></span>
-<span id="cb24-36"><a href="#cb24-36" aria-hidden="true" tabindex="-1"></a><span class="in">YÖNERGE NOTLARI</span></span>
-<span id="cb24-37"><a href="#cb24-37" aria-hidden="true" tabindex="-1"></a><span class="in">- Başlıkları DEĞİŞTİRMEYİN; altlarını doldurun. Yorum etiketi</span></span>
-<span id="cb24-38"><a href="#cb24-38" aria-hidden="true" tabindex="-1"></a><span class="in">  ile yazılmış açıklamaları tamamladıkça silebilirsiniz.</span></span>
-<span id="cb24-39"><a href="#cb24-39" aria-hidden="true" tabindex="-1"></a><span class="in">- Her çıktının altına 1–2 cümlelik YORUM yazın. Yorumsuz çıktı puan almaz.</span></span>
-<span id="cb24-40"><a href="#cb24-40" aria-hidden="true" tabindex="-1"></a><span class="in">- Metindeki sayıları elle değil, SATIR İÇİ KOD ile yazın.</span></span>
-<span id="cb24-41"><a href="#cb24-41" aria-hidden="true" tabindex="-1"></a><span class="in">- Sık sık Render edin!</span></span>
-<span id="cb24-42"><a href="#cb24-42" aria-hidden="true" tabindex="-1"></a><span class="in">--&gt;</span></span>
-<span id="cb24-43"><a href="#cb24-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-44"><a href="#cb24-44" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-45"><a href="#cb24-45" aria-hidden="true" tabindex="-1"></a><span class="fu"># Giriş ve Araştırma Soruları</span></span>
-<span id="cb24-46"><a href="#cb24-46" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-47"><a href="#cb24-47" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Verinin kaynağı, birimi, gözlem ve değişken sayısı. Sayılar satır içi kodla. --&gt;</span></span>
-<span id="cb24-48"><a href="#cb24-48" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-49"><a href="#cb24-49" aria-hidden="true" tabindex="-1"></a>Bu çalışmada <span class="in">`CPS1985`</span> verisi kullanılmıştır. Veri <span class="in">`r nrow(veri)`</span> gözlem ve <span class="in">`r ncol(veri)`</span> değişkenden oluşmaktadır.</span>
-<span id="cb24-50"><a href="#cb24-50" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-51"><a href="#cb24-51" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Kullanılan değişkenlerin tablosu: ad, anlam, birim, tür --&gt;</span></span>
-<span id="cb24-52"><a href="#cb24-52" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-53"><a href="#cb24-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Değişken <span class="pp">|</span> Anlamı <span class="pp">|</span> Birim <span class="pp">|</span> Tür              <span class="pp">|</span></span>
-<span id="cb24-54"><a href="#cb24-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|----------|--------|-------|------------------|</span></span>
-<span id="cb24-55"><a href="#cb24-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`wage`</span>    <span class="pp">|</span> Saatlik Ücret <span class="pp">|</span> USD($) <span class="pp">|</span> Sayısal <span class="pp">|</span></span>
-<span id="cb24-56"><a href="#cb24-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`education`</span><span class="pp">|</span> Eğitim yılı <span class="pp">|</span> Yıl(zaman)<span class="pp">|</span> Sayısal <span class="pp">|</span></span>
-<span id="cb24-57"><a href="#cb24-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`experience`</span><span class="pp">|</span> İş Deneyimi <span class="pp">|</span> Yıl(zaman) <span class="pp">|</span> Sayısal <span class="pp">|</span></span>
-<span id="cb24-58"><a href="#cb24-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`age`</span><span class="pp">|</span> Yaş <span class="pp">|</span> Yıl(zaman) <span class="pp">|</span> Sayısal <span class="pp">|</span></span>
-<span id="cb24-59"><a href="#cb24-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`gender`</span><span class="pp">|</span> Cinsiyet <span class="pp">|</span> male/female <span class="pp">|</span> Faktör <span class="pp">|</span></span>
-<span id="cb24-60"><a href="#cb24-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`union`</span><span class="pp">|</span> Sendika Üyeliği <span class="pp">|</span> yes/no <span class="pp">|</span> Faktör  <span class="pp">|</span></span>
-<span id="cb24-61"><a href="#cb24-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`married`</span><span class="pp">|</span> Medeni Durumu <span class="pp">|</span> yes/no <span class="pp">|</span> Faktör <span class="pp">|</span></span>
-<span id="cb24-62"><a href="#cb24-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`sector`</span><span class="pp">|</span> Sektörü <span class="pp">|</span> Manufacturing/Construction/other<span class="pp">|</span> Faktör <span class="pp">|</span></span>
-<span id="cb24-63"><a href="#cb24-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`occupation`</span><span class="pp">|</span> Meslek <span class="pp">|</span> worker/  <span class="pp">|</span> Faktör <span class="pp">|</span></span>
-<span id="cb24-64"><a href="#cb24-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`education_level`</span><span class="pp">|</span> Eğitim Düzeyi <span class="pp">|</span> Below High School/High School/Some College <span class="pp">|</span> Ordinal <span class="pp">|</span></span>
-<span id="cb24-65"><a href="#cb24-65" aria-hidden="true" tabindex="-1"></a>: Kullanılan değişkenler</span>
-<span id="cb24-66"><a href="#cb24-66" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-67"><a href="#cb24-67" aria-hidden="true" tabindex="-1"></a><span class="in">`occupation`</span> değişkeninin kategorilerini tamamla</span>
-<span id="cb24-68"><a href="#cb24-68" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-69"><a href="#cb24-69" aria-hidden="true" tabindex="-1"></a>**Araştırma soruları**</span>
-<span id="cb24-70"><a href="#cb24-70" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-71"><a href="#cb24-71" aria-hidden="true" tabindex="-1"></a><span class="ss">1.  </span>Evli olan ve evli olmayan kadınların saatlik ücretleri farklı mı? (t testi / mann whitney)</span>
-<span id="cb24-72"><a href="#cb24-72" aria-hidden="true" tabindex="-1"></a><span class="ss">2.  </span>Sendika üyeliği ile sektör arasında ilişki var mı? (ki kare)</span>
-<span id="cb24-73"><a href="#cb24-73" aria-hidden="true" tabindex="-1"></a><span class="ss">3.  </span>Sektörlere göre saatlik ücret farklı mı? (anova / kruskal wallis)</span>
-<span id="cb24-74"><a href="#cb24-74" aria-hidden="true" tabindex="-1"></a><span class="ss">4.  </span>Eğitim yılı arttıkça saatlik ücret artıyor mu? (korelasyon ve regresyon)</span>
-<span id="cb24-75"><a href="#cb24-75" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-76"><a href="#cb24-76" aria-hidden="true" tabindex="-1"></a><span class="fu"># Veri Hazırlama</span></span>
-<span id="cb24-77"><a href="#cb24-77" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-78"><a href="#cb24-78" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,</span></span>
-<span id="cb24-79"><a href="#cb24-79" aria-hidden="true" tabindex="-1"></a><span class="co">     faktör dönüşümleri, türetilen değişken(ler), eksik veri kararı ve gerekçesi. --&gt;</span></span>
-<span id="cb24-80"><a href="#cb24-80" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-81"><a href="#cb24-81" aria-hidden="true" tabindex="-1"></a>Analiz öncesinde <span class="in">`hazirlik.R`</span> betiği aracılığıyla <span class="in">`AER`</span> paketindeki <span class="in">`CPS1985`</span> veri seti yüklenmiştir. Toplam <span class="in">`r nrow(ham_veri)`</span> gözlem ve <span class="in">`r ncol(ham_veri)`</span> değişkenden oluşan ham veride, araştırma sorularımız kapsamında yer almadıkları için <span class="in">`ethnicity`</span> ve <span class="in">`region`</span> değişkenleri <span class="in">`select()`</span> ile çıkarılmış; kalan 9 değişken orijinal adları ve faktör düzeyleriyle korunmuştur. Ayrıca ödev yönergesi doğrultusunda sayısal <span class="in">`education`</span> (eğitim yılı) değişkeninden <span class="in">`mutate()`</span> ve <span class="in">`case_when()`</span> kullanılarak üç düzeyli sıralı bir faktör olan <span class="in">`education_level`</span> (*Below High School*, *High School*, *Some College*) türetilmiştir.</span>
-<span id="cb24-82"><a href="#cb24-82" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-85"><a href="#cb24-85" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-86"><a href="#cb24-86" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: eksik-degerler</span></span>
-<span id="cb24-87"><a href="#cb24-87" aria-hidden="true" tabindex="-1"></a><span class="co"># Eksik değerlerin sayısı (ham veride)</span></span>
-<span id="cb24-88"><a href="#cb24-88" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(ham_veri))</span>
-<span id="cb24-89"><a href="#cb24-89" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-90"><a href="#cb24-90" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-91"><a href="#cb24-91" aria-hidden="true" tabindex="-1"></a>Ham veri setindeki tüm değişkenler incelendiğinde toplam eksik değer sayısının <span class="in">`r sum(is.na(ham_veri))`</span> olduğu görülmektedir. Veride herhangi bir kayıp gözlem bulunmadığından gözlem silme veya değer atama işlemi uygulanmamış, <span class="in">`r nrow(veri)`</span> gözlemin tamamı analize dahil edilmiştir.</span>
-<span id="cb24-92"><a href="#cb24-92" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-95"><a href="#cb24-95" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-96"><a href="#cb24-96" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: hazir-veri</span></span>
-<span id="cb24-97"><a href="#cb24-97" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(veri)</span>
-<span id="cb24-98"><a href="#cb24-98" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-99"><a href="#cb24-99" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-100"><a href="#cb24-100" aria-hidden="true" tabindex="-1"></a>Veri hazırlama adımları tamamlandıktan sonra elde edilen <span class="in">`veri`</span> tablosu <span class="in">`r nrow(veri)`</span> gözlem ve <span class="in">`r ncol(veri)`</span> değişkenden oluşmaktadır. Değişken türleri kontrol edildiğinde <span class="in">`wage`</span>, <span class="in">`education`</span>, <span class="in">`experience`</span> ve <span class="in">`age`</span> değişkenlerinin sayısal (<span class="in">`dbl`</span>), <span class="in">`education_level`</span> değişkeninin sıralı faktör (<span class="in">`ord`</span>), diğer kategorik değişkenlerin ise orijinal etiketlerini koruyan faktör (<span class="in">`fct`</span>) yapısında olduğu doğrulanmıştır.</span>
-<span id="cb24-101"><a href="#cb24-101" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-102"><a href="#cb24-102" aria-hidden="true" tabindex="-1"></a><span class="fu"># Kendi Fonksiyonumuz</span></span>
-<span id="cb24-103"><a href="#cb24-103" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-104"><a href="#cb24-104" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Rapor boyunca en az iki kez kullanacağınız bir fonksiyon. stop() ile hata kontrolü olsun. --&gt;</span></span>
-<span id="cb24-105"><a href="#cb24-105" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-108"><a href="#cb24-108" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-109"><a href="#cb24-109" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fonksiyon</span></span>
-<span id="cb24-110"><a href="#cb24-110" aria-hidden="true" tabindex="-1"></a><span class="co"># fonksiyon_adi &lt;- function(...) {</span></span>
-<span id="cb24-111"><a href="#cb24-111" aria-hidden="true" tabindex="-1"></a><span class="co">#   if (...) stop(&quot;Anlaşılır bir hata mesajı&quot;)</span></span>
-<span id="cb24-112"><a href="#cb24-112" aria-hidden="true" tabindex="-1"></a><span class="co">#   ...</span></span>
-<span id="cb24-113"><a href="#cb24-113" aria-hidden="true" tabindex="-1"></a><span class="co"># }</span></span>
-<span id="cb24-114"><a href="#cb24-114" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-115"><a href="#cb24-115" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-116"><a href="#cb24-116" aria-hidden="true" tabindex="-1"></a><span class="fu"># Keşifsel Veri Analizi ve Görselleştirme</span></span>
-<span id="cb24-117"><a href="#cb24-117" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-118"><a href="#cb24-118" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-119"><a href="#cb24-119" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- En az 4 ggplot (dağılım, grup karşılaştırması, ilişki, kategorik) + en az 1 plotly.</span></span>
-<span id="cb24-120"><a href="#cb24-120" aria-hidden="true" tabindex="-1"></a><span class="in">     Her grafik: label fig-..., fig-cap, Türkçe eksen adları + birim, altında yorum. --&gt;</span></span>
-<span id="cb24-121"><a href="#cb24-121" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-122"><a href="#cb24-122" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-125"><a href="#cb24-125" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-126"><a href="#cb24-126" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-dagilim</span></span>
-<span id="cb24-127"><a href="#cb24-127" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;... değişkeninin dağılımı&quot;</span></span>
-<span id="cb24-128"><a href="#cb24-128" aria-hidden="true" tabindex="-1"></a><span class="co"># ggplot(veri, aes(...)) + geom_histogram(...) + labs(x = &quot;...&quot;, y = &quot;...&quot;)</span></span>
-<span id="cb24-129"><a href="#cb24-129" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-130"><a href="#cb24-130" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-131"><a href="#cb24-131" aria-hidden="true" tabindex="-1"></a>@fig-dagilim ... göstermektedir.</span>
-<span id="cb24-132"><a href="#cb24-132" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-133"><a href="#cb24-133" aria-hidden="true" tabindex="-1"></a><span class="fu"># Betimsel İstatistikler</span></span>
-<span id="cb24-134"><a href="#cb24-134" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-135"><a href="#cb24-135" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-136"><a href="#cb24-136" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Sayısal değişkenler tablosu; gruplara göre özet tablo (knitr::kable, başlıklı);</span></span>
-<span id="cb24-137"><a href="#cb24-137" aria-hidden="true" tabindex="-1"></a><span class="in">     frekans/yüzde tabloları; aykırı değerler; ortalama mı ortanca mı? --&gt;</span></span>
-<span id="cb24-138"><a href="#cb24-138" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-139"><a href="#cb24-139" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-142"><a href="#cb24-142" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-143"><a href="#cb24-143" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-ozet</span></span>
-<span id="cb24-144"><a href="#cb24-144" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Gruplara göre ... özeti&quot;</span></span>
-<span id="cb24-145"><a href="#cb24-145" aria-hidden="true" tabindex="-1"></a><span class="co"># veri |&gt; group_by(...) |&gt; summarise(...) |&gt; knitr::kable(digits = 2)</span></span>
-<span id="cb24-146"><a href="#cb24-146" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-147"><a href="#cb24-147" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-148"><a href="#cb24-148" aria-hidden="true" tabindex="-1"></a><span class="fu"># Dağılım, Güven Aralığı ve Bootstrap</span></span>
-<span id="cb24-149"><a href="#cb24-149" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-150"><a href="#cb24-150" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-151"><a href="#cb24-151" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Q-Q grafiği + histogram/normal eğri; ortalama için %95 GA (formül + t.test);</span></span>
-<span id="cb24-152"><a href="#cb24-152" aria-hidden="true" tabindex="-1"></a><span class="in">     bir oran için GA; ortanca (vb.) için bootstrap GA (set.seed ile). --&gt;</span></span>
-<span id="cb24-153"><a href="#cb24-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-154"><a href="#cb24-154" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-157"><a href="#cb24-157" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-158"><a href="#cb24-158" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: guven-araligi</span></span>
-<span id="cb24-159"><a href="#cb24-159" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">347</span>)</span>
-<span id="cb24-160"><a href="#cb24-160" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-161"><a href="#cb24-161" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-162"><a href="#cb24-162" aria-hidden="true" tabindex="-1"></a><span class="fu"># Hipotez Testleri</span></span>
-<span id="cb24-163"><a href="#cb24-163" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-164"><a href="#cb24-164" aria-hidden="true" tabindex="-1"></a><span class="fu">## İki Grubun Karşılaştırılması</span></span>
-<span id="cb24-165"><a href="#cb24-165" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-166"><a href="#cb24-166" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-167"><a href="#cb24-167" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Hipotezler; varsayımlar (shapiro.test, var.test / Q-Q); Welch t-testi;</span></span>
-<span id="cb24-168"><a href="#cb24-168" aria-hidden="true" tabindex="-1"></a><span class="in">     Mann–Whitney U; Cohen&#39;s d; raporlama cümlesi. --&gt;</span></span>
-<span id="cb24-169"><a href="#cb24-169" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-170"><a href="#cb24-170" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-171"><a href="#cb24-171" aria-hidden="true" tabindex="-1"></a><span class="fu">## Kategorik Değişkenler Arasındaki İlişki</span></span>
-<span id="cb24-172"><a href="#cb24-172" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-173"><a href="#cb24-173" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-174"><a href="#cb24-174" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Çapraz tablo; chisq.test + beklenen frekanslar; gerekirse fisher.test;</span></span>
-<span id="cb24-175"><a href="#cb24-175" aria-hidden="true" tabindex="-1"></a><span class="in">     Cramér&#39;s V; raporlama cümlesi. --&gt;</span></span>
-<span id="cb24-176"><a href="#cb24-176" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-177"><a href="#cb24-177" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-178"><a href="#cb24-178" aria-hidden="true" tabindex="-1"></a><span class="fu"># Üç ya da Daha Fazla Grubun Karşılaştırılması</span></span>
-<span id="cb24-179"><a href="#cb24-179" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-180"><a href="#cb24-180" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-181"><a href="#cb24-181" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- ANOVA tablosu + eta kare; artık grafikleri, Shapiro–Wilk, Levene;</span></span>
-<span id="cb24-182"><a href="#cb24-182" aria-hidden="true" tabindex="-1"></a><span class="in">     gerekirse Welch ANOVA; post-hoc (Tukey / Games–Howell);</span></span>
-<span id="cb24-183"><a href="#cb24-183" aria-hidden="true" tabindex="-1"></a><span class="in">     Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. --&gt;</span></span>
-<span id="cb24-184"><a href="#cb24-184" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-185"><a href="#cb24-185" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-186"><a href="#cb24-186" aria-hidden="true" tabindex="-1"></a>Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (<span class="in">`wage`</span>) çalıştıkları sektöre (<span class="in">`sector`</span>: *manufacturing*, *construction*, *other*) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir. Analizde öncelikle betimsel istatistikler sunulmuş, ardından varsayım testleri uygulanarak uygun hipotez testine karar verilmiştir.</span>
-<span id="cb24-187"><a href="#cb24-187" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-190"><a href="#cb24-190" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-191"><a href="#cb24-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-sektor-ozet</span></span>
-<span id="cb24-192"><a href="#cb24-192" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Sektörlere göre saatlik ücret betimsel istatistikleri&quot;</span></span>
-<span id="cb24-193"><a href="#cb24-193" aria-hidden="true" tabindex="-1"></a>veri <span class="sc">|&gt;</span></span>
-<span id="cb24-194"><a href="#cb24-194" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Sektör <span class="ot">=</span> sector) <span class="sc">|&gt;</span></span>
-<span id="cb24-195"><a href="#cb24-195" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb24-196"><a href="#cb24-196" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb24-197"><a href="#cb24-197" aria-hidden="true" tabindex="-1"></a>    <span class="at">Ortalama =</span> <span class="fu">mean</span>(wage),</span>
-<span id="cb24-198"><a href="#cb24-198" aria-hidden="true" tabindex="-1"></a>    <span class="at">SS =</span> <span class="fu">sd</span>(wage),</span>
-<span id="cb24-199"><a href="#cb24-199" aria-hidden="true" tabindex="-1"></a>    <span class="at">Ortanca =</span> <span class="fu">median</span>(wage),</span>
-<span id="cb24-200"><a href="#cb24-200" aria-hidden="true" tabindex="-1"></a>    <span class="at">IQR =</span> <span class="fu">IQR</span>(wage),</span>
-<span id="cb24-201"><a href="#cb24-201" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb24-202"><a href="#cb24-202" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
-<span id="cb24-203"><a href="#cb24-203" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
-<span id="cb24-204"><a href="#cb24-204" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-205"><a href="#cb24-205" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-206"><a href="#cb24-206" aria-hidden="true" tabindex="-1"></a><span class="fu">## Varsayım Kontrolleri</span></span>
-<span id="cb24-207"><a href="#cb24-207" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-208"><a href="#cb24-208" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_0: \mu_{\text{manufacturing}} = \mu_{\text{construction}} = \mu_{\text{other}}$ (Sektörlere göre ortalama saatlik ücretler eşittir.)</span>
-<span id="cb24-209"><a href="#cb24-209" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_1:$ En az bir sektörün ortalama saatlik ücreti diğerlerinden farklıdır.</span>
-<span id="cb24-210"><a href="#cb24-210" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-211"><a href="#cb24-211" aria-hidden="true" tabindex="-1"></a>Parametrik tek yönlü ANOVA&#39;nın uygulanabilmesi için model artıklarının normal dağılması ve grup varyanslarının homojen olması gerekir. Bu çalışmada saatlik ücret değişkeninin orijinal ölçeğini korumak amacıyla logaritmik dönüşüm yapılmamasına karar verilmiş ve varsayımlar ham <span class="in">`wage`</span> değerleri üzerinden sınanmıştır.</span>
-<span id="cb24-212"><a href="#cb24-212" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-215"><a href="#cb24-215" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-216"><a href="#cb24-216" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-anova-artik</span></span>
-<span id="cb24-217"><a href="#cb24-217" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Sektörlere göre saatlik ücret modeli artık tanı grafikleri&quot;</span></span>
-<span id="cb24-218"><a href="#cb24-218" aria-hidden="true" tabindex="-1"></a>anova_model <span class="ot">&lt;-</span> <span class="fu">aov</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
-<span id="cb24-219"><a href="#cb24-219" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-220"><a href="#cb24-220" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
-<span id="cb24-221"><a href="#cb24-221" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(anova_model)</span>
-<span id="cb24-222"><a href="#cb24-222" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
-<span id="cb24-223"><a href="#cb24-223" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-224"><a href="#cb24-224" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-227"><a href="#cb24-227" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-228"><a href="#cb24-228" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: anova-varsayimlar</span></span>
-<span id="cb24-229"><a href="#cb24-229" aria-hidden="true" tabindex="-1"></a><span class="co"># 1) Artıkların normalliği: Shapiro-Wilk testi</span></span>
-<span id="cb24-230"><a href="#cb24-230" aria-hidden="true" tabindex="-1"></a>shapiro_anova <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(anova_model))</span>
-<span id="cb24-231"><a href="#cb24-231" aria-hidden="true" tabindex="-1"></a>shapiro_anova</span>
-<span id="cb24-232"><a href="#cb24-232" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-233"><a href="#cb24-233" aria-hidden="true" tabindex="-1"></a><span class="co"># 2) Varyans homojenliği: Levene testi</span></span>
-<span id="cb24-234"><a href="#cb24-234" aria-hidden="true" tabindex="-1"></a>levene_anova <span class="ot">&lt;-</span> car<span class="sc">::</span><span class="fu">leveneTest</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
-<span id="cb24-235"><a href="#cb24-235" aria-hidden="true" tabindex="-1"></a>levene_anova</span>
-<span id="cb24-236"><a href="#cb24-236" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-237"><a href="#cb24-237" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-238"><a href="#cb24-238" aria-hidden="true" tabindex="-1"></a>**Varsayım Değerlendirmesi ve Karar:** @fig-anova-artik üzerindeki Normal Q-Q grafiğinde sağ kuyrukta belirgin sapmalar görülmekte olup Shapiro–Wilk testi de artıkların normal dağılmadığını doğrulamaktadır ($W = `r round(shapiro_anova$statistic, 3)`$, $p = `r signif(shapiro_anova$p.value, 3)`$). Varyans homojenliği için uygulanan Levene testinde ise $F = `r round(levene_anova[[&quot;F value&quot;]][1], 2)`$ ($p = `r round(levene_anova[[&quot;Pr(&gt;F)&quot;]][1], 4)`$) elde edilmiştir. Log dönüşümü uygulanmadığı ve normallik varsayımı sağlanmadığı için karar akışı doğrultusunda **esas analiz olarak parametrik olmayan Kruskal–Wallis testi** seçilmiş; yönerge gereği parametrik sonuçlarla karşılaştırma yapmak üzere **Welch ANOVA ve tek yönlü ANOVA ($\eta^2$)** ayrıca raporlanmıştır.</span>
-<span id="cb24-239"><a href="#cb24-239" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-240"><a href="#cb24-240" aria-hidden="true" tabindex="-1"></a><span class="fu">## Kruskal–Wallis Testi (Parametrik Olmayan)</span></span>
-<span id="cb24-241"><a href="#cb24-241" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-244"><a href="#cb24-244" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-245"><a href="#cb24-245" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: kruskal-sektor</span></span>
-<span id="cb24-246"><a href="#cb24-246" aria-hidden="true" tabindex="-1"></a>kw_sektor <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
-<span id="cb24-247"><a href="#cb24-247" aria-hidden="true" tabindex="-1"></a>kw_sektor</span>
-<span id="cb24-248"><a href="#cb24-248" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-249"><a href="#cb24-249" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-250"><a href="#cb24-250" aria-hidden="true" tabindex="-1"></a>**Yorum:** Normallik varsayımının sağlanmaması nedeniyle uygulanan Kruskal–Wallis testi sonucunda $\chi^2(<span class="in">`r kw_sektor$parameter`</span>) = <span class="in">`r round(kw_sektor$statistic, 2)`</span>$, $p = <span class="in">`r round(kw_sektor$p.value, 4)`</span>$ bulunmuştur. $p &gt; 0.05$ olduğundan $H_0$ hipotezi reddedilememiştir; sektörler arasında saatlik ücret açısından istatistiksel olarak anlamlı bir fark yoktur. Ana hipotez testi anlamlı çıkmadığı için post-hoc (Dunn) çoklu karşılaştırma testine geçilmemiştir.</span>
-<span id="cb24-251"><a href="#cb24-251" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-252"><a href="#cb24-252" aria-hidden="true" tabindex="-1"></a><span class="fu">## Parametrik Karşılaştırma: Welch ANOVA ve Tek Yönlü ANOVA</span></span>
-<span id="cb24-253"><a href="#cb24-253" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-256"><a href="#cb24-256" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-257"><a href="#cb24-257" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: welch-ve-anova</span></span>
-<span id="cb24-258"><a href="#cb24-258" aria-hidden="true" tabindex="-1"></a><span class="co"># Varyans eşitliği varsayımına dayanmayan Welch ANOVA</span></span>
-<span id="cb24-259"><a href="#cb24-259" aria-hidden="true" tabindex="-1"></a>welch_anova <span class="ot">&lt;-</span> <span class="fu">oneway.test</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri, <span class="at">var.equal =</span> <span class="cn">FALSE</span>)</span>
-<span id="cb24-260"><a href="#cb24-260" aria-hidden="true" tabindex="-1"></a>welch_anova</span>
-<span id="cb24-261"><a href="#cb24-261" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-262"><a href="#cb24-262" aria-hidden="true" tabindex="-1"></a><span class="co"># Etki büyüklüğü (eta kare) ve klasik ANOVA tablosu</span></span>
-<span id="cb24-263"><a href="#cb24-263" aria-hidden="true" tabindex="-1"></a>anova_tablo <span class="ot">&lt;-</span> <span class="fu">summary</span>(anova_model)[[<span class="dv">1</span>]]</span>
-<span id="cb24-264"><a href="#cb24-264" aria-hidden="true" tabindex="-1"></a>eta_kare <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]][<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]])</span>
-<span id="cb24-265"><a href="#cb24-265" aria-hidden="true" tabindex="-1"></a>sd_grup  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">1</span>]</span>
-<span id="cb24-266"><a href="#cb24-266" aria-hidden="true" tabindex="-1"></a>sd_artik <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">2</span>]</span>
-<span id="cb24-267"><a href="#cb24-267" aria-hidden="true" tabindex="-1"></a>f_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;F value&quot;</span>]][<span class="dv">1</span>]</span>
-<span id="cb24-268"><a href="#cb24-268" aria-hidden="true" tabindex="-1"></a>p_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Pr(&gt;F)&quot;</span>]][<span class="dv">1</span>]</span>
-<span id="cb24-269"><a href="#cb24-269" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-270"><a href="#cb24-270" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-273"><a href="#cb24-273" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-274"><a href="#cb24-274" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-anova-sektor</span></span>
-<span id="cb24-275"><a href="#cb24-275" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Sektörlere göre saatlik ücret ($) tek yönlü ANOVA ve etki büyüklüğü tablosu&quot;</span></span>
-<span id="cb24-276"><a href="#cb24-276" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">knitr.kable.NA =</span> <span class="st">&quot;&quot;</span>)</span>
-<span id="cb24-277"><a href="#cb24-277" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
-<span id="cb24-278"><a href="#cb24-278" aria-hidden="true" tabindex="-1"></a>  anova_tablo,</span>
-<span id="cb24-279"><a href="#cb24-279" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>),</span>
-<span id="cb24-280"><a href="#cb24-280" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serbestlik Derecesi (sd)&quot;</span>, <span class="st">&quot;Kareler Toplamı&quot;</span>, <span class="st">&quot;Kareler Ortalaması&quot;</span>, <span class="st">&quot;F Değeri&quot;</span>, <span class="st">&quot;p-değeri&quot;</span>)</span>
-<span id="cb24-281"><a href="#cb24-281" aria-hidden="true" tabindex="-1"></a>)</span>
-<span id="cb24-282"><a href="#cb24-282" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-283"><a href="#cb24-283" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-284"><a href="#cb24-284" aria-hidden="true" tabindex="-1"></a>**Yorum:** Parametrik olmayan bulguyu desteklemek amacıyla uygulanan Welch ANOVA ($F = <span class="in">`r round(welch_anova$statistic, 2)`</span>$, $p = <span class="in">`r round(welch_anova$p.value, 4)`</span>$) ve klasik tek yönlü ANOVA ($F(<span class="in">`r sd_grup`</span>, <span class="in">`r sd_artik`</span>) = <span class="in">`r round(f_anova, 2)`</span>$, $p = <span class="in">`r round(p_anova, 4)`</span>$, $\eta^2 = <span class="in">`r round(eta_kare, 3)`</span>$) sonuçları da Kruskal–Wallis testiyle tamamen tutarlıdır. Hesaplanan $\eta^2 = <span class="in">`r round(eta_kare, 3)`</span>$ değeri, saatlik ücretteki toplam değişkenliğin yalnızca %<span class="in">`r round(eta_kare * 100, 1)`</span>&#39;inin sektör farkıyla açıklandığını ve etki büyüklüğünün ihmal edilebilir düzeyde olduğunu göstermektedir. Parametrik testler de anlamlı çıkmadığından ($p &gt; 0.05$) post-hoc karşılaştırmalar yapılmamıştır.</span>
-<span id="cb24-285"><a href="#cb24-285" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-286"><a href="#cb24-286" aria-hidden="true" tabindex="-1"></a><span class="fu">## Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği</span></span>
-<span id="cb24-287"><a href="#cb24-287" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-290"><a href="#cb24-290" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-291"><a href="#cb24-291" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-sektor-ga</span></span>
-<span id="cb24-292"><a href="#cb24-292" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Sektörlere göre saatlik ücret dağılımı, grup ortalamaları ve %95 güven aralıkları&quot;</span></span>
-<span id="cb24-293"><a href="#cb24-293" aria-hidden="true" tabindex="-1"></a>sektor_ozet_ga <span class="ot">&lt;-</span> veri <span class="sc">|&gt;</span></span>
-<span id="cb24-294"><a href="#cb24-294" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sector) <span class="sc">|&gt;</span></span>
-<span id="cb24-295"><a href="#cb24-295" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
-<span id="cb24-296"><a href="#cb24-296" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
-<span id="cb24-297"><a href="#cb24-297" aria-hidden="true" tabindex="-1"></a>    <span class="at">ortalama =</span> <span class="fu">mean</span>(wage),</span>
-<span id="cb24-298"><a href="#cb24-298" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss =</span> <span class="fu">sd</span>(wage),</span>
-<span id="cb24-299"><a href="#cb24-299" aria-hidden="true" tabindex="-1"></a>    <span class="at">sh =</span> ss <span class="sc">/</span> <span class="fu">sqrt</span>(n),</span>
-<span id="cb24-300"><a href="#cb24-300" aria-hidden="true" tabindex="-1"></a>    <span class="at">alt =</span> ortalama <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
-<span id="cb24-301"><a href="#cb24-301" aria-hidden="true" tabindex="-1"></a>    <span class="at">ust =</span> ortalama <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
-<span id="cb24-302"><a href="#cb24-302" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
-<span id="cb24-303"><a href="#cb24-303" aria-hidden="true" tabindex="-1"></a>  )</span>
-<span id="cb24-304"><a href="#cb24-304" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-305"><a href="#cb24-305" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
-<span id="cb24-306"><a href="#cb24-306" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(</span>
-<span id="cb24-307"><a href="#cb24-307" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> veri,</span>
-<span id="cb24-308"><a href="#cb24-308" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> wage, <span class="at">colour =</span> sector),</span>
-<span id="cb24-309"><a href="#cb24-309" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.35</span></span>
-<span id="cb24-310"><a href="#cb24-310" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb24-311"><a href="#cb24-311" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(</span>
-<span id="cb24-312"><a href="#cb24-312" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
-<span id="cb24-313"><a href="#cb24-313" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">ymin =</span> alt, <span class="at">ymax =</span> ust),</span>
-<span id="cb24-314"><a href="#cb24-314" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
-<span id="cb24-315"><a href="#cb24-315" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb24-316"><a href="#cb24-316" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
-<span id="cb24-317"><a href="#cb24-317" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
-<span id="cb24-318"><a href="#cb24-318" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> ortalama),</span>
-<span id="cb24-319"><a href="#cb24-319" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
-<span id="cb24-320"><a href="#cb24-320" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb24-321"><a href="#cb24-321" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
-<span id="cb24-322"><a href="#cb24-322" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Sektör&quot;</span>,</span>
-<span id="cb24-323"><a href="#cb24-323" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Saatlik Ücret ($)&quot;</span>,</span>
-<span id="cb24-324"><a href="#cb24-324" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Siyah noktalar grup ortalamalarını, hata çubukları %95 güven aralıklarını göstermektedir&quot;</span></span>
-<span id="cb24-325"><a href="#cb24-325" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
-<span id="cb24-326"><a href="#cb24-326" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;none&quot;</span>)</span>
-<span id="cb24-327"><a href="#cb24-327" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-328"><a href="#cb24-328" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-329"><a href="#cb24-329" aria-hidden="true" tabindex="-1"></a>**Yorum:** @fig-sektor-ga incelendiğinde üç sektörün örneklem ortalamaları ve %95 güven aralıkları görülmektedir. *(Buraya grafikte hangi sektörün güven aralığının gözlem sayısı nedeniyle daha geniş olduğunu ve güven aralıklarının birbiriyle örtüşme durumunu 1–2 cümleyle yorumlayınız.)*</span>
-<span id="cb24-330"><a href="#cb24-330" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-331"><a href="#cb24-331" aria-hidden="true" tabindex="-1"></a><span class="fu"># Korelasyon ve Basit Doğrusal Regresyon</span></span>
-<span id="cb24-332"><a href="#cb24-332" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-333"><a href="#cb24-333" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
-<span id="cb24-334"><a href="#cb24-334" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Serpilme grafiği; Pearson + Spearman; lm() ve yorumu; confint();</span></span>
-<span id="cb24-335"><a href="#cb24-335" aria-hidden="true" tabindex="-1"></a><span class="in">     plot(model) ile artık analizi; predict() ile güven ve kestirim aralığı;</span></span>
-<span id="cb24-336"><a href="#cb24-336" aria-hidden="true" tabindex="-1"></a><span class="in">     aykırı/etkili gözlemler. --&gt;</span></span>
-<span id="cb24-337"><a href="#cb24-337" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
-<span id="cb24-338"><a href="#cb24-338" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-339"><a href="#cb24-339" aria-hidden="true" tabindex="-1"></a><span class="fu"># Sonuç</span></span>
-<span id="cb24-340"><a href="#cb24-340" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-341"><a href="#cb24-341" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Her araştırma sorusuna kısa cevap. Kısıtlar. --&gt;</span></span>
-<span id="cb24-342"><a href="#cb24-342" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-343"><a href="#cb24-343" aria-hidden="true" tabindex="-1"></a><span class="ss">1.  </span>**Soru 1:** ...</span>
-<span id="cb24-344"><a href="#cb24-344" aria-hidden="true" tabindex="-1"></a><span class="ss">2.  </span>**Soru 2:** ...</span>
-<span id="cb24-345"><a href="#cb24-345" aria-hidden="true" tabindex="-1"></a><span class="ss">3.  </span>**Soru 3:** ...</span>
-<span id="cb24-346"><a href="#cb24-346" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-347"><a href="#cb24-347" aria-hidden="true" tabindex="-1"></a>**Kısıtlar:** ...</span>
-<span id="cb24-348"><a href="#cb24-348" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-349"><a href="#cb24-349" aria-hidden="true" tabindex="-1"></a><span class="fu">## Grup İçi İş Bölümü {.unnumbered}</span></span>
-<span id="cb24-350"><a href="#cb24-350" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-351"><a href="#cb24-351" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Üye              <span class="pp">|</span> Yaptığı bölümler / katkısı                  <span class="pp">|</span></span>
-<span id="cb24-352"><a href="#cb24-352" aria-hidden="true" tabindex="-1"></a><span class="pp">|------------------|---------------------------------------------|</span></span>
-<span id="cb24-353"><a href="#cb24-353" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Hasan Efe Kocasu <span class="pp">|</span> 2 ve 8. maddeler/ raporun genel düzenlemesi <span class="pp">|</span></span>
-<span id="cb24-354"><a href="#cb24-354" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Adem Yağbasan    <span class="pp">|</span> 3 ve 9.maddeler/sunumun genel düzenlemesi   <span class="pp">|</span></span>
-<span id="cb24-355"><a href="#cb24-355" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Erenalp Doğan    <span class="pp">|</span> 4 ve 5. maddeler/                           <span class="pp">|</span></span>
-<span id="cb24-356"><a href="#cb24-356" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Ali İhsan Kıyak  <span class="pp">|</span> 6 ve 7. maddeler/                           <span class="pp">|</span></span>
-<span id="cb24-357"><a href="#cb24-357" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-358"><a href="#cb24-358" aria-hidden="true" tabindex="-1"></a><span class="fu">## Yapay Zekâ Kullanım Beyanı {.unnumbered}</span></span>
-<span id="cb24-359"><a href="#cb24-359" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-360"><a href="#cb24-360" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Birini seçin ve gerekiyorsa doldurun. --&gt;</span></span>
-<span id="cb24-361"><a href="#cb24-361" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-362"><a href="#cb24-362" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[ ]</span> Bu çalışmada yapay zekâ aracı kullanılmamıştır.</span>
-<span id="cb24-363"><a href="#cb24-363" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[x]</span> Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: Claude, antigravity ve Gemini Pro grafiklerin kodlamalarında ve genel analizler için elle yazdığımız kodlamaların hata düzeltmelerinde  </span>
-<span id="cb24-364"><a href="#cb24-364" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-365"><a href="#cb24-365" aria-hidden="true" tabindex="-1"></a>Yorumlar grup üyeleri tarafından yazılmıştır.</span>
-<span id="cb24-366"><a href="#cb24-366" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-367"><a href="#cb24-367" aria-hidden="true" tabindex="-1"></a><span class="fu">## Oturum Bilgisi {.unnumbered}</span></span>
-<span id="cb24-368"><a href="#cb24-368" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb24-371"><a href="#cb24-371" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
-<span id="cb24-372"><a href="#cb24-372" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: oturum</span></span>
-<span id="cb24-373"><a href="#cb24-373" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
-<span id="cb24-374"><a href="#cb24-374" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
-<span id="cb24-375"><a href="#cb24-375" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb22" data-shortcodes="false"><pre class="sourceCode markdown code-with-copy"><code class="sourceCode markdown"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb22-2"><a href="#cb22-2" aria-hidden="true" tabindex="-1"></a><span class="an">title:</span><span class="co"> &quot;BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık&quot;</span></span>
+<span id="cb22-3"><a href="#cb22-3" aria-hidden="true" tabindex="-1"></a><span class="an">subtitle:</span><span class="co"> &quot;İST347 Dönem Ödevi — Grup 14&quot;</span></span>
+<span id="cb22-4"><a href="#cb22-4" aria-hidden="true" tabindex="-1"></a><span class="an">author:</span></span>
+<span id="cb22-5"><a href="#cb22-5" aria-hidden="true" tabindex="-1"></a><span class="co">  - &quot;Hasan Efe Kocasu (2240329066)&quot;</span></span>
+<span id="cb22-6"><a href="#cb22-6" aria-hidden="true" tabindex="-1"></a><span class="an">date:</span><span class="co"> today</span></span>
+<span id="cb22-7"><a href="#cb22-7" aria-hidden="true" tabindex="-1"></a><span class="an">date-format:</span><span class="co"> &quot;D MMMM YYYY&quot;</span></span>
+<span id="cb22-8"><a href="#cb22-8" aria-hidden="true" tabindex="-1"></a><span class="an">lang:</span><span class="co"> tr</span></span>
+<span id="cb22-9"><a href="#cb22-9" aria-hidden="true" tabindex="-1"></a><span class="an">format:</span></span>
+<span id="cb22-10"><a href="#cb22-10" aria-hidden="true" tabindex="-1"></a><span class="co">  html:</span></span>
+<span id="cb22-11"><a href="#cb22-11" aria-hidden="true" tabindex="-1"></a><span class="co">    toc: true</span></span>
+<span id="cb22-12"><a href="#cb22-12" aria-hidden="true" tabindex="-1"></a><span class="co">    toc-depth: 2</span></span>
+<span id="cb22-13"><a href="#cb22-13" aria-hidden="true" tabindex="-1"></a><span class="co">    number-sections: true</span></span>
+<span id="cb22-14"><a href="#cb22-14" aria-hidden="true" tabindex="-1"></a><span class="co">    embed-resources: true</span></span>
+<span id="cb22-15"><a href="#cb22-15" aria-hidden="true" tabindex="-1"></a><span class="co">    code-fold: show</span></span>
+<span id="cb22-16"><a href="#cb22-16" aria-hidden="true" tabindex="-1"></a><span class="co">    code-tools: true</span></span>
+<span id="cb22-17"><a href="#cb22-17" aria-hidden="true" tabindex="-1"></a><span class="co">    theme: cosmo</span></span>
+<span id="cb22-18"><a href="#cb22-18" aria-hidden="true" tabindex="-1"></a><span class="an">execute:</span></span>
+<span id="cb22-19"><a href="#cb22-19" aria-hidden="true" tabindex="-1"></a><span class="co">  warning: false</span></span>
+<span id="cb22-20"><a href="#cb22-20" aria-hidden="true" tabindex="-1"></a><span class="co">  message: false</span></span>
+<span id="cb22-21"><a href="#cb22-21" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb22-22"><a href="#cb22-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-25"><a href="#cb22-25" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-26"><a href="#cb22-26" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: kurulum</span></span>
+<span id="cb22-27"><a href="#cb22-27" aria-hidden="true" tabindex="-1"></a><span class="co">#| include: false</span></span>
+<span id="cb22-28"><a href="#cb22-28" aria-hidden="true" tabindex="-1"></a><span class="fu">source</span>(<span class="st">&quot;hazirlik.R&quot;</span>)   <span class="co"># Veri yükleme ve hazırlama (rapor ve sunum ortak)</span></span>
+<span id="cb22-29"><a href="#cb22-29" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(plotly)</span>
+<span id="cb22-30"><a href="#cb22-30" aria-hidden="true" tabindex="-1"></a><span class="fu">library</span>(patchwork)</span>
+<span id="cb22-31"><a href="#cb22-31" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span>opts_chunk<span class="sc">$</span><span class="fu">set</span>(<span class="at">fig.align =</span> <span class="st">&quot;center&quot;</span>, <span class="at">out.width =</span> <span class="st">&quot;85%&quot;</span>)</span>
+<span id="cb22-32"><a href="#cb22-32" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-33"><a href="#cb22-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-34"><a href="#cb22-34" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-35"><a href="#cb22-35" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!--</span></span>
+<span id="cb22-36"><a href="#cb22-36" aria-hidden="true" tabindex="-1"></a><span class="in">YÖNERGE NOTLARI</span></span>
+<span id="cb22-37"><a href="#cb22-37" aria-hidden="true" tabindex="-1"></a><span class="in">- Başlıkları DEĞİŞTİRMEYİN; altlarını doldurun. Yorum etiketi</span></span>
+<span id="cb22-38"><a href="#cb22-38" aria-hidden="true" tabindex="-1"></a><span class="in">  ile yazılmış açıklamaları tamamladıkça silebilirsiniz.</span></span>
+<span id="cb22-39"><a href="#cb22-39" aria-hidden="true" tabindex="-1"></a><span class="in">- Her çıktının altına 1–2 cümlelik YORUM yazın. Yorumsuz çıktı puan almaz.</span></span>
+<span id="cb22-40"><a href="#cb22-40" aria-hidden="true" tabindex="-1"></a><span class="in">- Metindeki sayıları elle değil, SATIR İÇİ KOD ile yazın.</span></span>
+<span id="cb22-41"><a href="#cb22-41" aria-hidden="true" tabindex="-1"></a><span class="in">- Sık sık Render edin!</span></span>
+<span id="cb22-42"><a href="#cb22-42" aria-hidden="true" tabindex="-1"></a><span class="in">--&gt;</span></span>
+<span id="cb22-43"><a href="#cb22-43" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-44"><a href="#cb22-44" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-45"><a href="#cb22-45" aria-hidden="true" tabindex="-1"></a><span class="fu"># Giriş ve Araştırma Soruları</span></span>
+<span id="cb22-46"><a href="#cb22-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-47"><a href="#cb22-47" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Verinin kaynağı, birimi, gözlem ve değişken sayısı. Sayılar satır içi kodla. --&gt;</span></span>
+<span id="cb22-48"><a href="#cb22-48" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-49"><a href="#cb22-49" aria-hidden="true" tabindex="-1"></a>Bu çalışmada <span class="in">`CPS1985`</span> verisi kullanılmıştır. Veri <span class="in">`r nrow(veri)`</span> gözlem ve <span class="in">`r ncol(veri)`</span> değişkenden oluşmaktadır.</span>
+<span id="cb22-50"><a href="#cb22-50" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-51"><a href="#cb22-51" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Kullanılan değişkenlerin tablosu: ad, anlam, birim, tür --&gt;</span></span>
+<span id="cb22-52"><a href="#cb22-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-53"><a href="#cb22-53" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Değişken <span class="pp">|</span> Anlamı <span class="pp">|</span> Birim <span class="pp">|</span> Tür              <span class="pp">|</span></span>
+<span id="cb22-54"><a href="#cb22-54" aria-hidden="true" tabindex="-1"></a><span class="pp">|----------|--------|-------|------------------|</span></span>
+<span id="cb22-55"><a href="#cb22-55" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> <span class="in">`wage`</span>    <span class="pp">|</span> Saatlik Ücret <span class="pp">|</span> USD($) <span class="pp">|</span> Sayısal <span class="pp">|</span></span>
+<span id="cb22-56"><a href="#cb22-56" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`education`</span><span class="pp">|</span> Eğitim yılı <span class="pp">|</span> Yıl(zaman)<span class="pp">|</span> Sayısal <span class="pp">|</span></span>
+<span id="cb22-57"><a href="#cb22-57" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`experience`</span><span class="pp">|</span> İş Deneyimi <span class="pp">|</span> Yıl(zaman) <span class="pp">|</span> Sayısal <span class="pp">|</span></span>
+<span id="cb22-58"><a href="#cb22-58" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`age`</span><span class="pp">|</span> Yaş <span class="pp">|</span> Yıl(zaman) <span class="pp">|</span> Sayısal <span class="pp">|</span></span>
+<span id="cb22-59"><a href="#cb22-59" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`gender`</span><span class="pp">|</span> Cinsiyet <span class="pp">|</span> male/female <span class="pp">|</span> Faktör <span class="pp">|</span></span>
+<span id="cb22-60"><a href="#cb22-60" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`union`</span><span class="pp">|</span> Sendika Üyeliği <span class="pp">|</span> yes/no <span class="pp">|</span> Faktör  <span class="pp">|</span></span>
+<span id="cb22-61"><a href="#cb22-61" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`married`</span><span class="pp">|</span> Medeni Durumu <span class="pp">|</span> yes/no <span class="pp">|</span> Faktör <span class="pp">|</span></span>
+<span id="cb22-62"><a href="#cb22-62" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`sector`</span><span class="pp">|</span> Sektörü <span class="pp">|</span> Manufacturing/Construction/other<span class="pp">|</span> Faktör <span class="pp">|</span></span>
+<span id="cb22-63"><a href="#cb22-63" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`occupation`</span><span class="pp">|</span> Meslek <span class="pp">|</span> worker/  <span class="pp">|</span> Faktör <span class="pp">|</span></span>
+<span id="cb22-64"><a href="#cb22-64" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span><span class="in">`education_level`</span><span class="pp">|</span> Eğitim Düzeyi <span class="pp">|</span> Below High School/High School/Some College <span class="pp">|</span> Ordinal <span class="pp">|</span></span>
+<span id="cb22-65"><a href="#cb22-65" aria-hidden="true" tabindex="-1"></a>: Kullanılan değişkenler</span>
+<span id="cb22-66"><a href="#cb22-66" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-67"><a href="#cb22-67" aria-hidden="true" tabindex="-1"></a><span class="in">`occupation`</span> değişkeninin kategorilerini tamamla</span>
+<span id="cb22-68"><a href="#cb22-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-69"><a href="#cb22-69" aria-hidden="true" tabindex="-1"></a>**Araştırma soruları**</span>
+<span id="cb22-70"><a href="#cb22-70" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-71"><a href="#cb22-71" aria-hidden="true" tabindex="-1"></a><span class="ss">1.  </span>Evli olan ve evli olmayan kadınların saatlik ücretleri farklı mı? (t testi / mann whitney)</span>
+<span id="cb22-72"><a href="#cb22-72" aria-hidden="true" tabindex="-1"></a><span class="ss">2.  </span>Sendika üyeliği ile sektör arasında ilişki var mı? (ki kare)</span>
+<span id="cb22-73"><a href="#cb22-73" aria-hidden="true" tabindex="-1"></a><span class="ss">3.  </span>Sektörlere göre saatlik ücret farklı mı? (anova / kruskal wallis)</span>
+<span id="cb22-74"><a href="#cb22-74" aria-hidden="true" tabindex="-1"></a><span class="ss">4.  </span>Eğitim yılı arttıkça saatlik ücret artıyor mu? (korelasyon ve regresyon)</span>
+<span id="cb22-75"><a href="#cb22-75" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-76"><a href="#cb22-76" aria-hidden="true" tabindex="-1"></a><span class="fu"># Veri Hazırlama</span></span>
+<span id="cb22-77"><a href="#cb22-77" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-78"><a href="#cb22-78" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- hazirlik.R dosyasında ne yaptığınızı açıklayın: seçilen değişkenler,</span></span>
+<span id="cb22-79"><a href="#cb22-79" aria-hidden="true" tabindex="-1"></a><span class="co">     faktör dönüşümleri, türetilen değişken(ler), eksik veri kararı ve gerekçesi. --&gt;</span></span>
+<span id="cb22-80"><a href="#cb22-80" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-81"><a href="#cb22-81" aria-hidden="true" tabindex="-1"></a>Analiz öncesinde <span class="in">`hazirlik.R`</span> betiği aracılığıyla <span class="in">`AER`</span> paketindeki <span class="in">`CPS1985`</span> veri seti yüklenmiştir. Toplam <span class="in">`r nrow(ham_veri)`</span> gözlem ve <span class="in">`r ncol(ham_veri)`</span> değişkenden oluşan ham veride, araştırma sorularımız kapsamında yer almadıkları için <span class="in">`ethnicity`</span> ve <span class="in">`region`</span> değişkenleri <span class="in">`select()`</span> ile çıkarılmış; kalan 9 değişken orijinal adları ve faktör düzeyleriyle korunmuştur. Ayrıca ödev yönergesi doğrultusunda sayısal <span class="in">`education`</span> (eğitim yılı) değişkeninden <span class="in">`mutate()`</span> ve <span class="in">`case_when()`</span> kullanılarak üç düzeyli sıralı bir faktör olan <span class="in">`education_level`</span> (*Below High School*, *High School*, *Some College*) türetilmiştir.</span>
+<span id="cb22-82"><a href="#cb22-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-85"><a href="#cb22-85" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-86"><a href="#cb22-86" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: eksik-degerler</span></span>
+<span id="cb22-87"><a href="#cb22-87" aria-hidden="true" tabindex="-1"></a><span class="co"># Eksik değerlerin sayısı (ham veride)</span></span>
+<span id="cb22-88"><a href="#cb22-88" aria-hidden="true" tabindex="-1"></a><span class="fu">colSums</span>(<span class="fu">is.na</span>(ham_veri))</span>
+<span id="cb22-89"><a href="#cb22-89" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-90"><a href="#cb22-90" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-91"><a href="#cb22-91" aria-hidden="true" tabindex="-1"></a>Ham veri setindeki tüm değişkenler incelendiğinde toplam eksik değer sayısının <span class="in">`r sum(is.na(ham_veri))`</span> olduğu görülmektedir. Veride herhangi bir kayıp gözlem bulunmadığından gözlem silme veya değer atama işlemi uygulanmamış, <span class="in">`r nrow(veri)`</span> gözlemin tamamı analize dahil edilmiştir.</span>
+<span id="cb22-92"><a href="#cb22-92" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-95"><a href="#cb22-95" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-96"><a href="#cb22-96" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: hazir-veri</span></span>
+<span id="cb22-97"><a href="#cb22-97" aria-hidden="true" tabindex="-1"></a><span class="fu">glimpse</span>(veri)</span>
+<span id="cb22-98"><a href="#cb22-98" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-99"><a href="#cb22-99" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-100"><a href="#cb22-100" aria-hidden="true" tabindex="-1"></a>Veri hazırlama adımları tamamlandıktan sonra elde edilen <span class="in">`veri`</span> tablosu <span class="in">`r nrow(veri)`</span> gözlem ve <span class="in">`r ncol(veri)`</span> değişkenden oluşmaktadır. Değişken türleri kontrol edildiğinde <span class="in">`wage`</span>, <span class="in">`education`</span>, <span class="in">`experience`</span> ve <span class="in">`age`</span> değişkenlerinin sayısal (<span class="in">`dbl`</span>), <span class="in">`education_level`</span> değişkeninin sıralı faktör (<span class="in">`ord`</span>), diğer kategorik değişkenlerin ise orijinal etiketlerini koruyan faktör (<span class="in">`fct`</span>) yapısında olduğu doğrulanmıştır.</span>
+<span id="cb22-101"><a href="#cb22-101" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-102"><a href="#cb22-102" aria-hidden="true" tabindex="-1"></a><span class="fu"># Kendi Fonksiyonumuz</span></span>
+<span id="cb22-103"><a href="#cb22-103" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-104"><a href="#cb22-104" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Rapor boyunca en az iki kez kullanacağınız bir fonksiyon. stop() ile hata kontrolü olsun. --&gt;</span></span>
+<span id="cb22-105"><a href="#cb22-105" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-108"><a href="#cb22-108" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-109"><a href="#cb22-109" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fonksiyon</span></span>
+<span id="cb22-110"><a href="#cb22-110" aria-hidden="true" tabindex="-1"></a><span class="co"># fonksiyon_adi &lt;- function(...) {</span></span>
+<span id="cb22-111"><a href="#cb22-111" aria-hidden="true" tabindex="-1"></a><span class="co">#   if (...) stop(&quot;Anlaşılır bir hata mesajı&quot;)</span></span>
+<span id="cb22-112"><a href="#cb22-112" aria-hidden="true" tabindex="-1"></a><span class="co">#   ...</span></span>
+<span id="cb22-113"><a href="#cb22-113" aria-hidden="true" tabindex="-1"></a><span class="co"># }</span></span>
+<span id="cb22-114"><a href="#cb22-114" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-115"><a href="#cb22-115" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-116"><a href="#cb22-116" aria-hidden="true" tabindex="-1"></a><span class="fu"># Keşifsel Veri Analizi ve Görselleştirme</span></span>
+<span id="cb22-117"><a href="#cb22-117" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-118"><a href="#cb22-118" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-119"><a href="#cb22-119" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- En az 4 ggplot (dağılım, grup karşılaştırması, ilişki, kategorik) + en az 1 plotly.</span></span>
+<span id="cb22-120"><a href="#cb22-120" aria-hidden="true" tabindex="-1"></a><span class="in">     Her grafik: label fig-..., fig-cap, Türkçe eksen adları + birim, altında yorum. --&gt;</span></span>
+<span id="cb22-121"><a href="#cb22-121" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-122"><a href="#cb22-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-125"><a href="#cb22-125" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-126"><a href="#cb22-126" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-dagilim</span></span>
+<span id="cb22-127"><a href="#cb22-127" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;... değişkeninin dağılımı&quot;</span></span>
+<span id="cb22-128"><a href="#cb22-128" aria-hidden="true" tabindex="-1"></a><span class="co"># ggplot(veri, aes(...)) + geom_histogram(...) + labs(x = &quot;...&quot;, y = &quot;...&quot;)</span></span>
+<span id="cb22-129"><a href="#cb22-129" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-130"><a href="#cb22-130" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-131"><a href="#cb22-131" aria-hidden="true" tabindex="-1"></a>@fig-dagilim ... göstermektedir.</span>
+<span id="cb22-132"><a href="#cb22-132" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-133"><a href="#cb22-133" aria-hidden="true" tabindex="-1"></a><span class="fu"># Betimsel İstatistikler</span></span>
+<span id="cb22-134"><a href="#cb22-134" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-135"><a href="#cb22-135" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-136"><a href="#cb22-136" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Sayısal değişkenler tablosu; gruplara göre özet tablo (knitr::kable, başlıklı);</span></span>
+<span id="cb22-137"><a href="#cb22-137" aria-hidden="true" tabindex="-1"></a><span class="in">     frekans/yüzde tabloları; aykırı değerler; ortalama mı ortanca mı? --&gt;</span></span>
+<span id="cb22-138"><a href="#cb22-138" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-139"><a href="#cb22-139" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-142"><a href="#cb22-142" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-143"><a href="#cb22-143" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-ozet</span></span>
+<span id="cb22-144"><a href="#cb22-144" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Gruplara göre ... özeti&quot;</span></span>
+<span id="cb22-145"><a href="#cb22-145" aria-hidden="true" tabindex="-1"></a><span class="co"># veri |&gt; group_by(...) |&gt; summarise(...) |&gt; knitr::kable(digits = 2)</span></span>
+<span id="cb22-146"><a href="#cb22-146" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-147"><a href="#cb22-147" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-148"><a href="#cb22-148" aria-hidden="true" tabindex="-1"></a><span class="fu"># Dağılım, Güven Aralığı ve Bootstrap</span></span>
+<span id="cb22-149"><a href="#cb22-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-150"><a href="#cb22-150" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-151"><a href="#cb22-151" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Q-Q grafiği + histogram/normal eğri; ortalama için %95 GA (formül + t.test);</span></span>
+<span id="cb22-152"><a href="#cb22-152" aria-hidden="true" tabindex="-1"></a><span class="in">     bir oran için GA; ortanca (vb.) için bootstrap GA (set.seed ile). --&gt;</span></span>
+<span id="cb22-153"><a href="#cb22-153" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-154"><a href="#cb22-154" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-157"><a href="#cb22-157" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-158"><a href="#cb22-158" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: guven-araligi</span></span>
+<span id="cb22-159"><a href="#cb22-159" aria-hidden="true" tabindex="-1"></a><span class="fu">set.seed</span>(<span class="dv">347</span>)</span>
+<span id="cb22-160"><a href="#cb22-160" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-161"><a href="#cb22-161" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-162"><a href="#cb22-162" aria-hidden="true" tabindex="-1"></a><span class="fu"># Hipotez Testleri</span></span>
+<span id="cb22-163"><a href="#cb22-163" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-164"><a href="#cb22-164" aria-hidden="true" tabindex="-1"></a><span class="fu">## İki Grubun Karşılaştırılması</span></span>
+<span id="cb22-165"><a href="#cb22-165" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-166"><a href="#cb22-166" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-167"><a href="#cb22-167" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Hipotezler; varsayımlar (shapiro.test, var.test / Q-Q); Welch t-testi;</span></span>
+<span id="cb22-168"><a href="#cb22-168" aria-hidden="true" tabindex="-1"></a><span class="in">     Mann–Whitney U; Cohen&#39;s d; raporlama cümlesi. --&gt;</span></span>
+<span id="cb22-169"><a href="#cb22-169" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-170"><a href="#cb22-170" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-171"><a href="#cb22-171" aria-hidden="true" tabindex="-1"></a><span class="fu">## Kategorik Değişkenler Arasındaki İlişki</span></span>
+<span id="cb22-172"><a href="#cb22-172" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-173"><a href="#cb22-173" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-174"><a href="#cb22-174" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Çapraz tablo; chisq.test + beklenen frekanslar; gerekirse fisher.test;</span></span>
+<span id="cb22-175"><a href="#cb22-175" aria-hidden="true" tabindex="-1"></a><span class="in">     Cramér&#39;s V; raporlama cümlesi. --&gt;</span></span>
+<span id="cb22-176"><a href="#cb22-176" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-177"><a href="#cb22-177" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-178"><a href="#cb22-178" aria-hidden="true" tabindex="-1"></a><span class="fu"># Üç ya da Daha Fazla Grubun Karşılaştırılması</span></span>
+<span id="cb22-179"><a href="#cb22-179" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-180"><a href="#cb22-180" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-181"><a href="#cb22-181" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- ANOVA tablosu + eta kare; artık grafikleri, Shapiro–Wilk, Levene;</span></span>
+<span id="cb22-182"><a href="#cb22-182" aria-hidden="true" tabindex="-1"></a><span class="in">     gerekirse Welch ANOVA; post-hoc (Tukey / Games–Howell);</span></span>
+<span id="cb22-183"><a href="#cb22-183" aria-hidden="true" tabindex="-1"></a><span class="in">     Kruskal–Wallis (+ Dunn); ortalama ve %95 GA grafiği. --&gt;</span></span>
+<span id="cb22-184"><a href="#cb22-184" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-185"><a href="#cb22-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-186"><a href="#cb22-186" aria-hidden="true" tabindex="-1"></a>Bu bölümde, 3. araştırma sorumuz kapsamında çalışanların saatlik ücretlerinin (<span class="in">`wage`</span>) çalıştıkları sektöre (<span class="in">`sector`</span>: *manufacturing*, *construction*, *other*) göre anlamlı bir farklılık gösterip göstermediği incelenmiştir.</span>
+<span id="cb22-187"><a href="#cb22-187" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-190"><a href="#cb22-190" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-191"><a href="#cb22-191" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-sektor-ozet</span></span>
+<span id="cb22-192"><a href="#cb22-192" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Sektörlere göre saatlik ücret ($) betimsel istatistikleri&quot;</span></span>
+<span id="cb22-193"><a href="#cb22-193" aria-hidden="true" tabindex="-1"></a>veri <span class="sc">|&gt;</span></span>
+<span id="cb22-194"><a href="#cb22-194" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Sektör <span class="ot">=</span> sector) <span class="sc">|&gt;</span></span>
+<span id="cb22-195"><a href="#cb22-195" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb22-196"><a href="#cb22-196" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb22-197"><a href="#cb22-197" aria-hidden="true" tabindex="-1"></a>    <span class="at">Ortalama =</span> <span class="fu">mean</span>(wage),</span>
+<span id="cb22-198"><a href="#cb22-198" aria-hidden="true" tabindex="-1"></a>    <span class="at">SS =</span> <span class="fu">sd</span>(wage),</span>
+<span id="cb22-199"><a href="#cb22-199" aria-hidden="true" tabindex="-1"></a>    <span class="at">Ortanca =</span> <span class="fu">median</span>(wage),</span>
+<span id="cb22-200"><a href="#cb22-200" aria-hidden="true" tabindex="-1"></a>    Ç<span class="at">AG =</span> <span class="fu">IQR</span>(wage),</span>
+<span id="cb22-201"><a href="#cb22-201" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb22-202"><a href="#cb22-202" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-203"><a href="#cb22-203" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="dv">2</span>)</span>
+<span id="cb22-204"><a href="#cb22-204" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-205"><a href="#cb22-205" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-206"><a href="#cb22-206" aria-hidden="true" tabindex="-1"></a><span class="fu">## Varsayımların Testleri</span></span>
+<span id="cb22-207"><a href="#cb22-207" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-208"><a href="#cb22-208" aria-hidden="true" tabindex="-1"></a><span class="fu">### Normallik Varsayımı (Shapiro–Wilk Testi):</span></span>
+<span id="cb22-209"><a href="#cb22-209" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-210"><a href="#cb22-210" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_0:$ Sektör gruplarındaki saatlik ücretler (ve model artıkları) normal dağılıma uymaktadır.</span>
+<span id="cb22-211"><a href="#cb22-211" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_1:$ Sektör gruplarındaki saatlik ücretler (ve model artıkları) normal dağılıma uymamaktadır.</span>
+<span id="cb22-212"><a href="#cb22-212" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-215"><a href="#cb22-215" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-216"><a href="#cb22-216" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-anova-artik</span></span>
+<span id="cb22-217"><a href="#cb22-217" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Sektörlere göre saatlik ücret modeli artık tanı grafikleri&quot;</span></span>
+<span id="cb22-218"><a href="#cb22-218" aria-hidden="true" tabindex="-1"></a>anova_model <span class="ot">&lt;-</span> <span class="fu">aov</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
+<span id="cb22-219"><a href="#cb22-219" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-220"><a href="#cb22-220" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">2</span>, <span class="dv">2</span>))</span>
+<span id="cb22-221"><a href="#cb22-221" aria-hidden="true" tabindex="-1"></a><span class="fu">plot</span>(anova_model)</span>
+<span id="cb22-222"><a href="#cb22-222" aria-hidden="true" tabindex="-1"></a><span class="fu">par</span>(<span class="at">mfrow =</span> <span class="fu">c</span>(<span class="dv">1</span>, <span class="dv">1</span>))</span>
+<span id="cb22-223"><a href="#cb22-223" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-224"><a href="#cb22-224" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-227"><a href="#cb22-227" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-228"><a href="#cb22-228" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-sektor-normallik</span></span>
+<span id="cb22-229"><a href="#cb22-229" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Sektör bazında saatlik ücret ($) Shapiro–Wilk normallik testi sonuçları&quot;</span></span>
+<span id="cb22-230"><a href="#cb22-230" aria-hidden="true" tabindex="-1"></a>veri <span class="sc">|&gt;</span></span>
+<span id="cb22-231"><a href="#cb22-231" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(Sektör <span class="ot">=</span> sector) <span class="sc">|&gt;</span></span>
+<span id="cb22-232"><a href="#cb22-232" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb22-233"><a href="#cb22-233" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb22-234"><a href="#cb22-234" aria-hidden="true" tabindex="-1"></a>    <span class="at">W =</span> <span class="fu">shapiro.test</span>(wage)<span class="sc">$</span>statistic,</span>
+<span id="cb22-235"><a href="#cb22-235" aria-hidden="true" tabindex="-1"></a>    <span class="at">p =</span> <span class="fu">shapiro.test</span>(wage)<span class="sc">$</span>p.value,</span>
+<span id="cb22-236"><a href="#cb22-236" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb22-237"><a href="#cb22-237" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span></span>
+<span id="cb22-238"><a href="#cb22-238" aria-hidden="true" tabindex="-1"></a>  knitr<span class="sc">::</span><span class="fu">kable</span>(<span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">0</span>, <span class="dv">3</span>, <span class="dv">4</span>))</span>
+<span id="cb22-239"><a href="#cb22-239" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-240"><a href="#cb22-240" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-243"><a href="#cb22-243" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-244"><a href="#cb22-244" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: anova-artik-normallik</span></span>
+<span id="cb22-245"><a href="#cb22-245" aria-hidden="true" tabindex="-1"></a><span class="co"># Model artıklarının normalliği: Shapiro-Wilk testi</span></span>
+<span id="cb22-246"><a href="#cb22-246" aria-hidden="true" tabindex="-1"></a>shapiro_anova <span class="ot">&lt;-</span> <span class="fu">shapiro.test</span>(<span class="fu">residuals</span>(anova_model))</span>
+<span id="cb22-247"><a href="#cb22-247" aria-hidden="true" tabindex="-1"></a>shapiro_anova</span>
+<span id="cb22-248"><a href="#cb22-248" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-249"><a href="#cb22-249" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-250"><a href="#cb22-250" aria-hidden="true" tabindex="-1"></a>**Yorum:** @tbl-sektor-normallik incelendiğinde üç sektörün hiçbirinde saatlik ücretin **normal dağılmadığı** ($p &lt; 0.05$, $H_0$ reddedilir), @fig-anova-artik üzerindeki Normal Q-Q grafiğinde ve model artıklarının Shapiro–Wilk testinde de ($W = <span class="in">`r round(shapiro_anova$statistic, 3)`</span>$, $p = <span class="in">`r signif(shapiro_anova$p.value, 3)`</span>$) sağa çarpıklık kaynaklı belirgin normallik sapması bulunduğu söylenebilir.</span>
+<span id="cb22-251"><a href="#cb22-251" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-252"><a href="#cb22-252" aria-hidden="true" tabindex="-1"></a><span class="fu">### Varyans Homojenliği Varsayımı (Levene Testi)</span></span>
+<span id="cb22-253"><a href="#cb22-253" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-254"><a href="#cb22-254" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_0: \sigma^2_{\text{manufacturing}} = \sigma^2_{\text{construction}} = \sigma^2_{\text{other}}$ (Sektörlere göre saatlik ücret varyansları eşittir / homojendir.)</span>
+<span id="cb22-255"><a href="#cb22-255" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_1:$ En az bir sektörün saatlik ücret varyansı diğerlerinden farklıdır (varyanslar homojen değildir).</span>
+<span id="cb22-256"><a href="#cb22-256" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-259"><a href="#cb22-259" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-260"><a href="#cb22-260" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: anova-levene</span></span>
+<span id="cb22-261"><a href="#cb22-261" aria-hidden="true" tabindex="-1"></a><span class="co"># Varyans homojenliği: Levene testi</span></span>
+<span id="cb22-262"><a href="#cb22-262" aria-hidden="true" tabindex="-1"></a>levene_anova <span class="ot">&lt;-</span> car<span class="sc">::</span><span class="fu">leveneTest</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
+<span id="cb22-263"><a href="#cb22-263" aria-hidden="true" tabindex="-1"></a>levene_anova</span>
+<span id="cb22-264"><a href="#cb22-264" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-265"><a href="#cb22-265" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-266"><a href="#cb22-266" aria-hidden="true" tabindex="-1"></a>**Yorum:** Normallik varsayımı sağlanmadığı için normalde varyansların homojenliğine bakmaksızın parametrik olmayan yöntemler kullanılarak gruplar arası fark incelenmelidir. Ancak sektörlere göre saatlik ücret değişkeni normal dağıldığı varsayılarak gruplar arası homojenlik için Levene testi inclenemiş ve sonucunda  $F = <span class="in">`r round(levene_anova[[&quot;F value&quot;]][1], 2)`</span>$, $p = <span class="in">`r round(levene_anova[[&quot;Pr(&gt;F)&quot;]][1], 4)`</span>$ elde edilmiştir. $p &gt; 0.05$ olduğundan $H_0$ hipotezi reddedilememiştir; sektörlere göre saatlik ücret varyanslarının homojen olduğu görülmektedir. Varyans homojenliği sağlandığından Welch ANOVA&#39;ya gerek duyulmamış bunun yerine tek yönlü ANOVA parametrik analiz için incelenmiş; normallik varsayımı sağlanmadığı için esas analiz olarak ise Kruskal–Wallis testi incelenmiştir.</span>
+<span id="cb22-267"><a href="#cb22-267" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-268"><a href="#cb22-268" aria-hidden="true" tabindex="-1"></a><span class="fu">## Kruskal–Wallis Testi</span></span>
+<span id="cb22-269"><a href="#cb22-269" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-270"><a href="#cb22-270" aria-hidden="true" tabindex="-1"></a>**Hipotezler:**</span>
+<span id="cb22-271"><a href="#cb22-271" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-272"><a href="#cb22-272" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_0: M_{\text{manufacturing}} = M_{\text{construction}} = M_{\text{other}}$ (Sektörlere göre saatlik ücret ortancaları arasında anlamlı bir fark yoktur.)</span>
+<span id="cb22-273"><a href="#cb22-273" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_1:$ En az bir sektörün saatlik ücret ortancası diğerlerinden farklıdır.</span>
+<span id="cb22-274"><a href="#cb22-274" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-277"><a href="#cb22-277" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-278"><a href="#cb22-278" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: kruskal-sektor</span></span>
+<span id="cb22-279"><a href="#cb22-279" aria-hidden="true" tabindex="-1"></a>kw_sektor <span class="ot">&lt;-</span> <span class="fu">kruskal.test</span>(wage <span class="sc">~</span> sector, <span class="at">data =</span> veri)</span>
+<span id="cb22-280"><a href="#cb22-280" aria-hidden="true" tabindex="-1"></a>kw_sektor</span>
+<span id="cb22-281"><a href="#cb22-281" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-282"><a href="#cb22-282" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-283"><a href="#cb22-283" aria-hidden="true" tabindex="-1"></a>**Yorum:** Sektörlerin saatlik ücret dağılımlarını ve ortancalarını karşılaştıran Kruskal–Wallis testi sonucunda $\chi^2(<span class="in">`r kw_sektor$parameter`</span>) = <span class="in">`r round(kw_sektor$statistic, 2)`</span>$, $p = <span class="in">`r round(kw_sektor$p.value, 4)`</span>$ bulunmuştur. $p &gt; 0.05$ olduğundan $H_0$ hipotezi reddedilememiştir; sektörler arasında saatlik ücret ortancaları açısından istatistiksel olarak anlamlı bir fark yoktur. Test anlamlı çıkmadığı için post-hoc (Dunn) çoklu karşılaştırma testine geçilmemiştir.</span>
+<span id="cb22-284"><a href="#cb22-284" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-285"><a href="#cb22-285" aria-hidden="true" tabindex="-1"></a><span class="fu">## Parametrik Karşılaştırma(Tek Yönlü ANOVA) ve Etki Büyüklüğü ($\eta^2$)</span></span>
+<span id="cb22-286"><a href="#cb22-286" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-287"><a href="#cb22-287" aria-hidden="true" tabindex="-1"></a>**Hipotezler:**</span>
+<span id="cb22-288"><a href="#cb22-288" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-289"><a href="#cb22-289" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_0: \mu_{\text{manufacturing}} = \mu_{\text{construction}} = \mu_{\text{other}}$ (Sektörlere göre saatlik ücret ortalamaları arasında anlamlı bir fark yoktur.)</span>
+<span id="cb22-290"><a href="#cb22-290" aria-hidden="true" tabindex="-1"></a><span class="ss">* </span>$H_1:$ En az bir sektörün saatlik ücret ortalaması diğerlerinden farklıdır.</span>
+<span id="cb22-291"><a href="#cb22-291" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-294"><a href="#cb22-294" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-295"><a href="#cb22-295" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: tbl-anova-sektor</span></span>
+<span id="cb22-296"><a href="#cb22-296" aria-hidden="true" tabindex="-1"></a><span class="co">#| tbl-cap: &quot;Sektörlere göre saatlik ücret ($) tek yönlü ANOVA tablosu&quot;</span></span>
+<span id="cb22-297"><a href="#cb22-297" aria-hidden="true" tabindex="-1"></a>anova_tablo <span class="ot">&lt;-</span> <span class="fu">summary</span>(anova_model)[[<span class="dv">1</span>]]</span>
+<span id="cb22-298"><a href="#cb22-298" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-299"><a href="#cb22-299" aria-hidden="true" tabindex="-1"></a><span class="co"># Etki büyüklüğü: Eta kare (SKG / SKT)</span></span>
+<span id="cb22-300"><a href="#cb22-300" aria-hidden="true" tabindex="-1"></a>eta_kare <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]][<span class="dv">1</span>] <span class="sc">/</span> <span class="fu">sum</span>(anova_tablo[[<span class="st">&quot;Sum Sq&quot;</span>]])</span>
+<span id="cb22-301"><a href="#cb22-301" aria-hidden="true" tabindex="-1"></a>sd_grup  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">1</span>]</span>
+<span id="cb22-302"><a href="#cb22-302" aria-hidden="true" tabindex="-1"></a>sd_artik <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Df&quot;</span>]][<span class="dv">2</span>]</span>
+<span id="cb22-303"><a href="#cb22-303" aria-hidden="true" tabindex="-1"></a>f_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;F value&quot;</span>]][<span class="dv">1</span>]</span>
+<span id="cb22-304"><a href="#cb22-304" aria-hidden="true" tabindex="-1"></a>p_anova  <span class="ot">&lt;-</span> anova_tablo[[<span class="st">&quot;Pr(&gt;F)&quot;</span>]][<span class="dv">1</span>]</span>
+<span id="cb22-305"><a href="#cb22-305" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-306"><a href="#cb22-306" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">knitr.kable.NA =</span> <span class="st">&quot;&quot;</span>)</span>
+<span id="cb22-307"><a href="#cb22-307" aria-hidden="true" tabindex="-1"></a>knitr<span class="sc">::</span><span class="fu">kable</span>(</span>
+<span id="cb22-308"><a href="#cb22-308" aria-hidden="true" tabindex="-1"></a>  anova_tablo,</span>
+<span id="cb22-309"><a href="#cb22-309" aria-hidden="true" tabindex="-1"></a>  <span class="at">digits =</span> <span class="fu">c</span>(<span class="dv">0</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">2</span>, <span class="dv">4</span>),</span>
+<span id="cb22-310"><a href="#cb22-310" aria-hidden="true" tabindex="-1"></a>  <span class="at">col.names =</span> <span class="fu">c</span>(<span class="st">&quot;Serbestlik Derecesi (sd)&quot;</span>, <span class="st">&quot;Kareler Toplamı&quot;</span>, <span class="st">&quot;Kareler Ortalaması&quot;</span>, <span class="st">&quot;F Değeri&quot;</span>, <span class="st">&quot;p-değeri&quot;</span>)</span>
+<span id="cb22-311"><a href="#cb22-311" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb22-312"><a href="#cb22-312" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-313"><a href="#cb22-313" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-314"><a href="#cb22-314" aria-hidden="true" tabindex="-1"></a>**Yorum:** Parametrik olmayan bulguyu kıyaslamak amacıyla uygulanan tek yönlü ANOVA sonucunda $F(<span class="in">`r sd_grup`</span>, <span class="in">`r sd_artik`</span>) = <span class="in">`r round(f_anova, 2)`</span>$, $p = <span class="in">`r round(p_anova, 4)`</span>$ ($H_0$ reddedilemez) ve $\eta^2 = <span class="in">`r round(eta_kare, 3)`</span>$ elde edilmiştir. Bu sonuç Kruskal–Wallis testiyle tamamen tutarlıdır; $\eta^2 = <span class="in">`r round(eta_kare, 3)`</span>$ değeri saatlik ücretteki toplam değişkenliğin yalnızca %<span class="in">`r round(eta_kare * 100, 1)`</span>&#39;inin sektör farkıyla açıklandığını ve etki büyüklüğünün ihmal edilebilir düzeyde olduğunu göstermektedir. Parametrik test de anlamlı çıkmadığından ($p &gt; 0.05$) post-hoc testleri yapılmamıştır. Veri normal dağılmamasına rağmen hem parametrik hem parametrik olmayan testlerin sonuçlarının yakın çıkmasının nedeni gözlem sayısının (<span class="in">`r sum(!is.na(veri$sector) &amp; !is.na(veri$wage))`</span>) çok büyük olması ve Merkezi Limit Teoreminin de dediği gibi parametrelerin normal dağılıma yakınsamasından kaynaklı denebilir.</span>
+<span id="cb22-315"><a href="#cb22-315" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-316"><a href="#cb22-316" aria-hidden="true" tabindex="-1"></a><span class="fu">## Sektörlere Göre Ortalama ve %95 Güven Aralığı Grafiği</span></span>
+<span id="cb22-317"><a href="#cb22-317" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-320"><a href="#cb22-320" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-321"><a href="#cb22-321" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: fig-sektor-ga</span></span>
+<span id="cb22-322"><a href="#cb22-322" aria-hidden="true" tabindex="-1"></a><span class="co">#| fig-cap: &quot;Sektörlere göre saatlik ücret dağılımı, grup ortalamaları ve %95 güven aralıkları&quot;</span></span>
+<span id="cb22-323"><a href="#cb22-323" aria-hidden="true" tabindex="-1"></a>sektor_ozet_ga <span class="ot">&lt;-</span> veri <span class="sc">|&gt;</span></span>
+<span id="cb22-324"><a href="#cb22-324" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(sector) <span class="sc">|&gt;</span></span>
+<span id="cb22-325"><a href="#cb22-325" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb22-326"><a href="#cb22-326" aria-hidden="true" tabindex="-1"></a>    <span class="at">n =</span> <span class="fu">n</span>(),</span>
+<span id="cb22-327"><a href="#cb22-327" aria-hidden="true" tabindex="-1"></a>    <span class="at">ortalama =</span> <span class="fu">mean</span>(wage),</span>
+<span id="cb22-328"><a href="#cb22-328" aria-hidden="true" tabindex="-1"></a>    <span class="at">ss =</span> <span class="fu">sd</span>(wage),</span>
+<span id="cb22-329"><a href="#cb22-329" aria-hidden="true" tabindex="-1"></a>    <span class="at">sh =</span> ss <span class="sc">/</span> <span class="fu">sqrt</span>(n),</span>
+<span id="cb22-330"><a href="#cb22-330" aria-hidden="true" tabindex="-1"></a>    <span class="at">alt =</span> ortalama <span class="sc">-</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
+<span id="cb22-331"><a href="#cb22-331" aria-hidden="true" tabindex="-1"></a>    <span class="at">ust =</span> ortalama <span class="sc">+</span> <span class="fu">qt</span>(<span class="fl">0.975</span>, <span class="at">df =</span> n <span class="sc">-</span> <span class="dv">1</span>) <span class="sc">*</span> sh,</span>
+<span id="cb22-332"><a href="#cb22-332" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">&quot;drop&quot;</span></span>
+<span id="cb22-333"><a href="#cb22-333" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb22-334"><a href="#cb22-334" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-335"><a href="#cb22-335" aria-hidden="true" tabindex="-1"></a><span class="fu">ggplot</span>() <span class="sc">+</span></span>
+<span id="cb22-336"><a href="#cb22-336" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_jitter</span>(</span>
+<span id="cb22-337"><a href="#cb22-337" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> veri,</span>
+<span id="cb22-338"><a href="#cb22-338" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> wage, <span class="at">colour =</span> sector),</span>
+<span id="cb22-339"><a href="#cb22-339" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">alpha =</span> <span class="fl">0.35</span></span>
+<span id="cb22-340"><a href="#cb22-340" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb22-341"><a href="#cb22-341" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_errorbar</span>(</span>
+<span id="cb22-342"><a href="#cb22-342" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
+<span id="cb22-343"><a href="#cb22-343" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">ymin =</span> alt, <span class="at">ymax =</span> ust),</span>
+<span id="cb22-344"><a href="#cb22-344" aria-hidden="true" tabindex="-1"></a>    <span class="at">width =</span> <span class="fl">0.15</span>, <span class="at">linewidth =</span> <span class="fl">0.8</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
+<span id="cb22-345"><a href="#cb22-345" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb22-346"><a href="#cb22-346" aria-hidden="true" tabindex="-1"></a>  <span class="fu">geom_point</span>(</span>
+<span id="cb22-347"><a href="#cb22-347" aria-hidden="true" tabindex="-1"></a>    <span class="at">data =</span> sektor_ozet_ga,</span>
+<span id="cb22-348"><a href="#cb22-348" aria-hidden="true" tabindex="-1"></a>    <span class="fu">aes</span>(<span class="at">x =</span> sector, <span class="at">y =</span> ortalama),</span>
+<span id="cb22-349"><a href="#cb22-349" aria-hidden="true" tabindex="-1"></a>    <span class="at">size =</span> <span class="dv">3</span>, <span class="at">colour =</span> <span class="st">&quot;black&quot;</span></span>
+<span id="cb22-350"><a href="#cb22-350" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb22-351"><a href="#cb22-351" aria-hidden="true" tabindex="-1"></a>  <span class="fu">labs</span>(</span>
+<span id="cb22-352"><a href="#cb22-352" aria-hidden="true" tabindex="-1"></a>    <span class="at">x =</span> <span class="st">&quot;Sektör&quot;</span>,</span>
+<span id="cb22-353"><a href="#cb22-353" aria-hidden="true" tabindex="-1"></a>    <span class="at">y =</span> <span class="st">&quot;Saatlik Ücret ($)&quot;</span>,</span>
+<span id="cb22-354"><a href="#cb22-354" aria-hidden="true" tabindex="-1"></a>    <span class="at">subtitle =</span> <span class="st">&quot;Siyah noktalar grup ortalamalarını, hata çubukları %95 güven aralıklarını göstermektedir&quot;</span></span>
+<span id="cb22-355"><a href="#cb22-355" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">+</span></span>
+<span id="cb22-356"><a href="#cb22-356" aria-hidden="true" tabindex="-1"></a>  <span class="fu">theme</span>(<span class="at">legend.position =</span> <span class="st">&quot;none&quot;</span>)</span>
+<span id="cb22-357"><a href="#cb22-357" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-358"><a href="#cb22-358" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-359"><a href="#cb22-359" aria-hidden="true" tabindex="-1"></a>**Yorum:** @fig-sektor-ga incelendiğinde üç sektörün örneklem ortalamalarının birbirine yakın olduğu ve %95 güven aralıklarının büyük ölçüde örtüştüğü görülmektedir. İnşaat (<span class="in">`construction`</span>) grubunun güven aralığı diğerlerine göre daha geniş olduğu grafikten görülmektedir. Gözlem sayısının belirgin şekilde diğerlerinden az olması da bu duruma neden olabileceği söylenebilir.</span>
+<span id="cb22-360"><a href="#cb22-360" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-361"><a href="#cb22-361" aria-hidden="true" tabindex="-1"></a><span class="fu"># Korelasyon ve Basit Doğrusal Regresyon</span></span>
+<span id="cb22-362"><a href="#cb22-362" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-363"><a href="#cb22-363" aria-hidden="true" tabindex="-1"></a><span class="in">```{=html}</span></span>
+<span id="cb22-364"><a href="#cb22-364" aria-hidden="true" tabindex="-1"></a><span class="in">&lt;!-- Serpilme grafiği; Pearson + Spearman; lm() ve yorumu; confint();</span></span>
+<span id="cb22-365"><a href="#cb22-365" aria-hidden="true" tabindex="-1"></a><span class="in">     plot(model) ile artık analizi; predict() ile güven ve kestirim aralığı;</span></span>
+<span id="cb22-366"><a href="#cb22-366" aria-hidden="true" tabindex="-1"></a><span class="in">     aykırı/etkili gözlemler. --&gt;</span></span>
+<span id="cb22-367"><a href="#cb22-367" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
+<span id="cb22-368"><a href="#cb22-368" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-369"><a href="#cb22-369" aria-hidden="true" tabindex="-1"></a><span class="fu"># Sonuç</span></span>
+<span id="cb22-370"><a href="#cb22-370" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-371"><a href="#cb22-371" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Her araştırma sorusuna kısa cevap. Kısıtlar. --&gt;</span></span>
+<span id="cb22-372"><a href="#cb22-372" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-373"><a href="#cb22-373" aria-hidden="true" tabindex="-1"></a><span class="ss">1.  </span>**Soru 1:** ...</span>
+<span id="cb22-374"><a href="#cb22-374" aria-hidden="true" tabindex="-1"></a><span class="ss">2.  </span>**Soru 2:** ...</span>
+<span id="cb22-375"><a href="#cb22-375" aria-hidden="true" tabindex="-1"></a><span class="ss">3.  </span>**Soru 3:** ...</span>
+<span id="cb22-376"><a href="#cb22-376" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-377"><a href="#cb22-377" aria-hidden="true" tabindex="-1"></a>**Kısıtlar:** ...</span>
+<span id="cb22-378"><a href="#cb22-378" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-379"><a href="#cb22-379" aria-hidden="true" tabindex="-1"></a><span class="fu">## Grup İçi İş Bölümü {.unnumbered}</span></span>
+<span id="cb22-380"><a href="#cb22-380" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-381"><a href="#cb22-381" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Üye              <span class="pp">|</span> Yaptığı bölümler / katkısı                  <span class="pp">|</span></span>
+<span id="cb22-382"><a href="#cb22-382" aria-hidden="true" tabindex="-1"></a><span class="pp">|------------------|---------------------------------------------|</span></span>
+<span id="cb22-383"><a href="#cb22-383" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Hasan Efe Kocasu <span class="pp">|</span> 2 ve 8. maddeler/ raporun birleştirilmesi, genel düzenlemesi <span class="pp">|</span></span>
+<span id="cb22-384"><a href="#cb22-384" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Adem Yağbasan    <span class="pp">|</span> 3 ve 9.maddeler/ sunumun genel düzenlemesi   <span class="pp">|</span></span>
+<span id="cb22-385"><a href="#cb22-385" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Erenalp Doğan    <span class="pp">|</span> 4 ve 5. maddeler/                           <span class="pp">|</span></span>
+<span id="cb22-386"><a href="#cb22-386" aria-hidden="true" tabindex="-1"></a><span class="pp">|</span> Ali İhsan Kıyak  <span class="pp">|</span> 6 ve 7. maddeler/                           <span class="pp">|</span></span>
+<span id="cb22-387"><a href="#cb22-387" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-388"><a href="#cb22-388" aria-hidden="true" tabindex="-1"></a><span class="fu">## Yapay Zekâ Kullanım Beyanı {.unnumbered}</span></span>
+<span id="cb22-389"><a href="#cb22-389" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-390"><a href="#cb22-390" aria-hidden="true" tabindex="-1"></a><span class="co">&lt;!-- Birini seçin ve gerekiyorsa doldurun. --&gt;</span></span>
+<span id="cb22-391"><a href="#cb22-391" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-392"><a href="#cb22-392" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[ ]</span> Bu çalışmada yapay zekâ aracı kullanılmamıştır.</span>
+<span id="cb22-393"><a href="#cb22-393" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span><span class="va">[x]</span> Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: Claude, antigravity ve Gemini Pro(Neon,Hydrogen) grafiklerin kodlamalarında ve genel analizler için elle yazdığımız kodlamaların hata düzeltmelerinde kullanılmıştır.  </span>
+<span id="cb22-394"><a href="#cb22-394" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-395"><a href="#cb22-395" aria-hidden="true" tabindex="-1"></a>Yorumlar grup üyeleri tarafından yazılmıştır.</span>
+<span id="cb22-396"><a href="#cb22-396" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-397"><a href="#cb22-397" aria-hidden="true" tabindex="-1"></a><span class="fu">## Oturum Bilgisi {.unnumbered}</span></span>
+<span id="cb22-398"><a href="#cb22-398" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb22-401"><a href="#cb22-401" aria-hidden="true" tabindex="-1"></a><span class="in">```{r}</span></span>
+<span id="cb22-402"><a href="#cb22-402" aria-hidden="true" tabindex="-1"></a><span class="co">#| label: oturum</span></span>
+<span id="cb22-403"><a href="#cb22-403" aria-hidden="true" tabindex="-1"></a><span class="co">#| code-fold: true</span></span>
+<span id="cb22-404"><a href="#cb22-404" aria-hidden="true" tabindex="-1"></a><span class="fu">sessionInfo</span>()</span>
+<span id="cb22-405"><a href="#cb22-405" aria-hidden="true" tabindex="-1"></a><span class="in">```</span></span>
 </code></pre></div><button title="Panoya Kopyala" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
