@@ -1,7 +1,11 @@
 ---
-title: "BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık"
-subtitle: "İST347 Dönem Ödevi — Grup 14"
-author: "Hasan Efe Kocasu · Ali İhsan Kıyak · Adem Yağbasan · Erenalp Doğan"
+title: "Saatlik ücret eğitimle artıyor; sektöre ve medeni duruma göre anlamlı fark yok"
+subtitle: "CPS1985 verisiyle dört araştırma sorusu · İST347 — Grup 14"
+author:
+  - "Hasan Efe Kocasu"
+  - "Ali İhsan Kıyak"
+  - "Adem Yağbasan"
+  - "Erenalp Doğan"
 date: today
 date-format: "D MMMM YYYY"
 lang: tr
@@ -13,65 +17,340 @@ format:
     width: 1280
     height: 720
     fig-width: 9
-    fig-height: 5
+    fig-height: 4.6
     fig-align: center
+    include-in-header:
+      text: |
+        <style>
+        .reveal h1.title { font-size: 2em; }
+        .reveal .slides section h2 { font-size: 1.25em; }
+        .reveal .mesaj { font-size: 0.62em; line-height: 1.35; margin-top: 0.2em; }
+        .reveal .metin { font-size: 0.8em; line-height: 1.4; }
+        .reveal .metin.sonuc { font-size: 0.72em; }
+        .reveal .test-adi { color: #666666; font-size: 0.8em; }
+        .reveal table { font-size: 0.72em; }
+        .reveal section.tesekkur { text-align: center; }
+        .reveal section.tesekkur h2 { font-size: 2em; }
+        </style>
 execute:
-  echo: false        # Sunumda kod görünmez
+  echo: false
   warning: false
   message: false
 ---
 
 ```{r}
+#| label: kurulum
 #| include: false
-source("hazirlik.R")   # Raporla aynı veri
+source("hazirlik.R")
+
+knitr::opts_chunk$set(fig.align = "center")
+
+theme_set(theme_minimal(base_size = 20))
+
+tr_etiket <- c(
+  male = "Erkek", female = "Kadın",
+  no = "Hayır", yes = "Evet",
+  manufacturing = "İmalat", construction = "İnşaat", other = "Diğer",
+  worker = "İşçi", technical = "Teknik", services = "Hizmet",
+  office = "Büro", sales = "Satış", management = "Yönetim",
+  "Below High School" = "Lise altı", "High School" = "Lise",
+  "Some College" = "Lise üstü"
+)
+renk_cinsiyet <- c(male = "#0072B2", female = "#D55E00")
+renk_sektor   <- c(manufacturing = "#0072B2", construction = "#E69F00",
+                   other = "#009E73")
+
+# Sektör adının altına çalışan sayısını yazan eksen etiketleri
+sektor_n <- table(veri$sector)
+eksen_etiketi <- setNames(
+  paste0(tr_etiket[names(sektor_n)], "\n(n = ", sektor_n, ")"),
+  names(sektor_n)
+)
+
+# p değerini rapordaki test_raporu() ile aynı biçimde yazar
+p_yaz <- function(p) {
+  if (p < 0.001) "p < .001" else paste0("p = ", formatC(p, format = "f", digits = 3))
+}
 ```
-
-<!--
-SUNUM KURALLARI
-- 8–12 slayt, 8 dakika.
-- Her slaytın başlığı bir MESAJ olsun: "Kutu grafiği" değil,
-  "Portakal suyu düşük dozlarda daha etkili" gibi.
-- Bir slayt = bir grafik ya da kısa bir tablo + 1–2 cümle.
-- Sayıları satır içi kodla yazın; raporla aynı sonuçları göstermelidir.
-- "## Başlık" yeni bir slayt başlatır.
--->
-
-## Veri ve sorularımız
-
-- **Veri:** ... (`r nrow(veri)` gözlem)
-- **Soru 1:** ...
-- **Soru 2:** ...
-- **Soru 3:** ...
-
-## Bulgu 1: ... (mesaj veren başlık)
 
 ```{r}
-ggplot(veri, aes(x = gender, y = wage, fill = gender)) +
-  geom_boxplot() +
-  labs(x = "Cinsiyet", y = "Saatlik Ücret ($)", fill = NULL)
+#| label: sonuclar
+#| include: false
+# Bütün sonuçlar raporla aynı kodla hesaplanır; slaytlarda satır içi kodla yazılır.
+
+# Ücretin dağılımı ve ortanca için bootstrap GA (Rapor: Dağılım, GA ve Bootstrap)
+ort_ucret     <- mean(veri$wage)
+ortanca_ucret <- median(veri$wage)
+set.seed(347)
+boot_ortanca <- replicate(10000, median(sample(veri$wage, replace = TRUE)))
+ga_boot <- quantile(boot_ortanca, c(0.025, 0.975))
+
+# Soru 1: Evli olan ve olmayan kadınlar (Welch t, Mann-Whitney U, Cohen d)
+kadinlar <- veri |> filter(gender == "female")
+ucret_evli_degil <- kadinlar$wage[kadinlar$married == "no"]
+ucret_evli       <- kadinlar$wage[kadinlar$married == "yes"]
+welch <- t.test(wage ~ married, data = kadinlar)
+mw    <- wilcox.test(wage ~ married, data = kadinlar, exact = FALSE, conf.int = TRUE)
+n1 <- length(ucret_evli_degil); n2 <- length(ucret_evli)
+sp <- sqrt(((n1 - 1) * var(ucret_evli_degil) + (n2 - 1) * var(ucret_evli)) / (n1 + n2 - 2))
+d  <- (mean(ucret_evli_degil) - mean(ucret_evli)) / sp
+
+# Soru 2: Sendika üyeliği ve sektör (ki-kare, Fisher, Cramér V)
+tablo  <- table(Sendika = veri$union, Sektör = veri$sector)
+ki     <- chisq.test(tablo)
+fisher <- fisher.test(tablo)
+chi2_duz <- unname(chisq.test(tablo, correct = FALSE)$statistic)
+V <- sqrt(chi2_duz / (sum(tablo) * (min(dim(tablo)) - 1)))
+sendika_yuzde <- 100 * prop.table(tablo, margin = 2)["yes", ]
+
+# Soru 3: Sektörlere göre ücret (ANOVA, eta kare, Kruskal-Wallis)
+anova_model <- aov(wage ~ sector, data = veri)
+anova_tablo <- summary(anova_model)[[1]]
+eta_kare <- anova_tablo[["Sum Sq"]][1] / sum(anova_tablo[["Sum Sq"]])
+f_anova  <- anova_tablo[["F value"]][1]
+p_anova  <- anova_tablo[["Pr(>F)"]][1]
+kw <- kruskal.test(wage ~ sector, data = veri)
+
+# Soru 4: Eğitim ve ücret (korelasyon ve basit doğrusal regresyon)
+pearson  <- cor.test(veri$education, veri$wage)
+spearman <- cor.test(veri$education, veri$wage, method = "spearman", exact = FALSE)
+model  <- lm(wage ~ education, data = veri)
+egim   <- coef(model)[["education"]]
+egim_ga <- confint(model)["education", ]
+r_kare <- summary(model)$r.squared
+yeni <- data.frame(education = 16)
+ga16 <- predict(model, yeni, interval = "confidence")
+ka16 <- predict(model, yeni, interval = "prediction")
+artik_sw <- shapiro.test(resid(model))
+model2 <- lm(wage ~ education, data = veri[-which.max(veri$wage), ])
+
+# Kısa yazım yardımcıları
+y2 <- function(x) formatC(x, format = "f", digits = 2)
+y3 <- function(x) formatC(x, format = "f", digits = 3)
 ```
 
-Bu grafik şablonun örnek verisiyle çizilmiştir; kendi grafiğinizle değiştirin.
+## `r nrow(veri)` çalışanın verisiyle ücrete dair dört soru sorduk
 
-## Bulgu 2: ...
+:::: {.columns}
 
-## Bulgu 3: ...
+::: {.column width="40%"}
+**Veri**
 
-## Test sonuçlarının özeti
+::: {.metin}
+- `CPS1985` (AER paketi): Mayıs 1985 ABD Güncel Nüfus Anketi
+- `r nrow(veri)` çalışan, analizde `r ncol(veri)` değişken (biri türetilmiş: eğitim düzeyi)
+- Eksik değer yok (`r sum(is.na(ham_veri))`), gözlem silinmedi
+- Ana değişken: saatlik ücret (\$/saat)
+:::
+:::
 
-| Soru | Test | Sonuç | Etki büyüklüğü |
-|------|------|-------|----------------|
-| 1 | Welch t / Mann–Whitney | p = ... | d = ... |
-| 2 | Ki-kare / Fisher | p = ... | V = ... |
-| 3 | ANOVA / Kruskal–Wallis | p = ... | η² = ... |
+::: {.column width="60%"}
+**Araştırma soruları**
 
-## Regresyon: ...
+::: {.metin}
+1. Evli olan ve olmayan kadınların saatlik ücretleri farklı mı?\
+   [Welch t-testi · Mann–Whitney U]{.test-adi}
+2. Sendika üyeliği ile sektör arasında ilişki var mı?\
+   [Ki-kare · Fisher kesin testi]{.test-adi}
+3. Saatlik ücret sektörlere göre farklı mı?\
+   [Tek yönlü ANOVA · Kruskal–Wallis]{.test-adi}
+4. Eğitim yılı arttıkça saatlik ücret artıyor mu?\
+   [Korelasyon · Basit doğrusal regresyon]{.test-adi}
+:::
+:::
 
-## Sonuç ve kısıtlar
+::::
 
-- ...
-- ...
+## Ücretler sağa çarpık: tipik çalışan saatte `r ortanca_ucret` \$ kazanıyor
 
-## Teşekkürler {.center}
+```{r}
+#| label: g-dagilim
+ggplot(veri, aes(x = wage)) +
+  geom_histogram(binwidth = 1, boundary = 0, fill = "grey65", colour = "white") +
+  geom_vline(xintercept = ort_ucret, colour = "#D55E00", linewidth = 1.2) +
+  geom_vline(xintercept = ortanca_ucret, colour = "#0072B2", linewidth = 1.2,
+             linetype = "dashed") +
+  annotate("text", x = c(ort_ucret, ortanca_ucret), y = Inf,
+           label = c("ortalama", "ortanca"), hjust = c(-0.1, 1.1),
+           vjust = 1.5, size = 6, colour = c("#D55E00", "#0072B2")) +
+  labs(x = "Saatlik ücret ($/saat)", y = "Çalışan sayısı")
+```
 
-Sorular?
+::: {.mesaj}
+Ortalama (`r y2(ort_ucret)` \$) ortancadan büyük; birkaç yüksek ücret ortalamayı yukarı çekiyor. Bu yüzden ortancayı esas aldık (bootstrap %95 GA: [`r y2(ga_boot[1])`, `r y2(ga_boot[2])`] \$) ve her testin parametrik olmayan karşılığına da baktık.
+:::
+
+## Evli olan ve olmayan kadınların ücretleri arasında anlamlı fark yok
+
+```{r}
+#| label: g-evli-kadin
+veri |>
+  mutate(gender = factor(gender, levels = c("female", "male"))) |>  # Kadın paneli solda
+  ggplot(aes(x = married, y = wage)) +
+  geom_boxplot(aes(fill = gender), alpha = 0.6, outlier.shape = NA,
+               show.legend = FALSE) +
+  geom_point(position = position_jitter(width = 0.15, height = 0, seed = 347),
+             alpha = 0.35, size = 1.2) +
+  stat_summary(fun = mean, geom = "point", shape = 23, size = 4, fill = "white") +
+  facet_wrap(~ gender, labeller = as_labeller(tr_etiket)) +
+  scale_x_discrete(labels = tr_etiket) +
+  scale_fill_manual(values = renk_cinsiyet) +
+  labs(x = "Evli mi?", y = "Saatlik ücret ($/saat)")
+```
+
+::: {.mesaj}
+Kadınlarda ortanca ücret evlilerde `r y2(median(ucret_evli))` \$, evli olmayanlarda `r y2(median(ucret_evli_degil))` \$. Welch t-testi (`r p_yaz(welch$p.value)`) ve Mann–Whitney U testi (`r p_yaz(mw$p.value)`) farkı anlamlı bulmadı; etki büyüklüğü çok küçük (|d| = `r y2(abs(d))`). Erkeklerde evlilerin ücreti daha yüksek görünüyor, ama bu soruda yalnızca kadınlar sınandı.
+:::
+
+## Sendika üyeliği inşaatta daha yaygın, ama ilişki anlamlı değil
+
+```{r}
+#| label: g-sendika-sektor
+data.frame(sector = factor(names(sendika_yuzde), levels = levels(veri$sector)),
+           yuzde  = as.numeric(sendika_yuzde)) |>
+  ggplot(aes(x = sector, y = yuzde, fill = sector)) +
+  geom_col(width = 0.6, show.legend = FALSE) +
+  geom_text(aes(label = paste0("%", round(yuzde, 1))), vjust = -0.4, size = 7) +
+  scale_x_discrete(labels = eksen_etiketi) +
+  scale_y_continuous(labels = function(y) paste0("%", y), limits = c(0, 40),
+                     expand = expansion(mult = c(0, 0.02))) +
+  scale_fill_manual(values = renk_sektor) +
+  labs(x = "Sektör", y = "Sendika üyesi çalışanlar")
+```
+
+::: {.mesaj}
+Ki-kare: χ²(`r ki$parameter`) = `r y2(ki$statistic)`, `r p_yaz(ki$p.value)`; Fisher kesin testi: `r p_yaz(fisher$p.value)`; Cramér V = `r y2(V)` (zayıf). İnşaatta yalnızca `r sektor_n[["construction"]]` çalışan olduğu için bu oran belirsiz ve testin gücü sınırlı.
+:::
+
+## Sektörlerin ortalama ücretleri benzer: güven aralıkları örtüşüyor
+
+```{r}
+#| label: g-sektor-ga
+veri |>
+  group_by(sector) |>
+  summarise(n = n(), ortalama = mean(wage), sh = sd(wage) / sqrt(n),
+            alt = ortalama - qt(0.975, df = n - 1) * sh,
+            ust = ortalama + qt(0.975, df = n - 1) * sh, .groups = "drop") |>
+  ggplot(aes(x = sector, y = ortalama, colour = sector)) +
+  geom_errorbar(aes(ymin = alt, ymax = ust), width = 0.15, linewidth = 1.2) +
+  geom_point(size = 5) +
+  geom_text(aes(label = paste0(y2(ortalama), " $")), nudge_x = 0.25,
+            size = 6, colour = "grey20") +
+  scale_x_discrete(labels = eksen_etiketi) +
+  scale_colour_manual(values = renk_sektor, guide = "none") +
+  labs(x = "Sektör", y = "Ortalama ücret ($/saat)",
+       caption = "Nokta: ortalama   Çubuk: %95 güven aralığı") +
+  theme(plot.caption = element_text(hjust = 0.5, colour = "grey40", size = 16))
+```
+
+::: {.mesaj}
+Tek yönlü ANOVA: F(`r anova_tablo[["Df"]][1]`, `r anova_tablo[["Df"]][2]`) = `r y2(f_anova)`, `r p_yaz(p_anova)`, η² = `r y3(eta_kare)`; sektör, ücretteki değişkenliğin yalnızca %`r round(100 * eta_kare, 1)`'ünü açıklıyor. Ücret normal dağılmadığı için esas aldığımız Kruskal–Wallis testi de anlamlı değil: χ²(`r kw$parameter`) = `r y2(kw$statistic)`, `r p_yaz(kw$p.value)`.
+:::
+
+## Her ek eğitim yılı, saatlik ücrette ortalama `r y2(egim)` \$ artışla ilişkili
+
+```{r}
+#| label: g-egitim-ucret
+ggplot(veri, aes(x = education, y = wage)) +
+  geom_point(position = position_jitter(width = 0.2, height = 0, seed = 347),
+             alpha = 0.4, size = 1.6, colour = "grey35") +
+  geom_smooth(method = "lm", formula = y ~ x, colour = "#0072B2",
+              fill = "#0072B2", alpha = 0.2, linewidth = 1.4) +
+  labs(x = "Eğitim süresi (yıl)", y = "Saatlik ücret ($/saat)")
+```
+
+::: {.mesaj}
+Pearson r = `r y2(pearson$estimate)`, Spearman ρ = `r y2(spearman$estimate)` (ikisi de `r p_yaz(pearson$p.value)`): orta düzeyde pozitif bir ilişki. Eğim için %95 GA [`r y2(egim_ga[1])`, `r y2(egim_ga[2])`] \$ sıfırı içermiyor. Eğitim yılı arttıkça ücretlerin yayılımı da artıyor.
+:::
+
+## Eğitim, ücretteki değişkenliğin yalnızca %`r round(100 * r_kare, 1)`'sını açıklıyor
+
+```{r}
+#| label: t-regresyon
+data.frame(
+  Nicelik = c("Belirlilik katsayısı R²",
+              "Eğim: 1 yıl ek eğitim ($/saat)",
+              "16 yıl eğitimlilerin ortalama ücreti (güven aralığı)",
+              "16 yıl eğitimli tek bir çalışanın ücreti (kestirim aralığı)"),
+  Tahmin  = c(y3(r_kare), y3(egim), y2(ga16[1, "fit"]), y2(ka16[1, "fit"])),
+  Aralik  = c("",
+              paste0("[", y3(egim_ga[1]), ", ", y3(egim_ga[2]), "]"),
+              paste0("[", y2(ga16[1, "lwr"]), ", ", y2(ga16[1, "upr"]), "]"),
+              paste0("[", y2(ka16[1, "lwr"]), ", ", y2(ka16[1, "upr"]), "]"))
+) |>
+  knitr::kable(col.names = c("", "Tahmin", "%95 aralık"), align = "lcc")
+```
+
+::: {.metin}
+- Ortalama ücret dar bir aralıkta tahmin ediliyor, ama tek bir çalışanın ücreti için aralık çok geniş: eğitim dışındaki etkenler büyük rol oynuyor.
+- Artıklar normal dağılmıyor (Shapiro–Wilk `r p_yaz(artik_sw$p.value)`) ve yayılım eğitimle artıyor (değişen varyans).
+- En yüksek ücretli gözlem çıkarılınca eğim `r y3(egim)` yerine `r y3(coef(model2)[["education"]])` oluyor: bu gözlem etkili değil.
+:::
+
+## Dört sorudan yalnızca eğitim–ücret ilişkisi anlamlı çıktı
+
+```{r}
+#| label: t-ozet
+data.frame(
+  Soru = c("1. Evli / evli olmayan kadınlar",
+           "2. Sendika × sektör",
+           "3. Sektöre göre ücret",
+           "4. Eğitim ve ücret"),
+  Test = c("Welch t<br>Mann–Whitney U",
+           "Ki-kare<br>Fisher kesin",
+           "Tek yönlü ANOVA<br>Kruskal–Wallis",
+           "Pearson / Spearman<br>Regresyon"),
+  Sonuc = c(paste0("t(", y2(welch$parameter), ") = ", y2(welch$statistic), ", ", p_yaz(welch$p.value),
+                   "<br>W = ", mw$statistic, ", ", p_yaz(mw$p.value)),
+            paste0("χ²(", ki$parameter, ") = ", y2(ki$statistic), ", ", p_yaz(ki$p.value),
+                   "<br>", p_yaz(fisher$p.value)),
+            paste0("F(", anova_tablo[["Df"]][1], ", ", anova_tablo[["Df"]][2], ") = ", y2(f_anova), ", ", p_yaz(p_anova),
+                   "<br>χ²(", kw$parameter, ") = ", y2(kw$statistic), ", ", p_yaz(kw$p.value)),
+            paste0("r = ", y2(pearson$estimate), ", ρ = ", y2(spearman$estimate), ", ", p_yaz(pearson$p.value),
+                   "<br>eğim = ", y3(egim), " $/yıl")),
+  Etki = c(paste0("|d| = ", y2(abs(d))),
+           paste0("V = ", y2(V)),
+           paste0("η² = ", y3(eta_kare)),
+           paste0("R² = ", y3(r_kare))),
+  Karar = c("Fark yok", "İlişki yok", "Fark yok", "Pozitif ilişki")
+) |>
+  knitr::kable(col.names = c("Soru", "Test", "Sonuç", "Etki", "Karar"),
+               escape = FALSE)
+```
+
+::: {.mesaj}
+Anlamlılık düzeyi α = 0.05. Her soruda parametrik test ile parametrik olmayan karşılığı aynı sonuca vardı.
+:::
+
+## Sonuç: ücretle ilişkili olan eğitim; medeni durum ve sektör değil
+
+:::: {.columns}
+
+::: {.column width="52%"}
+**Sorulara cevaplar**
+
+::: {.metin .sonuc}
+1. Evli olan ve olmayan kadınların ücretleri arasında anlamlı fark yok.
+2. Sendika üyeliği ile sektör arasında anlamlı ilişki bulunmadı (`r p_yaz(ki$p.value)`, sınıra yakın).
+3. Sektörlere göre ücret farkı anlamlı değil.
+4. Eğitim ile ücret arasında orta düzeyde pozitif ilişki var; ama eğitim ücretteki değişkenliğin yalnızca %`r round(100 * r_kare, 1)`'sını açıklıyor.
+:::
+:::
+
+::: {.column width="48%"}
+**Kısıtlar**
+
+::: {.metin .sonuc}
+- Gözlemsel veri: ilişkiler nedensellik göstermez.
+- 1985 ABD verisi: bugüne ve başka ülkelere genellenemez.
+- İnşaatta yalnızca `r sektor_n[["construction"]]` çalışan: testlerin gücü sınırlı.
+- Ücret sağa çarpık, normallik ve sabit varyans sağlanmadı: parametrik olmayan testlerle desteklendi.
+- Regresyon tek değişkenli: deneyim, cinsiyet gibi etkenler kontrol edilmedi.
+:::
+:::
+
+::::
+
+## Teşekkürler {.center .tesekkur}
+
+Sorularınız?

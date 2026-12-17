@@ -3,7 +3,6 @@ title: "BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık"
 subtitle: "İST347 Dönem Ödevi — Grup NN"
 author:
   - "Adem Yağbasan (2240329043)"
-  - "Ad Soyad (Öğrenci No)"
 date: today
 date-format: "D MMMM YYYY"
 lang: tr
