@@ -28,7 +28,7 @@ format:
         .reveal .metin { font-size: 0.8em; line-height: 1.4; }
         .reveal .metin.sonuc { font-size: 0.72em; }
         .reveal .test-adi { color: #666666; font-size: 0.8em; }
-        .reveal table { font-size: 0.72em; }
+        .reveal table { font-size: 0.8em; }
         .reveal section.tesekkur { text-align: center; }
         .reveal section.tesekkur h2 { font-size: 2em; }
         </style>
@@ -84,6 +84,10 @@ ortanca_ucret <- median(veri$wage)
 set.seed(347)
 boot_ortanca <- replicate(10000, median(sample(veri$wage, replace = TRUE)))
 ga_boot <- quantile(boot_ortanca, c(0.025, 0.975))
+ga_ort  <- t.test(veri$wage)$conf.int
+cag_u   <- IQR(veri$wage)
+n_aykiri <- sum(veri$wage > quantile(veri$wage, 0.75) + 1.5 * cag_u |
+                veri$wage < quantile(veri$wage, 0.25) - 1.5 * cag_u)
 
 # Soru 1: Evli olan ve olmayan kadınlar (Welch t, Mann-Whitney U, Cohen d)
 kadinlar <- veri |> filter(gender == "female")
@@ -110,6 +114,9 @@ eta_kare <- anova_tablo[["Sum Sq"]][1] / sum(anova_tablo[["Sum Sq"]])
 f_anova  <- anova_tablo[["F value"]][1]
 p_anova  <- anova_tablo[["Pr(>F)"]][1]
 kw <- kruskal.test(wage ~ sector, data = veri)
+sw_anova <- shapiro.test(resid(anova_model))
+lev <- car::leveneTest(wage ~ sector, data = veri)
+p_lev <- lev[["Pr(>F)"]][1]
 
 # Soru 4: Eğitim ve ücret (korelasyon ve basit doğrusal regresyon)
 pearson  <- cor.test(veri$education, veri$wage)
@@ -177,7 +184,7 @@ ggplot(veri, aes(x = wage)) +
 ```
 
 ::: {.mesaj}
-Ortalama (`r y2(ort_ucret)` \$) ortancadan büyük; birkaç yüksek ücret ortalamayı yukarı çekiyor. Bu yüzden ortancayı esas aldık (bootstrap %95 GA: [`r y2(ga_boot[1])`, `r y2(ga_boot[2])`] \$) ve her testin parametrik olmayan karşılığına da baktık.
+Ortalama (`r y2(ort_ucret)` \$) ortancadan büyük; birkaç yüksek ücret ortalamayı yukarı çekiyor. Ortalama için %95 GA [`r y2(ga_ort[1])`, `r y2(ga_ort[2])`] \$; ortanca için bootstrap %95 GA [`r y2(ga_boot[1])`, `r y2(ga_boot[2])`] \$. Tukey kuralına göre `r n_aykiri` gözlem aykırı; hatalı olduklarına dair kanıt olmadığı için çıkarılmadı, bunun yerine ortancayı esas aldık ve her testin parametrik olmayan karşılığına da baktık.
 :::
 
 ## Evli olan ve olmayan kadınların ücretleri arasında anlamlı fark yok
@@ -244,7 +251,7 @@ veri |>
 ```
 
 ::: {.mesaj}
-Tek yönlü ANOVA: F(`r anova_tablo[["Df"]][1]`, `r anova_tablo[["Df"]][2]`) = `r y2(f_anova)`, `r p_yaz(p_anova)`, η² = `r y3(eta_kare)`; sektör, ücretteki değişkenliğin yalnızca %`r round(100 * eta_kare, 1)`'ünü açıklıyor. Ücret normal dağılmadığı için esas aldığımız Kruskal–Wallis testi de anlamlı değil: χ²(`r kw$parameter`) = `r y2(kw$statistic)`, `r p_yaz(kw$p.value)`.
+Tek yönlü ANOVA: F(`r anova_tablo[["Df"]][1]`, `r anova_tablo[["Df"]][2]`) = `r y2(f_anova)`, `r p_yaz(p_anova)`, η² = `r y3(eta_kare)`; sektör, ücretteki değişkenliğin yalnızca %`r round(100 * eta_kare, 1)`'ünü açıklıyor. Artıklar normal değil (Shapiro–Wilk `r p_yaz(sw_anova$p.value)`), varyanslar ise homojen (Levene `r p_yaz(p_lev)`); bu yüzden esas aldığımız Kruskal–Wallis testi de anlamlı değil: χ²(`r kw$parameter`) = `r y2(kw$statistic)`, `r p_yaz(kw$p.value)`.
 :::
 
 ## Her ek eğitim yılı, saatlik ücrette ortalama `r y2(egim)` \$ artışla ilişkili
@@ -260,7 +267,7 @@ ggplot(veri, aes(x = education, y = wage)) +
 ```
 
 ::: {.mesaj}
-Pearson r = `r y2(pearson$estimate)`, Spearman ρ = `r y2(spearman$estimate)` (ikisi de `r p_yaz(pearson$p.value)`): orta düzeyde pozitif bir ilişki. Eğim için %95 GA [`r y2(egim_ga[1])`, `r y2(egim_ga[2])`] \$ sıfırı içermiyor. Eğitim yılı arttıkça ücretlerin yayılımı da artıyor.
+Pearson r = `r y2(pearson$estimate)`, Spearman ρ = `r y2(spearman$estimate)` (Pearson `r p_yaz(pearson$p.value)`, Spearman `r p_yaz(spearman$p.value)`): orta düzeyde pozitif bir ilişki. Eğim için %95 GA [`r y2(egim_ga[1])`, `r y2(egim_ga[2])`] \$ sıfırı içermiyor. Eğitim yılı arttıkça ücretlerin yayılımı da artıyor.
 :::
 
 ## Eğitim, ücretteki değişkenliğin yalnızca %`r round(100 * r_kare, 1)`'sını açıklıyor
@@ -292,30 +299,21 @@ data.frame(
 ```{r}
 #| label: t-ozet
 data.frame(
-  Soru = c("1. Evli / evli olmayan kadınlar",
-           "2. Sendika × sektör",
-           "3. Sektöre göre ücret",
-           "4. Eğitim ve ücret"),
-  Test = c("Welch t<br>Mann–Whitney U",
-           "Ki-kare<br>Fisher kesin",
-           "Tek yönlü ANOVA<br>Kruskal–Wallis",
-           "Pearson / Spearman<br>Regresyon"),
-  Sonuc = c(paste0("t(", y2(welch$parameter), ") = ", y2(welch$statistic), ", ", p_yaz(welch$p.value),
-                   "<br>W = ", mw$statistic, ", ", p_yaz(mw$p.value)),
-            paste0("χ²(", ki$parameter, ") = ", y2(ki$statistic), ", ", p_yaz(ki$p.value),
-                   "<br>", p_yaz(fisher$p.value)),
-            paste0("F(", anova_tablo[["Df"]][1], ", ", anova_tablo[["Df"]][2], ") = ", y2(f_anova), ", ", p_yaz(p_anova),
-                   "<br>χ²(", kw$parameter, ") = ", y2(kw$statistic), ", ", p_yaz(kw$p.value)),
-            paste0("r = ", y2(pearson$estimate), ", ρ = ", y2(spearman$estimate), ", ", p_yaz(pearson$p.value),
-                   "<br>eğim = ", y3(egim), " $/yıl")),
+  Soru = c("**1.** Evli / evli olmayan kadınlar<br>[Welch t · Mann–Whitney U]{.test-adi}",
+           "**2.** Sendika × sektör<br>[Ki-kare · Fisher kesin]{.test-adi}",
+           "**3.** Sektöre göre ücret<br>[ANOVA · Kruskal–Wallis]{.test-adi}",
+           "**4.** Eğitim ve ücret<br>[Pearson · Spearman]{.test-adi}"),
+  P1 = c(p_yaz(welch$p.value), p_yaz(ki$p.value), p_yaz(p_anova), p_yaz(pearson$p.value)),
+  P2 = c(p_yaz(mw$p.value), p_yaz(fisher$p.value), p_yaz(kw$p.value), p_yaz(spearman$p.value)),
   Etki = c(paste0("|d| = ", y2(abs(d))),
            paste0("V = ", y2(V)),
            paste0("η² = ", y3(eta_kare)),
-           paste0("R² = ", y3(r_kare))),
-  Karar = c("Fark yok", "İlişki yok", "Fark yok", "Pozitif ilişki")
+           paste0("r = ", y2(pearson$estimate), "<br>R² = ", y3(r_kare))),
+  Karar = c("**Fark yok**", "**İlişki yok**", "**Fark yok**", "**Pozitif ilişki**")
 ) |>
-  knitr::kable(col.names = c("Soru", "Test", "Sonuç", "Etki", "Karar"),
-               escape = FALSE)
+  knitr::kable(col.names = c("Soru", "Parametrik test", "Parametrik olmayan test",
+                             "Etki büyüklüğü", "Karar"),
+               align = "lcccc", escape = FALSE)
 ```
 
 ::: {.mesaj}

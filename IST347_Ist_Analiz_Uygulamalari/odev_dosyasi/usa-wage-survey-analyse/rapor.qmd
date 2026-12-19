@@ -1,5 +1,5 @@
 ---
-title: "BAŞLIK: Verinizi ve Sorunuzu Anlatan Bir Başlık"
+title: " 1985 ABD Çalışanlarında Saatlik Ücretin İstatistiksel Analizi"
 subtitle: "İST347 Dönem Ödevi — Grup 14"
 author:
   - "Hasan Efe Kocasu (2240329066)"
@@ -67,10 +67,10 @@ Bu çalışmada `CPS1985` verisi kullanılmıştır. Veri `r nrow(veri)` gözlem
 
 **Araştırma soruları**
 
-1.  Evli olan ve evli olmayan kadınların saatlik ücretleri farklı mı? (t testi / mann whitney)
-2.  Sendika üyeliği ile sektör arasında ilişki var mı? (ki kare)
-3.  Sektörlere göre saatlik ücret farklı mı? (anova / kruskal wallis)
-4.  Eğitim yılı arttıkça saatlik ücret artıyor mu? (korelasyon ve regresyon)
+1.  Evli olan ve evli olmayan kadınların saatlik ücretleri farklı mı?
+2.  Sendika üyeliği ile sektör arasında ilişki var mı?
+3.  Sektörlere göre saatlik ücret farklı mı?
+4.  Eğitim yılı arttıkça saatlik ücret artıyor mu?
 
 # Veri Hazırlama
 
@@ -85,7 +85,7 @@ Analiz öncesinde `hazirlik.R` betiği aracılığıyla `AER` paketindeki `CPS19
 colSums(is.na(ham_veri))
 ```
 
-Ham veri setindeki tüm değişkenler incelendiğinde toplam eksik değer sayısının `r sum(is.na(ham_veri))` olduğu görülmektedir. Veride herhangi bir kayıp gözlem bulunmadığından gözlem silme veya değer atama işlemi uygulanmamış, `r nrow(veri)` gözlemin tamamı analize dahil edilmiştir.
+Ham veri setindeki tüm değişkenler incelendiğinde toplam eksik değer sayısının `r sum(is.na(ham_veri))` olduğu görülmektedir. Veride herhangi bir kayıp gözlem bulunmadığından gözlem silme veya değer atama işlemi uygulanmamıştır.
 
 ```{r}
 #| label: hazir-veri
@@ -153,6 +153,8 @@ test_raporu <- function(test, etki = NULL, etki_ad = NULL, basamak = 2) {
 }
 
 ```
+
+Fonksiyonun hata mesajı için bir örnek:
 
 ```{r}
 #| label: fonksiyon-hata-ornegi
@@ -250,14 +252,15 @@ ggplot(veri, aes(x = sector, y = wage)) +
        x = "Sektör", y = "Saatlik ücret ($/saat)")
 ```
 
-@fig-sektor-ucret'yi incelediğimizde imalat sektörünün ortancası (`r median(veri$wage[veri$sector == "manufacturing"])` $)  ve inşaat sektörünün ortancasının (`r median(veri$wage[veri$sector == "construction"])` $) diğer sektörlerden (`r median(veri$wage[veri$sector == "other"])` $) biraz yüksek olduğu görülmektedir. Diğer sektörlerde yukarı doğru uzanan çok sayıda yüksek ücret bulunmaktadır. İnşaat sektöründe ise yalnızca `r sektor_n["construction"]` çalışan olduğu için bu grubun kutusu belirsizdir. Bu grafik, sektörlere göre saatlik ücretin farklı olup olmadığı sorusuna ilk ipucunu vermektedir. İmalat ve inşaatta ortanca ücret diğer sektörden biraz yüksektir, ancak fark oldukça küçüktür. Farkın istatistiksel olarak anlamlı olup olmadığı 8. bölümde sınanacaktır."
+@fig-sektor-ucret'yi incelediğimizde imalat sektörünün ortancası (`r median(veri$wage[veri$sector == "manufacturing"])` $)  ve inşaat sektörünün ortancasının (`r median(veri$wage[veri$sector == "construction"])` $) diğer sektörlerden (`r median(veri$wage[veri$sector == "other"])` $) biraz yüksek olduğu görülmektedir. Diğer sektörlerde yukarı doğru uzanan çok sayıda yüksek ücret bulunmaktadır. İnşaat sektöründe ise yalnızca `r sektor_n["construction"]` çalışan olduğu için bu grubun kutusu belirsizdir. Bu grafik, sektörlere göre saatlik ücretin farklı olup olmadığı sorusuna ilk ipucunu vermektedir. İmalat ve inşaatta ortanca ücret diğer sektörden biraz yüksektir, ancak fark oldukça küçüktür. Farkın istatistiksel olarak anlamlı olup olmadığı 8. bölümde sınanacaktır.
 
 
 ```{r}
 #| label: fig-evli-cinsiyet
 #| fig-cap: "Medeni duruma göre saatlik ücret; paneller cinsiyete göre ayrılmıştır (facet). Beyaz eşkenar dörtgenler ortalamayı gösterir."
 #| fig-width: 8
-# Yorumda kullanmak için: kadınlarda ve erkeklerde medeni duruma göre ortanca ücret.
+
+
 # tapply(değişken, grup, fonksiyon): her grup için fonksiyonu uygular.
 kadin <- veri$gender == "female"                  # kadınlar için TRUE/FALSE vektörü
 ortanca_kadin <- tapply(veri$wage[kadin], veri$married[kadin], median)
@@ -286,7 +289,6 @@ ggplot(veri, aes(x = married, y = wage)) +
 ```{r}
 #| label: fig-deneyim-ucret
 #| fig-cap: "İş deneyimi ile saatlik ücret arasındaki ilişki. Renk ve nokta şekli cinsiyeti, eğriler her cinsiyet için esnek (loess) eğilimi gösterir."
-# Yorumda kullanmak için: deneyim ile ücret arasındaki korelasyon katsayıları
 r_tum   <- cor(veri$experience, veri$wage)
 r_erkek <- cor(veri$experience[!kadin], veri$wage[!kadin])
 r_kadin <- cor(veri$experience[kadin], veri$wage[kadin])
@@ -297,7 +299,7 @@ ggplot(veri, aes(x = experience, y = wage, colour = gender, shape = gender)) +
   geom_point(alpha = 0.5, size = 1.8) +
   # method = "loess": veriye göre bükülebilen esnek bir eğilim eğrisi.
   # Düz doğru (lm) yerine bunu seçtik, çünkü ilişkinin doğrusal olup
-  # olmadığını görmek istiyoruz. se = FALSE: güven bandını çizme.
+  # olmadığını görmek istiyoruz. se = FALSE
   geom_smooth(method = "loess", formula = y ~ x, se = FALSE, linewidth = 1.2) +
   scale_colour_manual(values = renk_cinsiyet, labels = tr_etiket) +
   scale_shape_manual(values = c(male = 16, female = 17), labels = tr_etiket) +
@@ -314,7 +316,7 @@ Bu yüzden iki cinsiyet arasındaki ücret farkı deneyimin ilk yıllarında kü
 ```{r}
 #| label: fig-sendika-sektor
 #| fig-cap: "Sektörlere göre sendika üyeliği oranı. Her çubuk o sektördeki çalışanların tamamıdır; parantez içinde sektördeki çalışan sayısı verilmiştir."
-# Yorumda kullanmak için: her sektörde sendika üyesi olanların yüzdesi.
+
 # veri$union == "yes" TRUE/FALSE verir; TRUE'ların ortalaması = oran.
 sendika_yuzde <- tapply(veri$union == "yes", veri$sector, mean) * 100
 
@@ -338,12 +340,7 @@ ggplot(veri, aes(x = sector, fill = union)) +
 ```{r}
 #| label: fig-plotly
 #| fig-cap: "Eğitim süresi ile saatlik ücret (etkileşimli). Bir noktanın üzerine gelince o çalışanın bilgileri görünür; açıklama kutusundaki sektörlere tıklayarak onları gizleyebilirsiniz."
-# Önce normal bir ggplot çiziyoruz ve bir nesneye (g) kaydediyoruz.
-# NOT: ggplotly() açıklama kutusunda scale_colour_manual(labels = ...) ile
-# verilen Türkçe adları kullanmıyor. Bu yüzden rengi doğrudan Türkçe adlı
-# bir faktöre eşliyoruz: factor(sector, labels = ...) düzeylerin SIRASINI
-# korur, yalnızca adlarını değiştirir (manufacturing -> İmalat ...).
-# text: fareyle noktanın üzerine gelince görünecek bilgi (<br> = alt satır).
+
 g <- ggplot(veri, aes(x = education, y = wage,
                       colour = factor(sector, labels = tr_etiket[levels(sector)]),
                       text = paste0("Ücret: ", wage, " $/saat",
@@ -364,7 +361,7 @@ g <- ggplot(veri, aes(x = education, y = wage,
 ggplotly(g, tooltip = "text")
 ```
 
-@fig-plotly incelediğimizde eğitim süresi arttıkça ücretlerin genel olarak yükseldiği ve aynı zamanda daha fazla yayıldığı görülmektedir. Ancak inşaat sektörünün örneklem sayısı az olduğu için bunu işaat sektöründe söylemek zordur. Grafikte en üstteki noktanın üzerine gelindiğinde, verideki en yüksek ücretin (`r max(veri$wage)` $) `r veri$education[which.max(veri$wage)]` yıl eğitimli ve yalnızca `r veri$experience[which.max(veri$wage)]` yıl deneyimli bir çalışana ait olduğu görülmektedir. Bu gözlem 5. bölümde aykırı değer olarak ele alınmıştır.
+@fig-plotly incelediğimizde eğitim süresi arttıkça ücretlerin genel olarak yükseldiği ve aynı zamanda daha fazla yayıldığı görülmektedir. Ancak inşaat sektörünün örneklem sayısı az olduğu için bunu inşaat sektöründe söylemek zordur. Grafikte en üstteki noktanın üzerine gelindiğinde, verideki en yüksek ücretin (`r max(veri$wage)` $) `r veri$education[which.max(veri$wage)]` yıl eğitimli ve yalnızca `r veri$experience[which.max(veri$wage)]` yıl deneyimli bir çalışana ait olduğu görülmektedir. Bu gözlem 5. bölümde aykırı değer olarak ele alınmıştır.
 
 # Betimsel İstatistikler
 
@@ -447,7 +444,7 @@ veri |>
   knitr::kable(digits = 2)
 ```
 
-@tbl-ozet'ü incelediğimizde üç sektörün ortalama ücretlerinin birbirine yakın olduğu görülüyor. Ortancaya bakıldığında ise imalat ve inşaat sektörlerinin ortanca ücreti diğer sektörlerden belirgin biçimde daha yüksektir. Diğer sektörler en yüksek çarpıklığa sahip olarak gözüküyor bunun nedeni verideki en yüksek ücretin (`r max(veri$wage)` $) bu sektörde olmasıdır. Ayrıca inşaat sektöründe yalnızca `r sektor_n["construction"]` çalışan olduğu için bu grubun özetleri daha az güvenilirdir.
+@tbl-ozet  incelediğinde üç sektörün ortalama ücretlerinin birbirine yakın olduğu görülüyor. Ortancaya bakıldığında ise imalat ve inşaat sektörlerinin ortanca ücreti diğer sektörlerden belirgin biçimde daha yüksektir. Diğer sektörler en yüksek çarpıklığa sahip olarak gözüküyor bunun nedeni verideki en yüksek ücretin (`r max(veri$wage)` $) bu sektörde olmasıdır. Ayrıca inşaat sektöründe yalnızca `r sektor_n["construction"]` çalışan olduğu için bu grubun özetleri daha az güvenilirdir.
 
 ```{r}
 #| label: tbl-ozet-evli
@@ -494,7 +491,7 @@ knitr::kable(frekanslar, digits = 1, row.names = FALSE,
              col.names = c("Değişken", "Düzey", "n", "Yüzde (%)"))
 ```
 
-@tbl-frekans'i incelediğimizde örneklemde erkeklerin oranının %`r round(100 * mean(veri$gender == "male"), 1)`, evlilerin oranının %`r round(100 * mean(veri$married == "yes"), 1)` olduğu görülmektedir. Sendika üyelerinin oranı yalnızca %`r round(100 * mean(veri$union == "yes"), 1)` düzeyindedir. Eğitim düzeyinde lise ve lise üstü gruplar baskındır.
+@tbl-frekans incelediğinde örneklemde erkeklerin oranının %`r round(100 * mean(veri$gender == "male"), 1)`, evlilerin oranının %`r round(100 * mean(veri$married == "yes"), 1)` olduğu görülmektedir. Sendika üyelerinin oranı yalnızca %`r round(100 * mean(veri$union == "yes"), 1)` düzeyindedir. Eğitim düzeyinde lise ve lise üstü gruplar baskındır.
 
 ```{r}
 #| label: tbl-capraz-1
@@ -643,7 +640,7 @@ ga_boot
 
 Kategorik değişkenler açısından incelendiğinde, örneklemdeki `r toplam_kisi` çalışanın `r sendikali_sayi` tanesinin (%`r round(oran_test$estimate * 100, 1)`) sendika üyesi olduğu görülmektedir. `prop.test()` fonksiyonu ile hesaplanan kitledeki gerçek sendikalaşma oranına ilişkin %95 güven aralığı [`r round(oran_test$conf.int[1], 3)`, `r round(oran_test$conf.int[2], 3)`] (yüzdesel olarak %`r round(oran_test$conf.int[1] * 100, 1)` ile %`r round(oran_test$conf.int[2] * 100, 1)`) aralığında elde edilmiştir. Bu aralık, aynı yöntemle kitleden çok sayıda rastgele örneklem çekilmesi halinde hesaplanan aralıkların yaklaşık %95'inin gerçek kitle sendikalaşma oranını kapsayacağını göstermektedir ve aralık oldukça dardır (yaklaşık ±`r round(50 * diff(oran_test$conf.int), 1)` yüzde puan); bu da kitle oranının makul bir duyarlılıkla tahmin edildiğini göstermektedir.
 
-Öte yandan, saatlik ücret dağılımının sağa çarpık yapısı nedeniyle uç değerlerden etkilenmeyen merkezi eğilim ölçüsü olan ortanca saatlik ücret (`r round(ortanca_ucret, 2)` dolar) incelenmiştir. Ortancanın standart hatası için basit bir parametrik formül bulunmadığından 10.000 tekrarlı bootstrap yeniden örnekleme yöntemi uygulanmış ve gerçek kitle ortanca saatlik ücretine ilişkin %95 güven aralığı [`r round(ga_boot[1], 2)` dolar, `r round(ga_boot[2], 2)` dolar] olarak bulunmuştur. Ortalama saatlik ücret (`r round(ort_ucret, 2)` \$) ortancadan (`r round(ortanca_ucret, 2)` \$) `r round(ort_ucret - ortanca_ucret, 2)` \$ yüksektir. Bu fark, @fig-dagilim-normallik'te görülen sağa çarpıklıkla uyumludur: az sayıdaki yüksek ücret ortalamayı yukarı çekerken ortanca bu değerlerden etkilenmemektedir. Bu nedenle tipik bir çalışanın ücretini yansıtmak için ortanca daha uygun bir merkez ölçüsüdür. Ortanca için kurulan aralığın dar olması (`r round(diff(ga_boot), 2)` \$ genişliğinde), ortancanın örneklemden yeterince kesin tahmin edildiğini göstermektedir.
+Öte yandan, saatlik ücret dağılımının sağa çarpık yapısı nedeniyle uç değerlerden etkilenmeyen merkezi eğilim ölçüsü olan ortanca saatlik ücret (`r round(ortanca_ucret, 2)` dolar) incelenmiştir. Ortancanın standart hatası için basit bir parametrik formül bulunmadığından 10.000 tekrarlı bootstrap yeniden örnekleme yöntemi uygulanmış ve gerçek kitle ortanca saatlik ücretine ilişkin %95 güven aralığı [`r round(ga_boot[1], 2)` dolar, `r round(ga_boot[2], 2)` dolar] olarak bulunmuştur. Ortalama saatlik ücret (`r round(ort_ucret, 2)` \$) ortancadan (`r round(ortanca_ucret, 2)` \$) `r round(ort_ucret - ortanca_ucret, 2)` \$ yüksektir. Bu fark, @fig-dagilim-normallik ile görülen sağa çarpıklıkla uyumludur: az sayıdaki yüksek ücret ortalamayı yukarı çekerken ortanca bu değerlerden etkilenmemektedir. Bu nedenle tipik bir çalışanın ücretini yansıtmak için ortanca daha uygun bir merkez ölçüsüdür. Ortanca için kurulan aralığın dar olması (`r round(diff(ga_boot), 2)` \$ genişliğinde), ortancanın örneklemden yeterince kesin tahmin edildiğini göstermektedir.
 
 # Hipotez Testleri
 
@@ -871,7 +868,7 @@ levene_anova <- car::leveneTest(wage ~ sector, data = veri)
 levene_anova
 ```
 
-**Yorum:** Normallik varsayımı sağlanmadığı için normalde varyansların homojenliğine bakmaksızın parametrik olmayan yöntemler kullanılarak gruplar arası fark incelenmelidir. Ancak sektörlere göre saatlik ücret değişkeni normal dağıldığı varsayılarak gruplar arası homojenlik için Levene testi inclenemiş ve sonucunda  $F = `r round(levene_anova[["F value"]][1], 2)`$, $p = `r round(levene_anova[["Pr(>F)"]][1], 4)`$ elde edilmiştir. $p > 0.05$ olduğundan $H_0$ hipotezi reddedilememiştir; sektörlere göre saatlik ücret varyanslarının homojen olduğu görülmektedir. Varyans homojenliği sağlandığından Welch ANOVA'ya gerek duyulmamış bunun yerine tek yönlü ANOVA parametrik analiz için incelenmiş; normallik varsayımı sağlanmadığı için esas analiz olarak ise Kruskal–Wallis testi incelenmiştir.
+**Yorum:** Normallik varsayımı sağlanmadığı için normalde varyansların homojenliğine bakmaksızın parametrik olmayan yöntemler kullanılarak gruplar arası fark incelenmelidir. Ancak sektörlere göre saatlik ücret değişkeni normal dağıldığı varsayılarak gruplar arası homojenlik için Levene testi incelenmiş ve sonucunda  $F = `r round(levene_anova[["F value"]][1], 2)`$, $p = `r round(levene_anova[["Pr(>F)"]][1], 4)`$ elde edilmiştir. $p > 0.05$ olduğundan $H_0$ hipotezi reddedilememiştir; sektörlere göre saatlik ücret varyanslarının homojen olduğu görülmektedir. Varyans homojenliği sağlandığından Welch ANOVA'ya gerek duyulmamış bunun yerine tek yönlü ANOVA parametrik analiz için incelenmiş; normallik varsayımı sağlanmadığı için esas analiz olarak ise Kruskal–Wallis testi incelenmiştir.
 
 ## Kruskal–Wallis Testi
 
@@ -1044,7 +1041,7 @@ plot(model)
 par(mfrow = c(1, 1))
 ```
 
-@fig-artiklar incelendiğinde; **1.grafikte** (Residuals vs Fitted) noktaların büyük çoğunluğunun bulunduğu orta ve sağ bölgede çizgi 0'a yakın olduğu için doğrusallık varsayımı genel olarak kabul edilir. \
+@fig-artiklar incelendiğinde; **1. grafikte** (Residuals vs Fitted) noktaların büyük çoğunluğunun bulunduğu orta ve sağ bölgede çizgi 0'a yakın olduğu için doğrusallık varsayımı genel olarak kabul edilir. \
 **2.grafikte** (Q-Q Residuals) sağa doğru gidildikçe noktaların ve aykırı değerlerin normal dağılım çizgisi üstünde kaldığından dolayı artıkların dağılımı sağa çarpık olarak görülüyor. Çarpık bir dağılım normal olamayacağından dolayı normallik varsayımı sağlanmamaktadır.\
 **3.grafikte** (Scale-Location) sağ taraftaki noktaların y ekseninde daha yukarıda yer almasından dolayı kırmızı çizgi sağa doğru yükselmektedir. Bu durum  varyansın arttığını, yani değişen varyansı gösterir. Bu nedenle varyans sabitliği varsayımı sağlanmamaktadır.\
 **4.grafikte** (Residuals vs Leverage) göze çarpan 170 numaralı  aykırı  değer, ilişki eğilimi doğrusundan uzak olmasına rağmen eğitim yılı ortalamasına yakın olması sebebiyle kesik çizgili kısımları (Cook uzaklığı sınırlarını) aşmamıştır. Bu nedenle aykırı değerin etkili gözlem olmadığını söyleriz.
@@ -1098,11 +1095,37 @@ model sabiti `r round(coef(model2)[1], 3)` olmuştur. Farkların küçük olmas�
 
 <!-- Her araştırma sorusuna kısa cevap. Kısıtlar. -->
 
-1. **Soru 1:** ...
-2. **Soru 2:** ...
-3. **Soru 3:** ...
+1. **Soru 1: Evli olan ve olmayan kadınların saatlik ücretleri farklı mı?** \
+Welch t-testi (p=`r round(welch$p.value, 3)`) ve Mann-Whitney (p=`r round(mw$p.value, 3)`) testlerine göre iki testinde aynı sonuca varılmasıyla evli olan ve olmayan kadınların saatlik ücretleri arasında **anlamlı fark bulunamamıştır.** Etki büyüklüğünün (d=`r round(abs(d), 2)`) küçük olması sebebiyle ihmal edilebileceği görülmektedir.
+Ancak 4.bölümdeki @fig-evli-cinsiyet grafiğine göre, evli erkeklerin daha yüksek ücret aldığı anlaşılmaktadır. Yani "kadınlarda fark yok" sonucu
+erkeklerdeki tabloyla farklılık göstermektedir. Bu, medeni durumun ücretle ilişkisinin cinsiyete göre değişebileceğini düşündürmektedir. Raporda erkekler için test yapılmadığı için bunu kesin istatiksel bir sonuç değil, ileride araştıralabilecek bir konu olarak görülebilir.
 
-**Kısıtlar:** ...
+2. **Soru 2: Sendika üyeliği ile sektör arasında ilişki var mı?** \
+Ki-kare (p=`r round(ki$p.value, 3)`) ve Fisher (p=`r round(fisher$p.value, 3)`) testlerine göre sendika üyeliği ile sektör arasında **anlamlı bir ilişki bulunamamıştır.** Cramér V (V = `r round(V, 2)`) değerinin küçük olması sebebiyle ilişkinin zayıf olduğu söylenebilir. Ancak p değerinin 0.05'e yakın çıkması ve inşaat sektöründe bulunan çalışan sayısının yalnızca `r sektor_n["construction"]` olması sebebiyle daha büyük bir örneklemde sonucun değişebileceği düşünülmektedir.
+
+
+3. **Soru 3: Sektörlere göre ücret farklı mı?** \
+Parametrik (ANOVA,p=`r round(p_anova, 3)`) ve parametrik olmayan (Kruskal-Wallis, p=`r round(kw_sektor$p.value, 3)`) test sonuçlarına göre sektörler ile ücret arasındaki ilişki **anlamlı bulunmamıştır.** Etki büyüklüğü (η²=`r round(eta_kare, 3)`) ücretlerdeki değişkenliğin sadece %`r round(eta_kare * 100, 1)`'ünün sektörle açıklandığını göstermektedir.
+
+4. **Soru 4: Eğitim arttıkça ücret artıyor mu?** \
+Pearson (r=`r round(pearson$estimate, 2)`), Spearman (rho=`r round(spearman$estimate, 2)`) katsayılarının çıkması ve p değerinin 0.001'den küçük olması sebebiyle
+eğitim ile saatlik ücretler arasındaki **anlamlı pozitif orta güçte bir ilişki bulunmuştur.** Modele göre eğitim yılı 1 yıl arttığında saatlik ücretin ortalama `r round(coef(model)[2], 2)` dolar arttığı tahmin edilmektedir. Ancak belirlilik katsayısının (R²=`r round(summary(model)$r.squared, 3)`) düşük çıkması, eğitimin saatlik ücretleri tek başına açıklamadığını göstermektedir.
+
+**Kısıtlar:**
+
+- **Örneklem:** 
+Veri, 1985 yılına ve ABD'ye ait olduğundan günümüz ve Türkiye için geçerliliği kesin değildir. Ayrıca inşaat sektöründe az gözlem (n=`r sektor_n["construction"]`) olması sebebiyle sektörün sendika üyeliği ve saatlik ücret değişkenleriyle ilişkisini yeterince yansıtmıyor olabilir.
+
+- **Eksik veri:** 
+Verideki eksik değer sayısı `r sum(is.na(ham_veri))`'dır. Bu yüzden silme ya da değer atama gibi işlemler yapılmamıştır. Sonuç olarak analizlere `r nrow(veri)` gözlemin tamamı dahil edilmiştir.  
+
+- **Gözlemsel veri ve nedensellik:** 
+Veri gözlemsel olarak toplanmıştır. Eğitim ile ücret arasında pozitif bir ilişki olması eğitimin ücreti arttırdığı anlamına gelmemektedir. Veride cinsiyet, meslek pozisyonu gibi değişkenler de ücretle ilişkili olabilir. 
+
+- **Varsayım ihlalleri:** 
+Verideki saatlik ücret değişkeni sağa çarpık bir dağılım göstermektedir.  Yapılan testlerde normallik reddedilmiştir ve varsayım ihlallerine karşı parametrik olmayan testler kullanılmıştır. Ancak log dönüşümün normalliği iyileştirdiği gösterilmesine rağmen dönüşüm analizlerde uygulanmamıştır. Regresyon modeli analizinde değişen varyansın bulunması eğimin güven aralığının ve p değerinin güvenilirliğini azaltmaktadır.
+
+
 
 ## Grup İçi İş Bölümü {.unnumbered}
 
@@ -1110,15 +1133,15 @@ model sabiti `r round(coef(model2)[1], 3)` olmuştur. Farkların küçük olmas�
 |------------------|---------------------------------------------|
 | Hasan Efe Kocasu | 2 ve 8. maddeler/ raporun birleştirilmesi, genel düzenlemesi |
 | Adem Yağbasan    | 3 ve 9.maddeler/ sonuç maddesinin hazırlanması |
-| Erenalp Doğan    | 4 ve 5. maddeler/  sunum dosyasının hazırlanması|
-| Ali İhsan Kıyak  | 6 ve 7. maddeler/  sunum dosyasının hazırlanması |
+| Ali İhsan Kıyak  | 4 ve 5. maddeler/  sunum dosyasının hazırlanması|
+| Erenalp Doğan    | 6 ve 7. maddeler/  sunum dosyasının hazırlanması |
 
 ## Yapay Zekâ Kullanım Beyanı {.unnumbered}
 
 <!-- Birini seçin ve gerekiyorsa doldurun. -->
 
 - [ ] Bu çalışmada yapay zekâ aracı kullanılmamıştır.
-- [x] Kod yazımında şu araç(lar) şu amaçla kullanılmıştır: Claude, antigravity ve Gemini Pro(Neon,Hydrogen) genel kodlamalar grafiklerin kodlamalarında ve genel analizler için elle yazdığımız kodlamaların hata düzeltmelerinde kullanılmıştır.  
+- [x] Kod yazımında: Claude, antigravity ve Gemini Pro(Neon,Hydrogen) araçları genel kodlamalar grafiklerin kodlamalarında, yorumlarda yazım ve dil düzeltmesi için ve genel analizler için elle yazdığımız kodlamaların hata düzeltmelerinde kullanılmıştır.  
 
 Yorumlar grup üyeleri tarafından yazılmıştır.
 
