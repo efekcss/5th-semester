@@ -74,7 +74,7 @@ Gözlem birimi ülke veya alandır. Karşılaştırma, 2023 yılına ait
 Afrika, Asya ve Avrupa kayıtlarıyla sınırlandırılmıştır. Her birim,
 Medium dosyasındaki coğrafi hiyerarşiye göre tek bir grupta yer alır.
 
-## Analiz veri kümesinin hazırlanması
+## 1.1.Analiz veri kümesinin hazırlanması
 
 Ülke satırındaki `ParentID` kodu, aynı dosyadaki alt bölge
 satırının `LocID` koduyla eşleştirilmiştir. Alt bölgenin
@@ -83,13 +83,19 @@ satırının `LocID` koduyla eşleştirilmiştir. Alt bölgenin
 dosyasındaki sınıflamaya göre Afrika içinde yer alır.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-veri-hazirlama
-bag_ham <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz",
-                    fileEncoding = "UTF-8-BOM")
+bag_dosya_adi <- "WPP2024_Demographic_Indicators_Medium_csv.gz"
+bag_dosya <- Sys.getenv("WPP2024_MEDIUM", unset = bag_dosya_adi)
+if (identical(bag_dosya, bag_dosya_adi) && !file.exists(bag_dosya)) {
+  bag_dosya <- Sys.glob(path.expand(file.path("~/Downloads/*NONPAR/*dev", bag_dosya_adi)))
+}
+if (length(bag_dosya) != 1L || !file.exists(bag_dosya)) {
+  stop("Medium dosyasını Quarto dosyasının yanına koyun veya WPP2024_MEDIUM yolunu belirtin.")
+}
+bag_ham <- read.csv(bag_dosya, fileEncoding = "UTF-8-BOM")
 bag_yil <- subset(bag_ham, Time == 2023 & Variant == "Medium")
 bag_ulke <- subset(bag_yil, LocTypeName == "Country/Area",
-                   select = c(LocID, Location, ParentID, IMR))
+                   select = c(LocID, Location, ParentID, Q5))
 bag_alt <- subset(bag_yil, LocTypeName == "Subregion",
                   select = c(LocID, ParentID))
 stopifnot(!anyDuplicated(bag_ulke$LocID), !anyDuplicated(bag_alt$LocID))
@@ -98,27 +104,28 @@ bag_bolge_kodu <- bag_alt$ParentID[match(bag_ulke$ParentID, bag_alt$LocID)]
 bag_ulke$Bolge <- factor(bag_bolge_kodu, levels = c(903, 935, 908),
                           labels = c("Afrika", "Asya", "Avrupa"))
 bag_secili <- subset(bag_ulke, !is.na(Bolge))
-bag_eksik_imr <- sum(is.na(bag_secili$IMR))
-bag_veri <- subset(bag_secili, !is.na(IMR))
+bag_eksik_q5 <- sum(is.na(bag_secili$Q5))
+bag_veri <- subset(bag_secili, !is.na(Q5))
 bag_grup_sayilari <- table(bag_veri$Bolge)
+stopifnot(all(bag_grup_sayilari == c(Afrika = 58, Asya = 51, Avrupa = 50)),
+          nrow(bag_veri) == 159L, bag_eksik_q5 == 0L)
 ```
 
 Analizde Afrika’dan `r bag_grup_sayilari[["Afrika"]]`, Asya’dan
 `r bag_grup_sayilari[["Asya"]]` ve Avrupa’dan
 `r bag_grup_sayilari[["Avrupa"]]` olmak üzere
 `r nrow(bag_veri)` ülke ve alan yer almıştır. Seçilen bölgelerde
-IMR değeri eksik olan kayıt sayısı (yoktur) `r bag_eksik_imr` olarak bulunmuştur.
+Q5 değeri eksik olan kayıt sayısı `r bag_eksik_q5` olarak bulunmuştur.
 
-## 1.1. Betimsel istatistikler
+## 1.2.Betimsel istatistikler
 
-IMR için her coğrafi grupta geçerli gözlem sayısı, ortalama,
+Q5 için her coğrafi grupta geçerli gözlem sayısı, ortalama,
 standart sapma, medyan, çeyrekler, minimum ve maksimum, çeyrekler
 arası açıklık (IQR), moment çarpıklığı ve normal dağılıma göre
-fazlalık basıklığı hesaplanmıştır. Bölgelerin IMR düzeyleri medyanla,
+fazlalık basıklığı hesaplanmıştır. Bölgelerin Q5 düzeyleri medyanla,
 yayılımları ise standart sapma ve IQR ile karşılaştırılmıştır.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-betimsel
 
 bag_sekil <- function(x) {
@@ -143,101 +150,100 @@ bag_ozet_hesapla <- function(x) {
   )
 }
 
-bag_imr_ozet <- t(sapply(
-  split(bag_veri$IMR, bag_veri$Bolge), bag_ozet_hesapla
+bag_q5_ozet <- t(sapply(
+  split(bag_veri$Q5, bag_veri$Bolge), bag_ozet_hesapla
 ))
-knitr::kable(bag_imr_ozet[, 1:6], digits = 3,
-             caption = "Tablo 1. Coğrafi gruplara göre IMR özeti")
-knitr::kable(bag_imr_ozet[, 7:12], digits = 3,
-             caption = "Tablo 2. IMR yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
+knitr::kable(bag_q5_ozet[, 1:6], digits = 3,
+             caption = "Tablo 1. Coğrafi gruplara göre Q5 özeti")
+knitr::kable(bag_q5_ozet[, 7:12], digits = 3,
+             caption = "Tablo 2. Q5 yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
 ```
 
 Standart sapmaya göre en geniş yayılım
-`r rownames(bag_imr_ozet)[which.max(bag_imr_ozet[, "SS"])]` bölgesindedir.
+`r rownames(bag_q5_ozet)[which.max(bag_q5_ozet[, "SS"])]` bölgesindedir.
 IQR değeri de en yüksek
-`r rownames(bag_imr_ozet)[which.max(bag_imr_ozet[, "IQR"])]` bölgesinde
-bulunmuştur. Üç bölgedeki IMR değerleri binde
-`r bag_sayi(min(bag_imr_ozet[, "Min"]))` ile
-`r bag_sayi(max(bag_imr_ozet[, "Maks"]))` arasındadır.
+`r rownames(bag_q5_ozet)[which.max(bag_q5_ozet[, "IQR"])]` bölgesinde
+bulunmuştur. Üç bölgedeki Q5 değerleri binde
+`r bag_sayi(min(bag_q5_ozet[, "Min"]))` ile
+`r bag_sayi(max(bag_q5_ozet[, "Maks"]))` arasındadır.
 Ortalamalar medyanlardan büyüktür ve çarpıklık katsayıları pozitiftir.
 Sağa çarpıklık Afrika’da hafif, Asya ve Avrupa’da daha belirgindir.
 
-## 1.2. Uygun Grafiksel Gösterimler
+## 1.3.Coğrafi gruplara göre kutu grafiği
 
-### Coğrafi gruplara göre kutu grafiği
-
-Kutu grafiğinde Afrika ve Asya’daki IMR değerleri Avrupa’ya göre
+Kutu grafiğinde Afrika ve Asya’daki Q5 değerleri Avrupa’ya göre
 daha geniş bir aralığa yayılmıştır. Medyan Afrika’da en yüksek,
 Avrupa’da en düşüktür.
 Afrika, Asya ve Avrupa’da bıyıkların dışında kalan gözlem
-sayıları sırasıyla `r paste(bag_imr_ozet[, "Aykiri"], collapse = ", ")` olmuştur.
+sayıları sırasıyla `r paste(bag_q5_ozet[, "Aykiri"], collapse = ", ")` olmuştur.
 Bu gözlemler analizde tutulmuştur.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-kutu-grafigi
-boxplot(IMR ~ Bolge, data = bag_veri,
-        xlab = "Coğrafi bölge", ylab = "IMR (binde)")
+#| fig-cap: "Şekil 1. Coğrafi gruplara göre Q5. Kutu içindeki çizgi medyanı gösterir."
+boxplot(Q5 ~ Bolge, data = bag_veri,
+        xlab = "Coğrafi bölge", ylab = "Q5 (binde)")
 ```
 
-## 1.3. Normallik Testi ve Grafiği (Q-Q Grafiği)
+## 1.4.Shapiro–Wilk ve Lilliefors normallik testleri
 
-### Shapiro–Wilk normallik testi
-
-IMR için her coğrafi grupta normallik, Shapiro–Wilk testi ve
-Q–Q grafikleriyle değerlendirilmiştir. Anlamlılık düzeyi 0,05 olarak
-belirlenmiştir.
-
-- $H_0$: İlgili coğrafi grupta IMR dağılımı normaldir.
-- $H_1$: İlgili coğrafi grupta IMR dağılımı normal değildir.
+Q5 dağılımı her bölge için ayrı incelenmiştir. Her iki testte H₀ ilgili
+bölgenin dağılımının normal olduğunu, H₁ normalden farklı olduğunu
+belirtir. Anlamlılık düzeyi 0,05’tir.
 
 ```{r}
-#| echo: false
-#| label: bagimsiz-shapiro
-
-bag_imr_gruplar <- split(bag_veri$IMR, bag_veri$Bolge)
-
-bag_normal_tablo <- do.call(rbind, lapply(names(bag_imr_gruplar), function(grup) {
-  test <- shapiro.test(na.omit(bag_imr_gruplar[[grup]]))
-  data.frame(Bolge = grup, p = test$p.value)
+#| label: bagimsiz-normallik
+bag_q5_gruplar <- split(bag_veri$Q5, bag_veri$Bolge)
+bag_normal_tablo <- do.call(rbind, lapply(names(bag_q5_gruplar), function(grup) {
+  x <- bag_q5_gruplar[[grup]]
+  sw <- shapiro.test(x)
+  lf <- nortest::lillie.test(x)
+  data.frame(Bolge = grup, n = length(x), Shapiro_p = sw$p.value,
+             Lilliefors_D = unname(lf$statistic), Lilliefors_p = lf$p.value)
 }))
-bag_normal_tablo$Karar <- ifelse(
-  bag_normal_tablo$p < 0.05, "H₀ reddedildi", "H₀ reddedilemedi"
-)
+bag_normal_tablo$SPSS_p <- c(0.042, 0.004, 0.001)
 
 knitr::kable(
-  transform(bag_normal_tablo, p = format.pval(p, digits = 3)),
-  digits = 3,
-  col.names = c("Bölge", "p-değeri", "Karar"),
-  caption = "Tablo 3. Coğrafi gruplara göre Shapiro–Wilk normallik testleri"
+  transform(bag_normal_tablo,
+            Shapiro_p = format.pval(Shapiro_p, digits = 4),
+            Lilliefors_p = bag_sayi(Lilliefors_p),
+            SPSS_p = bag_sayi(SPSS_p)),
+  digits = 4,
+  col.names = c("Bölge", "n", "Shapiro–Wilk p", "Lilliefors D",
+                "Lilliefors p (R)", "Düzeltilmiş K–S p (SPSS)"),
+  caption = "Tablo 3. Bölgelere göre normallik testleri"
 )
 ```
 
-### Q–Q grafikleri
+R’da düzeltilmiş K–S p-değerleri Afrika, Asya ve Avrupa için sırasıyla
+`r paste(formatC(bag_normal_tablo$Lilliefors_p, format = "f", digits = 6, decimal.mark = ","), collapse = ", ")`
+olarak hesaplanmıştır. Bu değerler üç ondalığa yuvarlandığında
+SPSS tablosuyla aynıdır.
+
+## 1.5.Q–Q grafikleri
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-qq-grafikleri
+#| fig-cap: "Şekil 2. Coğrafi gruplara göre normal Q–Q grafikleri."
 #| fig-width: 9
 #| fig-height: 6
 
 bag_grafik_onceki <- par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
 
-for (grup in names(bag_imr_gruplar)) {
-  x <- na.omit(bag_imr_gruplar[[grup]])
+for (grup in names(bag_q5_gruplar)) {
+  x <- na.omit(bag_q5_gruplar[[grup]])
   qqnorm(x, main = grup, xlab = "Normal dağılım kantilleri",
-         ylab = "IMR kantilleri")
+         ylab = "Q5 kantilleri")
   qqline(x, col = "firebrick", lwd = 2)
 }
 
 par(bag_grafik_onceki)
 ```
-Shapiro–Wilk testinde incelenen `r nrow(bag_normal_tablo)` bölgenin
-`r sum(bag_normal_tablo$p < 0.05)` tanesinde normallik hipotezi
-%5 anlamlılık düzeyinde reddedilmiştir. Q–Q grafiklerinde özellikle uçlardaki bazı
-gözlemler referans çizgisinden sapmıştır. Bu
-bulgular doğrultusunda karşılaştırmalarda parametrik olmayan
-testler kullanılmıştır.
+Shapiro–Wilk ve Lilliefors testlerinde üç bölgenin tamamında
+p-değeri 0,05’in altında kalmıştır. Q–Q grafiklerinde özellikle
+uçlardaki bazı noktalar referans çizgisinden sapmaktadır.
+Bu bulgularla her üç bölge için normallik hipotezi reddedilmiştir.
+
 
 # Madde 2: Bağımlı Gruplar İçin Özetleyici İstatistikler, Grafikler ve Normallik Analizi
 
@@ -435,40 +441,38 @@ par(mfrow = c(1, 1))
 
 # Madde 3 — Tek örneklem konum testleri
 
-## 3.1. İşaret Testi
+## 3.1.İşaret Testi
 
-Tek örneklem konum testleri için Asya seçilmiştir. Bin canlı
-doğum başına 20 bebek ölümü, bu çalışma için karşılaştırma
-değeri olarak alınmıştır. İşaret Testi ile
+Tek örneklem konum testleri için Asya seçilmiştir. Beş yaş altı
+ölüm hızı için binde 20 karşılaştırma değeri olarak alınmıştır. İşaret Testi ile
 referansın altında ve üstünde kalan gözlem sayıları karşılaştırılmıştır.
 
-- $H_0$ Asya grubunun IMR medyanı binde 20’dir.
-- $H_1$ Asya grubunun IMR medyanı binde 20’den farklıdır.
+- **$H₀$** Asya grubunun Q5 medyanı binde 20’dir.
+- **$H₁$** Asya grubunun Q5 medyanı binde 20’den farklıdır.
 
 ```{r}
-#| echo: false
-#| label: bagimsiz-madde3-imr-isaret
+#| label: bagimsiz-madde3-q5-isaret
 
-bag_imr_asya <- na.omit(bag_veri$IMR[bag_veri$Bolge == "Asya"])
-bag_imr_ref <- 20
-bag_imr_fark <- bag_imr_asya - bag_imr_ref
+bag_q5_asya <- na.omit(bag_veri$Q5[bag_veri$Bolge == "Asya"])
+bag_q5_ref <- 20
+bag_q5_fark <- bag_q5_asya - bag_q5_ref
 
-bag_imr_alti <- sum(bag_imr_fark < 0)
-bag_imr_ustu <- sum(bag_imr_fark > 0)
-bag_imr_esit <- sum(bag_imr_fark == 0)
+bag_q5_alti <- sum(bag_q5_fark < 0)
+bag_q5_ustu <- sum(bag_q5_fark > 0)
+bag_q5_esit <- sum(bag_q5_fark == 0)
 
-bag_imr_isaret <- binom.test(
-  x = bag_imr_ustu,
-  n = bag_imr_alti + bag_imr_ustu,
+bag_q5_isaret <- binom.test(
+  x = bag_q5_ustu,
+  n = bag_q5_alti + bag_q5_ustu,
   p = 0.5,
   alternative = "two.sided"
 )
 
-bag_isaret_n <- bag_imr_alti + bag_imr_ustu
+bag_isaret_n <- bag_q5_alti + bag_q5_ustu
 
 knitr::kable(
-  data.frame(bag_imr_alti, bag_imr_ustu, bag_imr_esit, bag_isaret_n,
-             format.pval(bag_imr_isaret$p.value, digits = 3)),
+  data.frame(bag_q5_alti, bag_q5_ustu, bag_q5_esit, bag_isaret_n,
+             format.pval(bag_q5_isaret$p.value, digits = 3)),
   col.names = c("Referansın altında", "Referansın üstünde",
                 "Referansa eşit", "Testte kullanılan n", "İki yönlü p"),
   align = "ccccc",
@@ -476,20 +480,20 @@ knitr::kable(
 )
 ```
 
-Asya grubunda IMR değeri `r bag_imr_alti` birimde referansın altında,
-`r bag_imr_ustu` birimde üstünde ve `r bag_imr_esit` birimde referansa eşittir.
+Asya grubunda Q5 değeri `r bag_q5_alti` birimde referansın altında,
+`r bag_q5_ustu` birimde üstünde ve `r bag_q5_esit` birimde referansa eşittir.
 H₀ altında, referansa eşit olmayan bir gözlemin referansın altında veya
 üstünde kalma olasılığı aynıdır.
 
 R’de `alternative = "two.sided"` seçeneği iki yönlü p-değerini
 hesapladığından, elde edilen
-`r formatC(bag_imr_isaret$p.value, format = "f", digits = 6, decimal.mark = ",")`
+`r formatC(bag_q5_isaret$p.value, format = "f", digits = 6, decimal.mark = ",")`
 değeri doğrudan 0,05 ile karşılaştırılmıştır.
-`r if (bag_imr_isaret$p.value < 0.05) "H₀ reddedilmiştir. Asya grubunun IMR medyanının binde 20’den farklı olduğuna dair kanıt vardır." else "H₀ reddedilememiştir. Asya grubunun IMR medyanının binde 20’den farklı olduğuna dair yeterli kanıt bulunamamıştır."`
+`r if (bag_q5_isaret$p.value < 0.05) "H₀ reddedilmiştir. Asya grubunun Q5 medyanının binde 20’den farklı olduğuna dair kanıt vardır." else "H₀ reddedilememiştir. Asya grubunun Q5 medyanının binde 20’den farklı olduğuna dair yeterli kanıt bulunamamıştır."`
 
-## 3.2. Wilcoxon işaretli sıralar testi
+## 3.2.Wilcoxon işaretli sıralar testi
 
-Asya grubundaki her ülke ve alanın IMR değerinden binde 20
+Asya grubundaki her ülke ve alanın Q5 değerinden binde 20
 çıkarılmıştır. Wilcoxon işaretli sıralar testinde sıfırdan farklı
 farklar, mutlak büyüklüklerine göre sıralanır. Daha sonra pozitif
 farkların sıra numaraları toplanarak V istatistiği elde edilir.
@@ -497,18 +501,18 @@ farkların sıra numaraları toplanarak V istatistiği elde edilir.
 Farkların yaklaşık simetrik olduğu varsayımı altında hipotezler
 medyan üzerinden kurulmuştur.
 
-- **$H₀$** Asya grubunun IMR medyanı binde 20’dir.
-- **$H₁$** Asya grubunun IMR medyanı binde 20’den farklıdır.
+- **$H₀$** Asya grubunun Q5 medyanı binde 20’dir.
+- **$H₁$** Asya grubunun Q5 medyanı binde 20’den farklıdır.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-madde3-fark-grafigi
+#| fig-cap: "Şekil 3. Asya grubunda Q5 ile referans değer arasındaki farklar."
 
 hist(
-  bag_imr_fark,
+  bag_q5_fark,
   breaks = "FD",
-  main = "Asya grubunda IMR farkları",
-  xlab = paste("IMR −", bag_imr_ref, "(binde)"),
+  main = "Asya grubunda Q5 farkları",
+  xlab = paste("Q5 −", bag_q5_ref, "(binde)"),
   ylab = "Gözlem sayısı"
 )
 
@@ -516,29 +520,30 @@ abline(v = 0, col = "firebrick", lwd = 2)
 ```
 
 Histogramda gözlemlerin çoğu sıfır çizgisinin solunda yer almaktadır.
-Bu da çoğu ülke ve alanın bebek ölüm hızının binde 20’nin altında
+Bu da çoğu ülke ve alanın beş yaş altı ölüm hızının binde 20’nin altında
 olduğunu göstermektedir. Sağ tarafta daha az gözlem bulunmasına
 rağmen bu gözlemler daha uzağa yayılmaktadır. Farkların çarpıklık
-katsayısı da `r round(bag_sekil(bag_imr_fark)[["Carpiklik"]], 2)`
+katsayısı da `r round(bag_sekil(bag_q5_fark)[["Carpiklik"]], 2)`
 olarak hesaplanmıştır. Grafik ve çarpıklık katsayısı birlikte
 değerlendirildiğinde farkların sağa çarpık olduğu görülmektedir.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-madde3-wilcoxon
 
-bag_imr_wilcoxon <- wilcox.test(
-  bag_imr_fark,
-  mu = 0,
-  alternative = "two.sided",
-  exact = FALSE
+bag_q5_wilcoxon <- wilcox.test(
+  bag_q5_fark, mu = 0, alternative = "two.sided",
+  exact = FALSE, correct = FALSE
+)
+bag_q5_wilcoxon_duz <- wilcox.test(
+  bag_q5_fark, mu = 0, alternative = "two.sided",
+  exact = FALSE, correct = TRUE
 )
 
 knitr::kable(
   data.frame(
-    sum(bag_imr_fark != 0),
-    unname(bag_imr_wilcoxon$statistic),
-    format.pval(bag_imr_wilcoxon$p.value, digits = 3)
+    sum(bag_q5_fark != 0),
+    unname(bag_q5_wilcoxon$statistic),
+    format.pval(bag_q5_wilcoxon$p.value, digits = 3)
   ),
   col.names = c("Testte kullanılan n", "V istatistiği", "İki yönlü p"),
   align = "ccc",
@@ -546,62 +551,73 @@ knitr::kable(
 )
 ```
 
-Wilcoxon testinde V istatistiği `r unname(bag_imr_wilcoxon$statistic)`,
-iki yönlü p-değeri ise
-`r formatC(bag_imr_wilcoxon$p.value, format = "f", digits = 6, decimal.mark = ",")`
-olarak bulunmuştur. Wilcoxon testinin p-değeri 0,05’in altındadır.
-Farklar sağa çarpık olduğu için medyan hakkındaki yorum İşaret
-Testine dayandırılmıştır. İşaret Testi, Asya grubunun IMR medyanının binde
-20’den farklı olduğuna dair kanıt vermiştir. Bu grupta gözlenen
-medyan binde `r bag_sayi(median(bag_imr_asya))` olarak
-hesaplanmıştır.
+Süreklilik düzeltmesi kullanılmadan yapılan Wilcoxon testinde
+V = `r unname(bag_q5_wilcoxon$statistic)` ve p =
+`r bag_sayi(bag_q5_wilcoxon$p.value)` bulunmuştur. Bu p-değeri SPSS’in
+0,069 değerine yuvarlanır. R’da süreklilik düzeltmesi uygulandığında
+p = `r formatC(bag_q5_wilcoxon_duz$p.value, format = "f", digits = 5, decimal.mark = ",")`
+olur. Her iki hesapta da sonuç %5 düzeyinde anlamlı değildir.
+
+Farklar sağa çarpık olduğu için medyanla ilgili karar iki yönlü
+kesin İşaret Testine dayandırılmıştır. İşaret Testinin p-değeri
+`r bag_sayi(bag_q5_isaret$p.value)` olduğundan Asya grubunun Q5
+medyanının binde 20’den farklı olduğuna dair yeterli kanıt bulunmamıştır.
+Gözlenen medyan binde `r bag_sayi(median(bag_q5_asya))` değerindedir.
+
 
 # Madde 4 — İki bağımsız grubun karşılaştırılması
 
-## 4.1. Mann–Whitney U testi
 
-2023 yılı bebek ölüm hızı değerleri Afrika ve Avrupa arasında
+## Mann–Whitney U testi
+
+2023 yılı beş yaş altı ölüm hızı değerleri Afrika ve Avrupa arasında
 Mann–Whitney U testiyle karşılaştırılmıştır.
 
-- $H_0$: Afrika ve Avrupa gruplarının IMR dağılımları aynıdır.
-- $H_1$: Afrika ve Avrupa gruplarının IMR dağılımları farklıdır.
+- **$H₀$** Afrika ve Avrupa gruplarının Q5 dağılımları aynıdır.
+- **$H₁$** Afrika ve Avrupa gruplarının Q5 dağılımları farklıdır.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-madde4-mann-whitney
 
-bag_imr_afrika <- bag_imr_gruplar[["Afrika"]]
-bag_imr_avrupa <- bag_imr_gruplar[["Avrupa"]]
+bag_q5_afrika <- bag_q5_gruplar[["Afrika"]]
+bag_q5_avrupa <- bag_q5_gruplar[["Avrupa"]]
 
 bag_mw <- wilcox.test(
-  bag_imr_afrika,
-  bag_imr_avrupa,
+  bag_q5_afrika,
+  bag_q5_avrupa,
   alternative = "two.sided",
   exact = FALSE
 )
 
 bag_mw_u <- unname(bag_mw$statistic)
-bag_ustunluk <- bag_mw_u / (length(bag_imr_afrika) * length(bag_imr_avrupa))
+bag_mw_cift <- length(bag_q5_afrika) * length(bag_q5_avrupa)
+bag_mw_u_avrupa <- bag_mw_cift - bag_mw_u
+bag_ustunluk <- bag_mw_u / bag_mw_cift
 
 knitr::kable(
   data.frame(
-    length(bag_imr_afrika),
-    length(bag_imr_avrupa),
-    bag_mw_u,
+    length(bag_q5_afrika),
+    length(bag_q5_avrupa),
+    bag_mw_u, bag_mw_u_avrupa,
     round(bag_ustunluk, 3),
     format.pval(bag_mw$p.value, digits = 3)
   ),
-  col.names = c("Afrika n", "Avrupa n", "U", "Üstünlük oranı", "İki yönlü p"),
-  align = "ccccc",
+  col.names = c("Afrika n", "Avrupa n", "Afrika yönlü U", "Avrupa yönlü U",
+                "Üstünlük oranı", "İki yönlü p"),
+  align = "cccccc",
   caption = "Tablo 6. Afrika ve Avrupa için Mann–Whitney U testi"
 )
 ```
-Test sonucunda U istatistiği `r bag_mw_u` olarak bulunmuştur.
-P-değeri 0,05’ten küçük olduğundan Afrika ve Avrupa’nın IMR
-dağılımlarının aynı olduğu hipotezi reddedilmiştir. Gözlenen IMR
-medyanı Afrika’da binde `r bag_sayi(median(bag_imr_afrika))`,
-Avrupa’da binde `r bag_sayi(median(bag_imr_avrupa))` olarak
-hesaplanmıştır. Afrika grubundaki IMR değerleri genellikle daha
+
+R, ilk verilen grup Afrika olduğu için Afrika yönlü U değerini
+`r bag_mw_u` olarak verir. Avrupa yönlü U,
+`r bag_mw_cift` − `r bag_mw_u` = `r bag_mw_u_avrupa` olarak
+hesaplanır. SPSS iki U değerinden küçük olanı (20) raporlamıştır.
+P-değeri 0,05’ten küçük olduğundan Afrika ve Avrupa’nın Q5
+dağılımlarının aynı olduğu hipotezi reddedilmiştir. Gözlenen Q5
+medyanı Afrika’da binde `r bag_sayi(median(bag_q5_afrika))`,
+Avrupa’da binde `r bag_sayi(median(bag_q5_avrupa))` olarak
+hesaplanmıştır. Afrika grubundaki Q5 değerleri genellikle daha
 yüksek sıralarda yer almıştır. Kutu grafiğinde iki grubun yayılımı
 farklı olduğundan test sonucu sıralar üzerinden yorumlanmıştır.
 
@@ -690,24 +706,23 @@ kable(wilcox_sira_tablo, digits = 2,
 
 # Madde 6 — Üç bağımsız grubun karşılaştırılması
 
-## 6.1. Kruskal–Wallis testi
+## 6.1.Kruskal–Wallis testi
 
-Afrika, Asya ve Avrupa’nın IMR değerlerini birlikte karşılaştırmak
+Afrika, Asya ve Avrupa’nın Q5 değerlerini birlikte karşılaştırmak
 için Kruskal–Wallis testi kullanılmıştır. Test, tüm gözlemleri
 birlikte sıralar ve bölgelerin sıralarını karşılaştırır. Gözlemlerin
 bağımsız olduğu varsayılır. Dağılımların yayılımı farklı olduğundan
 sonuç sıra farkı üzerinden yorumlanmıştır.
 
-- **$H₀$** Üç coğrafi grupta IMR dağılımları aynıdır.
-- **$H₁$** En az bir bölgenin IMR dağılımı farklıdır.
+- **$H₀$** Üç coğrafi grupta Q5 dağılımları aynıdır.
+- **$H₁$** En az bir bölgenin Q5 dağılımı farklıdır.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-madde6-kruskal
 
-bag_kw <- kruskal.test(IMR ~ Bolge, data = bag_veri)
+bag_kw <- kruskal.test(Q5 ~ Bolge, data = bag_veri)
 bag_kw_h <- unname(bag_kw$statistic)
-bag_kw_n <- sum(!is.na(bag_veri$IMR))
+bag_kw_n <- sum(!is.na(bag_veri$Q5))
 bag_epsilon2 <- bag_kw_h / (bag_kw_n - 1)
 
 knitr::kable(
@@ -732,7 +747,7 @@ Kruskal–Wallis sonucunda H(`r unname(bag_kw$parameter)`) =
 `r if (bag_kw$p.value < 0.001) "p < 0,001" else paste("p =", signif(bag_kw$p.value, 3))` bulunmuştur.
 %5 düzeyinde `r if (bag_kw$p.value < 0.05) "H₀ reddedilmiştir" else "H₀ reddedilememiştir"`.
 
-## 6.2. Holm düzeltmeli ikili karşılaştırmalar
+## 6.2.Holm düzeltmeli ikili karşılaştırmalar
 
 Genel test anlamlı çıktığı için farkın hangi bölgeler arasında
 olduğunu görmek üzere ikili Mann–Whitney U testleri uygulanmıştır.
@@ -741,12 +756,11 @@ anlamlı bulma olasılığı arttığı için p-değerlerine Holm düzeltmesi
 uygulanmıştır.
 
 ```{r}
-#| echo: false
 #| label: bagimsiz-madde6-posthoc
 
 if (bag_kw$p.value < 0.05) {
   bag_holm <- pairwise.wilcox.test(
-    bag_veri$IMR, bag_veri$Bolge,
+    bag_veri$Q5, bag_veri$Bolge,
     p.adjust.method = "holm", exact = FALSE
   )
 
@@ -767,7 +781,7 @@ if (bag_kw$p.value < 0.05) {
 Anlamlı bulunan çiftler
 `r if (bag_kw$p.value < 0.05) { secim <- subset(bag_posthoc, Holm_p < 0.05); if (nrow(secim)) paste(paste(secim$Grup_1, secim$Grup_2, sep = "–"), collapse = ", ") else "yok" } else "genel test anlamlı bulunmadığı için değerlendirilmedi"`.
 Grup medyanlarının büyükten küçüğe betimsel sıralaması
-`r paste(names(sort(bag_imr_ozet[, "Medyan"], decreasing = TRUE)), collapse = " > ")`
+`r paste(names(sort(bag_q5_ozet[, "Medyan"], decreasing = TRUE)), collapse = " > ")`
 şeklindedir.
 
 ------------------------------------------------------------------------
@@ -968,17 +982,17 @@ kable(mk_tablo, digits = 4, row.names = FALSE,
 
 # Bağımsız Analizler İçin Genel Sonuç Özeti
 
-1. 2023 verilerinde IMR değerleri üç bölge arasında farklılık
+1. 2023 verilerinde Q5 değerleri üç bölge arasında farklılık
 göstermiştir. Gözlenen medyan Afrika’da en yüksek, Avrupa’da en
 düşük, Asya’da ise bu ikisinin arasındadır. Asya grubunun binde
 20 ile karşılaştırılmasında, farklar sağa çarpık olduğu için
-medyan hakkındaki yorum İşaret Testine dayandırılmıştır.
+medyan hakkındaki yorum İşaret Testine dayandırılmıştır. İşaret Testinde
+binde 20’den farklı bir medyana dair yeterli kanıt bulunmamıştır.
 
 2. Bu çalışma 2023’te üç coğrafi bölgedeki ülke ve alanlara eşit
 ağırlık verir. Ülkeler rastgele örneklenmemiştir. Ortak bölgesel
 koşullar gözlemler arasında bağımlılık yaratabilir. Bu nedenle
-sonuçlar incelenen ülke ve alanları betimler. IMR tercihi normallik
-ön incelemesi sonrasında kesinleştiğinden çıkarımlar keşifseldir.
+sonuçlar incelenen ülke ve alanları betimler. Q5 göstergesi SPSS analiziyle karşılaştırılabilirlik için kullanılmıştır.
 
 ------------------------------------------------------------------------
 
@@ -1025,12 +1039,21 @@ library(knitr)
 bag_sayi <- function(x) formatC(x, format = "f", digits = 3, decimal.mark = ",")
 ```
 
+### 1.1 Kodu
 ```{r}
-bag_ham <- read.csv("WPP2024_Demographic_Indicators_Medium_csv.gz",
-                    fileEncoding = "UTF-8-BOM")
+#| label: bagimsiz-veri-hazirlama-ek
+bag_dosya_adi <- "WPP2024_Demographic_Indicators_Medium_csv.gz"
+bag_dosya <- Sys.getenv("WPP2024_MEDIUM", unset = bag_dosya_adi)
+if (identical(bag_dosya, bag_dosya_adi) && !file.exists(bag_dosya)) {
+  bag_dosya <- Sys.glob(path.expand(file.path("~/Downloads/*NONPAR/*dev", bag_dosya_adi)))
+}
+if (length(bag_dosya) != 1L || !file.exists(bag_dosya)) {
+  stop("Medium dosyasını Quarto dosyasının yanına koyun veya WPP2024_MEDIUM yolunu belirtin.")
+}
+bag_ham <- read.csv(bag_dosya, fileEncoding = "UTF-8-BOM")
 bag_yil <- subset(bag_ham, Time == 2023 & Variant == "Medium")
 bag_ulke <- subset(bag_yil, LocTypeName == "Country/Area",
-                   select = c(LocID, Location, ParentID, IMR))
+                   select = c(LocID, Location, ParentID, Q5))
 bag_alt <- subset(bag_yil, LocTypeName == "Subregion",
                   select = c(LocID, ParentID))
 stopifnot(!anyDuplicated(bag_ulke$LocID), !anyDuplicated(bag_alt$LocID))
@@ -1039,12 +1062,18 @@ bag_bolge_kodu <- bag_alt$ParentID[match(bag_ulke$ParentID, bag_alt$LocID)]
 bag_ulke$Bolge <- factor(bag_bolge_kodu, levels = c(903, 935, 908),
                           labels = c("Afrika", "Asya", "Avrupa"))
 bag_secili <- subset(bag_ulke, !is.na(Bolge))
-bag_eksik_imr <- sum(is.na(bag_secili$IMR))
-bag_veri <- subset(bag_secili, !is.na(IMR))
+bag_eksik_q5 <- sum(is.na(bag_secili$Q5))
+bag_veri <- subset(bag_secili, !is.na(Q5))
 bag_grup_sayilari <- table(bag_veri$Bolge)
+stopifnot(all(bag_grup_sayilari == c(Afrika = 58, Asya = 51, Avrupa = 50)),
+          nrow(bag_veri) == 159L, bag_eksik_q5 == 0L)
 ```
 
+
+### 1.2 Kodu
 ```{r}
+#| label: bagimsiz-betimsel-ek
+
 bag_sekil <- function(x) {
   merkezli <- x - mean(x)
   m2 <- mean(merkezli^2)
@@ -1067,89 +1096,74 @@ bag_ozet_hesapla <- function(x) {
   )
 }
 
-bag_imr_ozet <- t(sapply(
-  split(bag_veri$IMR, bag_veri$Bolge), bag_ozet_hesapla
+bag_q5_ozet <- t(sapply(
+  split(bag_veri$Q5, bag_veri$Bolge), bag_ozet_hesapla
 ))
-knitr::kable(bag_imr_ozet[, 1:6], digits = 3,
-             caption = "Tablo 1. Coğrafi gruplara göre IMR özeti")
-knitr::kable(bag_imr_ozet[, 7:12], digits = 3,
-             caption = "Tablo 2. IMR yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
+knitr::kable(bag_q5_ozet[, 1:6], digits = 3,
+             caption = "Tablo 1. Coğrafi gruplara göre Q5 özeti")
+knitr::kable(bag_q5_ozet[, 7:12], digits = 3,
+             caption = "Tablo 2. Q5 yayılımı, dağılım şekli ve kutu grafiği uç değer sayıları")
 ```
 
+### 1.3 Kodu
+
 ```{r}
-boxplot(IMR ~ Bolge, data = bag_veri,
-        xlab = "Coğrafi bölge", ylab = "IMR (binde)")
+#| label: bagimsiz-kutu-grafigi-ek
+#| fig-cap: "Şekil 1. Coğrafi gruplara göre Q5. Kutu içindeki çizgi medyanı gösterir."
+boxplot(Q5 ~ Bolge, data = bag_veri,
+        xlab = "Coğrafi bölge", ylab = "Q5 (binde)")
 ```
 
+### 1.4 Kodu
+
 ```{r}
-
-bag_imr_gruplar <- split(bag_veri$IMR, bag_veri$Bolge)
-
-bag_normal_tablo <- do.call(rbind, lapply(names(bag_imr_gruplar), function(grup) {
-  test <- shapiro.test(na.omit(bag_imr_gruplar[[grup]]))
-  data.frame(Bolge = grup, p = test$p.value)
+#| label: bagimsiz-normallik-ek
+bag_q5_gruplar <- split(bag_veri$Q5, bag_veri$Bolge)
+bag_normal_tablo <- do.call(rbind, lapply(names(bag_q5_gruplar), function(grup) {
+  x <- bag_q5_gruplar[[grup]]
+  sw <- shapiro.test(x)
+  lf <- nortest::lillie.test(x)
+  data.frame(Bolge = grup, n = length(x), Shapiro_p = sw$p.value,
+             Lilliefors_D = unname(lf$statistic), Lilliefors_p = lf$p.value)
 }))
-bag_normal_tablo$Karar <- ifelse(
-  bag_normal_tablo$p < 0.05, "H₀ reddedildi", "H₀ reddedilemedi"
-)
+bag_normal_tablo$SPSS_p <- c(0.042, 0.004, 0.001)
 
 knitr::kable(
-  transform(bag_normal_tablo, p = format.pval(p, digits = 3)),
-  digits = 3,
-  col.names = c("Bölge", "p-değeri", "Karar"),
-  caption = "Tablo 3. Coğrafi gruplara göre Shapiro–Wilk normallik testleri"
+  transform(bag_normal_tablo,
+            Shapiro_p = format.pval(Shapiro_p, digits = 4),
+            Lilliefors_p = bag_sayi(Lilliefors_p),
+            SPSS_p = bag_sayi(SPSS_p)),
+  digits = 4,
+  col.names = c("Bölge", "n", "Shapiro–Wilk p", "Lilliefors D",
+                "Lilliefors p (R)", "Düzeltilmiş K–S p (SPSS)"),
+  caption = "Tablo 3. Bölgelere göre normallik testleri"
 )
 ```
 
+### 1.5 Kodu
+
 ```{r}
+#| label: bagimsiz-qq-grafikleri-ek
+#| fig-cap: "Şekil 2. Coğrafi gruplara göre normal Q–Q grafikleri."
 #| fig-width: 9
 #| fig-height: 6
 
 bag_grafik_onceki <- par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
 
-for (grup in names(bag_imr_gruplar)) {
-  x <- na.omit(bag_imr_gruplar[[grup]])
+for (grup in names(bag_q5_gruplar)) {
+  x <- na.omit(bag_q5_gruplar[[grup]])
   qqnorm(x, main = grup, xlab = "Normal dağılım kantilleri",
-         ylab = "IMR kantilleri")
+         ylab = "Q5 kantilleri")
   qqline(x, col = "firebrick", lwd = 2)
 }
 
 par(bag_grafik_onceki)
 ```
 
-```{r}
-# 25 ülkenin ISO3 kodları
-secilen_ulkeler <- c(
-  "TUR", "FRA", "ISL", "DEU", "ITA", "SWE", # TÜRKİYE ve Avrupa
-  "JPN", "KOR", "CHN", "IND", "IDN", "PAK", # Asya
-  "NGA", "NER", "ETH", "KEN", "EGY", "ZAF", # Afrika
-  "USA", "CAN", "BRA", "MEX", "ARG",        # Amerika
-  "AUS", "SAU"                              # Okyanusya ve Orta Doğu
-)
+### 2.1 Kodu
 
-# Sadece ülkeleri 3grup yıllarına göre filtreleyelim (LocTypeName == "Country/Area", 2000,2010,2020)
-tfr_uzun <- veri_tabani %>%
-  filter(LocTypeName == "Country/Area",
-         ISO3_code %in% secilen_ulkeler,
-         Time %in% c(2000, 2010, 2020)) %>%
-  select(ISO3_code, Ulke = Location, Yil = Time, TFR) %>%
-  arrange(Ulke, Yil)
-
-# geniş (wide) formata dönüştürme ve TFR_2000 TFR_2010 TFR_2020 değişkenlerini oluşturma
-tfr_veri <- tfr_uzun %>%
-  pivot_wider(names_from = Yil, values_from = TFR, names_prefix = "TFR_") %>%
-  arrange(desc(TFR_2000))
-class(tfr_veri)
-```
-
-```{r}
-kable(tfr_veri,
-      digits = 4,
-      col.names = c("ISO3", "Ülke", "TFR (2000)", "TFR(2010)", "TFR (2020)"),
-      caption = "Seçilen 25 Ülkenin 2000,2010 ve 2020 Yıllarına Ait Toplam Doğurganlık Hızı (TFR) Değerleri")
-```
-
-```{r}
+```{r ozet_istatistikler-ek}
+#| echo: false
 # Her bir grup için ayrı vektörlerin tanımlanması
 tfr_2000 <- tfr_veri$TFR_2000
 tfr_2010 <- tfr_veri$TFR_2010
@@ -1182,8 +1196,11 @@ ozet_tablo <- data.frame(
 kable(ozet_tablo, digits = 4, caption = "Yıllara Göre Toplam Doğurganlık Hızı (TFR) Özetleyici İstatistikleri")
 ```
 
-```{r fig.width=8, fig.height=5}
-# Box-plot grafiği
+### 2.2 Kodu
+
+```{r boxplot_grafikleri-ek, fig.width=8, fig.height=5}
+#| echo: false
+# Temel R ile Box-plot grafiği
 boxplot(tfr_2000, tfr_2010, tfr_2020,
         names = c("2000", "2010", "2020"),
         main = "Seçilen 25 Ülke İçin TFR Değerlerinin Box-plot Grafiği",
@@ -1205,7 +1222,10 @@ ggplot(tfr_uzun, aes(x = Yil, y = TFR, fill = Yil)) +
   theme(legend.position = "none")
 ```
 
-```{r}
+### 2.3 Kodu
+
+```{r normallik_testleri-ek}
+#| echo: false
 # Shapiro-Wilk Normallik Testleri (n = 25 < 50)
 sw_2000 <- shapiro.test(tfr_2000)
 sw_2010 <- shapiro.test(tfr_2010)
@@ -1228,54 +1248,31 @@ kable(normallik_tablo, digits = 5,
       caption = "TFR Grupları İçin Normallik Testi Sonuçları")
 ```
 
-```{r fig.width=10, fig.height=7}
-par(mfrow = c(2, 3))
-
-# 1. Satır: Histogram + Normal Dağılım Eğrisi
-hist(tfr_2000, main = "TFR_2000 Histogram", xlab = "TFR (2000)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
-curve(dnorm(x, mean(tfr_2000), sd(tfr_2000)), col = "blue", lwd = 2, add = TRUE)
-
-hist(tfr_2010, main = "TFR_2010 Histogram", xlab = "TFR (2010)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
-curve(dnorm(x, mean(tfr_2010), sd(tfr_2010)), col = "blue", lwd = 2, add = TRUE)
-
-hist(tfr_2020, main = "TFR_2020 Histogram", xlab = "TFR (2020)", ylab = "Yoğunluk", freq = FALSE, col = "gray90")
-curve(dnorm(x, mean(tfr_2020), sd(tfr_2020)), col = "blue", lwd = 2, add = TRUE)
-
-# 2. Satır: Q-Q Plot Grafikleri
-qqnorm(tfr_2000, main = "TFR_2000 Normal Q-Q Grafiği", pch = 1, lwd = 2)
-qqline(tfr_2000, col = "red", lwd = 2)
-
-qqnorm(tfr_2010, main = "TFR_2010 Normal Q-Q Grafiği", pch = 1, lwd = 2)
-qqline(tfr_2010, col = "red", lwd = 2)
-
-qqnorm(tfr_2020, main = "TFR_2020 Normal Q-Q Grafiği", pch = 1, lwd = 2)
-qqline(tfr_2020, col = "red", lwd = 2)
-
-par(mfrow = c(1, 1))
-```
+### 3.1 Kodu
 
 ```{r}
+#| label: bagimsiz-madde3-q5-isaret-ek
 
-bag_imr_asya <- na.omit(bag_veri$IMR[bag_veri$Bolge == "Asya"])
-bag_imr_ref <- 20
-bag_imr_fark <- bag_imr_asya - bag_imr_ref
+bag_q5_asya <- na.omit(bag_veri$Q5[bag_veri$Bolge == "Asya"])
+bag_q5_ref <- 20
+bag_q5_fark <- bag_q5_asya - bag_q5_ref
 
-bag_imr_alti <- sum(bag_imr_fark < 0)
-bag_imr_ustu <- sum(bag_imr_fark > 0)
-bag_imr_esit <- sum(bag_imr_fark == 0)
+bag_q5_alti <- sum(bag_q5_fark < 0)
+bag_q5_ustu <- sum(bag_q5_fark > 0)
+bag_q5_esit <- sum(bag_q5_fark == 0)
 
-bag_imr_isaret <- binom.test(
-  x = bag_imr_ustu,
-  n = bag_imr_alti + bag_imr_ustu,
+bag_q5_isaret <- binom.test(
+  x = bag_q5_ustu,
+  n = bag_q5_alti + bag_q5_ustu,
   p = 0.5,
   alternative = "two.sided"
 )
 
-bag_isaret_n <- bag_imr_alti + bag_imr_ustu
+bag_isaret_n <- bag_q5_alti + bag_q5_ustu
 
 knitr::kable(
-  data.frame(bag_imr_alti, bag_imr_ustu, bag_imr_esit, bag_isaret_n,
-             format.pval(bag_imr_isaret$p.value, digits = 3)),
+  data.frame(bag_q5_alti, bag_q5_ustu, bag_q5_esit, bag_isaret_n,
+             format.pval(bag_q5_isaret$p.value, digits = 3)),
   col.names = c("Referansın altında", "Referansın üstünde",
                 "Referansa eşit", "Testte kullanılan n", "İki yönlü p"),
   align = "ccccc",
@@ -1283,69 +1280,62 @@ knitr::kable(
 )
 ```
 
+### 3.2 Kodu
+
 ```{r}
+#| label: bagimsiz-madde3-fark-grafigi-ek
+#| fig-cap: "Şekil 3. Asya grubunda Q5 ile referans değer arasındaki farklar."
 
 hist(
-  bag_imr_fark,
+  bag_q5_fark,
   breaks = "FD",
-  main = "Asya grubunda IMR farkları",
-  xlab = paste("IMR −", bag_imr_ref, "(binde)"),
+  main = "Asya grubunda Q5 farkları",
+  xlab = paste("Q5 −", bag_q5_ref, "(binde)"),
   ylab = "Gözlem sayısı"
 )
 
 abline(v = 0, col = "firebrick", lwd = 2)
 ```
 
-```{r}
-bag_imr_wilcoxon <- wilcox.test(
-  bag_imr_fark,
-  mu = 0,
-  alternative = "two.sided",
-  exact = FALSE
-)
-
-knitr::kable(
-  data.frame(
-    sum(bag_imr_fark != 0),
-    unname(bag_imr_wilcoxon$statistic),
-    format.pval(bag_imr_wilcoxon$p.value, digits = 3)
-  ),
-  col.names = c("Testte kullanılan n", "V istatistiği", "İki yönlü p"),
-  align = "ccc",
-  caption = "Tablo 5. Asya grubu için Wilcoxon işaretli sıralar testi"
-)
-```
+### 4 Kodu
 
 ```{r}
+#| label: bagimsiz-madde4-mann-whitney-ek
 
-bag_imr_afrika <- bag_imr_gruplar[["Afrika"]]
-bag_imr_avrupa <- bag_imr_gruplar[["Avrupa"]]
+bag_q5_afrika <- bag_q5_gruplar[["Afrika"]]
+bag_q5_avrupa <- bag_q5_gruplar[["Avrupa"]]
 
 bag_mw <- wilcox.test(
-  bag_imr_afrika,
-  bag_imr_avrupa,
+  bag_q5_afrika,
+  bag_q5_avrupa,
   alternative = "two.sided",
   exact = FALSE
 )
 
 bag_mw_u <- unname(bag_mw$statistic)
-bag_ustunluk <- bag_mw_u / (length(bag_imr_afrika) * length(bag_imr_avrupa))
+bag_mw_cift <- length(bag_q5_afrika) * length(bag_q5_avrupa)
+bag_mw_u_avrupa <- bag_mw_cift - bag_mw_u
+bag_ustunluk <- bag_mw_u / bag_mw_cift
 
 knitr::kable(
   data.frame(
-    length(bag_imr_afrika),
-    length(bag_imr_avrupa),
-    bag_mw_u,
+    length(bag_q5_afrika),
+    length(bag_q5_avrupa),
+    bag_mw_u, bag_mw_u_avrupa,
     round(bag_ustunluk, 3),
     format.pval(bag_mw$p.value, digits = 3)
   ),
-  col.names = c("Afrika n", "Avrupa n", "U", "Üstünlük oranı", "İki yönlü p"),
-  align = "ccccc",
+  col.names = c("Afrika n", "Avrupa n", "Afrika yönlü U", "Avrupa yönlü U",
+                "Üstünlük oranı", "İki yönlü p"),
+  align = "cccccc",
   caption = "Tablo 6. Afrika ve Avrupa için Mann–Whitney U testi"
 )
 ```
 
-```{r fig.width=8, fig.height=4}
+### 5.1 Kodu
+
+```{r fark_normallik-ek, fig.width=8, fig.height=4}
+#| echo: false
 # Adım 1: Fark değerlerinin hesaplanması
 fark <- tfr_veri$TFR_2000 - tfr_veri$TFR_2020
 summary(fark)
@@ -1364,7 +1354,10 @@ qqline(fark, col = "red", lwd = 2)
 par(mfrow = c(1, 1))
 ```
 
-```{r}
+### 5.2 Kodu
+
+```{r wilcoxon_bagimli-ek}
+#| echo: false
 # Bağımlı İki Örneklem Wilcoxon İşaret Sıra Sayıları Testi
 wilcox_sonuc <- wilcox.test(tfr_2000, tfr_2020,
                             alternative = "two.sided",
@@ -1396,10 +1389,14 @@ kable(wilcox_sira_tablo, digits = 2,
       caption = "Wilcoxon İşaret Sıra Sayıları Testi Sıra Özeti (TFR_2020 vs TFR_2000)")
 ```
 
+### 6.1 Kodu
+
 ```{r}
-bag_kw <- kruskal.test(IMR ~ Bolge, data = bag_veri)
+#| label: bagimsiz-madde6-kruskal-ek
+
+bag_kw <- kruskal.test(Q5 ~ Bolge, data = bag_veri)
 bag_kw_h <- unname(bag_kw$statistic)
-bag_kw_n <- sum(!is.na(bag_veri$IMR))
+bag_kw_n <- sum(!is.na(bag_veri$Q5))
 bag_epsilon2 <- bag_kw_h / (bag_kw_n - 1)
 
 knitr::kable(
@@ -1419,11 +1416,14 @@ knitr::kable(
 )
 ```
 
+### 6.2 Kodu
+
 ```{r}
+#| label: bagimsiz-madde6-posthoc-ek
 
 if (bag_kw$p.value < 0.05) {
   bag_holm <- pairwise.wilcox.test(
-    bag_veri$IMR, bag_veri$Bolge,
+    bag_veri$Q5, bag_veri$Bolge,
     p.adjust.method = "holm", exact = FALSE
   )
 
@@ -1440,7 +1440,10 @@ if (bag_kw$p.value < 0.05) {
 }
 ```
 
-```{r}
+### 7.1 Kodu
+
+```{r friedman_testi-ek}
+#| echo: false
 # Friedman Testi (blok değişkeni: Ülke, grup değişkeni: Yıl)
 friedman_sonuc <- friedman.test(TFR ~ Yil | Ulke, data = tfr_uzun)
 friedman_sonuc
@@ -1462,7 +1465,10 @@ kable(friedman_sira_tablo, digits = 3, row.names = FALSE,
       caption = "Friedman Testi İçin Yıllara Göre Sıra Ortalamaları ve Medyan Değerleri")
 ```
 
-```{r}
+### 7.2 Kodu
+
+```{r friedman_posthoc-ek}
+#| echo: false
 # Friedman - Nemenyi Post-Hoc İkili Karşılaştırma Testi
 n_blok <- nrow(blok_siralari)
 k_grup <- ncol(blok_siralari)
@@ -1502,7 +1508,10 @@ kable(nemenyi_tablo, digits = 5, row.names = FALSE,
       caption = "Friedman Testi Sonrası Nemenyi Post-Hoc Çoklu Karşılaştırma Sonuçları")
 ```
 
-```{r fig.width=9, fig.height=4.5}
+### 8.1 Kodu
+
+```{r turkiye_nufus_veri-ek, fig.width=9, fig.height=4.5}
+#| echo: false
 # Türkiye'nin 1950-2020 yılları arasındaki toplam nüfus verisinin filtrelenmesi
 tur_nufus <- veri_tabani %>%
   filter(ISO3_code == "TUR", Time >= 1950, Time <= 2020) %>%
@@ -1541,8 +1550,10 @@ ggplot(tur_nufus, aes(x = Yil, y = Nufus_Bin / 1000)) +
   theme_bw()
 ```
 
+### 8.2 Kodu
 
-```{r}
+```{r mann_kendall_testi-ek}
+#| echo: false
 # 1. trend paketi ile Mann-Kendall testi
 mk_sonuc <- trend::mk.test(tur_nufus$Nufus_Bin)
 mk_sonuc
@@ -1568,6 +1579,10 @@ mk_tablo <- data.frame(
   p_Degeri = mk_sonuc$p.value,
   Sen_Egimi_Bin_Kisi_Yil = as.numeric(sen_sonuc$estimates)
 )
+
+kable(mk_tablo, digits = 4, row.names = FALSE,
+      col.names = c("Yöntem", "n", "S", "Var(S)", "Z", "Kendall τ", "p Değeri", "Sen's Slope (Bin/Yıl)"),
+      caption = "Türkiye Toplam Nüfusu (1950–2020) İçin Mann-Kendall Eğilim Testi Sonuçları")
 ```
 
 ---------------------------------------------------------------
