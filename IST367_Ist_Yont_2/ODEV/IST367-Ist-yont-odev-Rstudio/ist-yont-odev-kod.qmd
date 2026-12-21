@@ -1,0 +1,21 @@
+---
+title: "İST367-İstatistiksel Yöntemler 2 Ödevi"
+subtitle: "Dünya Sağlık Örgütü Verisi Analizi"
+author: "Hasan Efe Kocasu - 2240329066"
+format: revealjs
+editor: source
+---
+
+# Giriş
+
+Bu ödevde yapılıcak olan analizler sırasıyla:
+
+1. Tek Yönlü ANOVA
+2. Tekrarlı Ölçümlü ANOVA (Bağımlı tek yönlü ANOVA)
+3. Rastgele Blok Düzeni
+4. Çok Etkenli Deney Düzeni 
+
+**Veri**
+
+Veri, Dünya Sağlık Örgütü (WHO-World Health Organization) tarafından 2000 - 2025
+yılları arasında 230 ülkenin genel sağlık verisi, takibi veri seti üzerine yapılan bir
