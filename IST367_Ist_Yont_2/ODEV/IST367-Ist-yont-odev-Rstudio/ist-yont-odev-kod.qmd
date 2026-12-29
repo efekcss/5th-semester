@@ -1,56 +1,61 @@
 ---
-title: "İST367 İstatistiksel Yöntemler II"
-subtitle: "Dönem Ödevi: Küresel Sağlık Panel Verileri Üzerinde Deney Düzenleri Analizi"
-author: "Ad Soyad (Öğrenci No)"
+title: "İST367 İstatistiksel Yöntemler II – Dönem Sonu Ödevi"
+subtitle: "Küresel Sağlık Panel Verileri Üzerine Analiz"
+author: "Hasan Efe Kocasu - 2240329066"
 date: "2027-01-03"
 date-format: "DD MMMM YYYY"
 lang: tr
 format:
-  revealjs:
-    theme: simple
-    slide-number: true
-    pdf-separate-fragments: false
-    pdf-max-pages-per-slide: 1
-    auto-stretch: false
+  html:
+    theme: flatly
+    toc: true
+    toc-location: left
+    toc-depth: 2
+    toc-title: "İçindekiler"
+    number-sections: false
+    code-fold: false
+    code-copy: false
     code-overflow: wrap
-    fig-align: center
-    fig-width: 9
-    fig-height: 4
     embed-resources: true
+    df-print: default
+    fig-format: png
+    fig-dpi: 300
+    fig-align: center
+    fig-width: 9.5
+    fig-height: 4.5
 execute:
-  echo: false
+  echo: true
   warning: false
   message: false
 ---
 
 <style>
-.reveal table {
-  font-size: 0.72em;
-}
-.kucuk-tablo table {
-  font-size: 0.56em !important;
-  line-height: 1.15;
-}
-.kucuk-tablo td, .kucuk-tablo th {
-  padding: 2px 6px !important;
-}
-.reveal pre code {
-  font-size: 0.82em;
-  line-height: 1.2;
-}
 .yorum-kutu {
   background-color: #f4f6f9;
   border-left: 4px solid #2c5282;
-  padding: 10px 14px;
-  font-size: 0.84em;
-  margin-top: 8px;
+  padding: 12px 16px;
+  margin: 12px 0 20px 0;
+  border-radius: 3px;
 }
-.kod-ek pre code { font-size: 0.56em; line-height: 1.15; }
+.not-kutu {
+  background-color: #fff8e6;
+  border-left: 4px solid #b7791f;
+  padding: 10px 14px;
+  margin: 10px 0 16px 0;
+  border-radius: 3px;
+  font-size: 0.94em;
+}
+table {
+  margin: 10px 0 16px 0;
+}
 </style>
 
 ```{r}
 #| label: setup
 #| include: false
+
+# Eksik paket varsa R konsolunda bir kez calistir:
+# install.packages(c("nortest", "car", "agricolae", "gplots", "ez", "knitr"))
 
 library(nortest)
 library(car)
@@ -59,15 +64,22 @@ library(gplots)
 library(ez)
 library(knitr)
 
-options(scipen = 2)
 
-# p-degeri bicimlendirme
+
+# Tablo icin p-degeri bicimlendirme
 p_yaz <- function(p) {
   sapply(p, function(x) {
     if (is.na(x)) return("NA")
     if (x < 0.0001) return("< 0.0001")
     return(sprintf("%.4f", x))
   })
+}
+
+# Metin ici matematiksel p-degeri ("= 0.1234" veya "< 0.0001")
+p_esit <- function(p) {
+  if (is.na(p)) return("= NA")
+  if (p < 0.0001) return("< 0.0001")
+  return(paste("=", sprintf("%.4f", p)))
 }
 
 # Grup buyuklugune gore normallik testi (nj < 50: Shapiro-Wilk, nj >= 50: Lilliefors KS)
@@ -78,34 +90,64 @@ normallik_tablo <- function(deger, grup) {
     n = integer(),
     Test = character(),
     Istatistik = numeric(),
-    p_degeri = numeric(),
+    p_num = numeric(),
+    p_degeri = character(),
     Karar = character(),
     stringsAsFactors = FALSE
   )
   for (g in levels(grup)) {
     x <- deger[grup == g & !is.na(deger)]
     n <- length(x)
-    if (n < 50) {
+    if (n < 3) {
+      t_adi <- "Yetersiz n"
+      ist <- NA_real_
+      pval <- NA_real_
+      karar <- "Test uygulanamadı"
+    } else if (n < 50) {
       t_obj <- shapiro.test(x)
       t_adi <- "Shapiro-Wilk"
+      ist <- round(as.numeric(t_obj$statistic), 4)
+      pval <- as.numeric(t_obj$p.value)
+      karar <- ifelse(pval > 0.05, "Normal (H0 reddedilemez)", "Normal değil (H0 red)")
     } else {
       t_obj <- lillie.test(x)
       t_adi <- "Lilliefors (KS)"
+      ist <- round(as.numeric(t_obj$statistic), 4)
+      pval <- as.numeric(t_obj$p.value)
+      karar <- ifelse(pval > 0.05, "Normal (H0 reddedilemez)", "Normal değil (H0 red)")
     }
     sonuc <- rbind(sonuc, data.frame(
       Grup = g,
       n = n,
       Test = t_adi,
-      Istatistik = round(as.numeric(t_obj$statistic), 4),
-      p_degeri = round(t_obj$p.value, 4),
-      Karar = ifelse(t_obj$p.value > 0.05, "Normal (H0 reddedilemez)", "Normal değil (H0 red)"),
+      Istatistik = ist,
+      p_num = pval,
+      p_degeri = p_yaz(pval),
+      Karar = karar,
       stringsAsFactors = FALSE
     ))
   }
   return(sonuc)
 }
 
-# TukeyHSD ciktisini okunaklı tablo bicimine cevirme
+# Varyans homojenligi test ozet tablosu (Levene mean, Levene median, Bartlett)
+varyans_ozet <- function(lev_mean, lev_med, bart) {
+  p_vec <- c(lev_mean[["Pr(>F)"]][1], lev_med[["Pr(>F)"]][1], bart$p.value)
+  data.frame(
+    Test = c("Levene (mean)", "Levene (median)", "Bartlett"),
+    Istatistik = round(c(lev_mean$`F value`[1],
+                         lev_med$`F value`[1],
+                         as.numeric(bart$statistic)), 4),
+    sd = c(paste0(lev_mean$Df[1], "; ", lev_mean$Df[2]),
+           paste0(lev_med$Df[1], "; ", lev_med$Df[2]),
+           as.character(bart$parameter)),
+    p_degeri = p_yaz(p_vec),
+    Karar = ifelse(p_vec > 0.05, "Homojen (H0 reddedilemez)", "Homojen değil (H0 red)"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# TukeyHSD ciktisini karar sutunlu tabloya cevirme
 tukey_tablo <- function(tk_mat) {
   df_t <- as.data.frame(tk_mat)
   data.frame(
@@ -120,30 +162,35 @@ tukey_tablo <- function(tk_mat) {
   )
 }
 
-# Carpiklik ve basiklik (normal dagilim: 0 ve 3)
+# Ek paket gerektirmeyen carpiklik ve basiklik (normal dagilim: 0 ve 3)
 carpiklik <- function(x) {
   x <- x[is.finite(x)]
+  if (length(x) == 0) return(NA_real_)
   m <- mean(x)
   s <- sqrt(mean((x - m)^2))
+  if (s == 0) return(NA_real_)
   mean(((x - m) / s)^3)
 }
+
 basiklik <- function(x) {
   x <- x[is.finite(x)]
+  if (length(x) == 0) return(NA_real_)
   m <- mean(x)
   s <- sqrt(mean((x - m)^2))
+  if (s == 0) return(NA_real_)
   mean(((x - m) / s)^4)
 }
 ```
 
-# 0. Giriş {.smaller}
-**Veriyi Tanıyalım**
-* *Global Health Panel 2000–2025*
-* Dünya Sağlık Örgütü (WHO) Global Health Observatory OData API ve Dünya Bankası ülke bağlam verileri (230 ülke, 2000–2025)
-* Bir bölümü model tabanlı WHO tahminlerini içeren gerçek çok yıllı panel veridir. 2024 ve 2025 yıllarında yoğun kayıp veri bulunduğu için tek kesit analizlerinde **2021** yılı (`who_region` ve `continent` tanımlı 195 ülke), tekrarlı ölçümlü analizde ise eşit 5'er yıllık aralıklı **2005, 2010, 2015 ve 2020** yılları seçilmiştir.
+## Giriş
 
-## Uygulanan Analizler ve Genel Akış {.smaller}
+**Veri**
 
-Ödevde ders işleyiş sırasını takip eden **4 deney düzeni** uygulanmış olup her birinde birbirinden farklı bağımlı değişkenler kullanılmıştır:
+* **Veri Seti:** *Global Health Panel 2000–2025*
+* **Orijinal Kaynak:** Dünya Sağlık Örgütü (WHO) Global Health Observatory OData API ve Dünya Bankası ülke bağlam verileri (230 ülke, 2000–2025 dönemi; lisans: CC BY-NC-SA 3.0 IGO).
+* **Kapsam ve Yıl Seçimi:** Bir bölümü model tabanlı WHO tahminlerini içeren gerçek çok yıllı panel veridir. 2024 ve 2025 yıllarındaki yoğun kayıp gözlem nedeniyle tek kesit analizlerinde **2021** yılı (`who_region` ve `continent` tanımlı ülkeler), tekrarlı ölçümlü analizde ise eşit 5'er yıllık aralıklı **2005, 2010, 2015 ve 2020** yılları seçilmiştir.
+
+### Uygulanan 4 Analiz
 
 | Sıra | Deney Düzeni | Bağımlı Değişken (WHO Kodu / Dönüşüm) | Faktör / Blok Yapısı |
 | :--- | :--- | :--- | :--- |
@@ -152,11 +199,11 @@ basiklik <- function(x) {
 | 3 | Rastgele Blok Düzeni (RCBD) | `diabetes_pct` (`NCD_DIABETES_TREATMENT_AGESTD`, ham) | Deneme: `harcama_3`, Blok: `continent` |
 | 4 | Çok Etkenli Düzen (2×3) | `hospital_beds_per_10k` (`WHS6_102`, `log(y)`) | `harcama_2` × `cocuk_olum_3`, 2021 |
 
- **İzlenen Ortak Yöntem Akışı ($\alpha = 0.05$):** Tanımlayıcı istatistikler ve grafikler → normallik ($n_j < 50$ için *Shapiro-Wilk*, $n_j \ge 50$ için *Lilliefors KS*) ve varyans homojenliği / küresellik kontrolleri → ANOVA tablosu ($F$ ve $p$ ile karar) → artık incelemesi → çoklu karşılaştırma testleri (*Tukey*, *SNK* veya *Bonferroni*) ve duyarlılık kontrolleri.
+**İzlenen Genel Analiz Akışı ($\alpha = 0.05$):** Veri hazırlığı ve dönüşüm kontrolü → tanımlayıcı istatistikler ve grafikler → deney düzenine ait varsayım testleri *(grup içi normallik [$n_j < 50$: Shapiro-Wilk, $n_j \ge 50$: Lilliefors KS], Q-Q grafikleri, varyans homojenliği / küresellik)* → ANOVA tablosu ($F$ ile $F_{\text{tablo}}$ ve $p$ değeri) → artık incelemesi → çoklu karşılaştırmalar (*Tukey-Kramer*, *SNK* veya *Bonferroni*) ve duyarlılık kontrolleri.
 
-## Verinin Hazır Hale Getirilmesi {.smaller}
+---
 
-Veri ilk önce, yapılıcak analizlere uygun olucak şekilde hazır hale getirilmiştir. Bu kodlamaları Ek kısmında çıktısı ile görülebilir.
+## Verinin Hazır Hale Getirilmesi
 
 ```{r}
 #| label: veri-hazirlik
@@ -174,8 +221,10 @@ veri_2021$harcama_3 <- NA_character_
 veri_2021$harcama_3[veri_2021$health_spend_class %in% c("Low (<3% GDP)", "Medium (3-6% GDP)")] <- "Dusuk-Orta (<%6)"
 veri_2021$harcama_3[veri_2021$health_spend_class %in% "High (6-9% GDP)"] <- "Yuksek (%6-9)"
 veri_2021$harcama_3[veri_2021$health_spend_class %in% "Very high (9%+ GDP)"] <- "Cok Yuksek (%9+)"
-veri_2021$harcama_3 <- factor(veri_2021$harcama_3,
-                              levels = c("Dusuk-Orta (<%6)", "Yuksek (%6-9)", "Cok Yuksek (%9+)"))
+veri_2021$harcama_3 <- factor(
+  veri_2021$harcama_3,
+  levels = c("Dusuk-Orta (<%6)", "Yuksek (%6-9)", "Cok Yuksek (%9+)")
+)
 
 # 4. analiz (2x3) icin 2 duzeyli saglik harcamasi ve 3 duzeyli cocuk olumlulugu faktorleri
 veri_2021$harcama_2 <- NA_character_
@@ -187,9 +236,17 @@ veri_2021$cocuk_olum_3 <- NA_character_
 veri_2021$cocuk_olum_3[veri_2021$child_mortality_class %in% c("Very low (<5)", "Low (5-15)")] <- "Dusuk (<15)"
 veri_2021$cocuk_olum_3[veri_2021$child_mortality_class %in% "Moderate (15-30)"] <- "Orta (15-30)"
 veri_2021$cocuk_olum_3[veri_2021$child_mortality_class %in% c("High (30-60)", "Very high (60+)")] <- "Yuksek (30+)"
-veri_2021$cocuk_olum_3 <- factor(veri_2021$cocuk_olum_3,
-                                 levels = c("Dusuk (<15)", "Orta (15-30)", "Yuksek (30+)"))
+veri_2021$cocuk_olum_3 <- factor(
+  veri_2021$cocuk_olum_3,
+  levels = c("Dusuk (<15)", "Orta (15-30)", "Yuksek (30+)")
+)
+
+# Genel boyut kontrolu
+cat("Ham veri boyutu:", nrow(ham_veri), "satir x", ncol(ham_veri), "sutun\n")
+cat("2021 tek kesit ulke sayisi:", nrow(veri_2021), "\n")
 ```
+
+### Birim ve Aralık Kontrolü (2021)
 
 ```{r}
 #| label: birim-ozet
@@ -207,92 +264,186 @@ birim_tab <- do.call(rbind, lapply(degiskenler, function(v) {
     Max = round(max(x, na.rm = TRUE), 2)
   )
 }))
-kable(birim_tab, caption = "2021 Yılı Kullanılan Bağımlı Değişkenlerin Aralık ve Birim Kontrolü")
+kable(birim_tab, row.names = FALSE,
+      caption = "2021 Yılı Bağımlı Değişkenlerinin Aralık ve Birim Özeti")
+
+# diabetes_pct gostergesinin kita ortalamalariyla birim dogrulamasi
+diab_kita <- aggregate(diabetes_pct ~ continent, data = veri_2021, mean, na.rm = TRUE)
+diab_kita$diabetes_pct <- round(diab_kita$diabetes_pct, 1)
+kable(diab_kita, row.names = FALSE,
+      caption = "Kıtalara Göre diabetes_pct Ortalamaları (Tedavi Kapsayıcılığı Teyidi, %)")
+
+diab_min <- round(min(veri_2021$diabetes_pct, na.rm = TRUE), 2)
+diab_max <- round(max(veri_2021$diabetes_pct, na.rm = TRUE), 2)
+diab_eur <- diab_kita$diabetes_pct[diab_kita$continent == "Europe"]
+diab_afr <- diab_kita$diabetes_pct[diab_kita$continent == "Africa"]
 ```
 
 ::: {.yorum-kutu}
-Toplam ham veri **`r nrow(ham_veri)`** satırdan oluşmaktadır. 2021 tek kesitinde **`r nrow(veri_2021)`** ülke seçilmiş; tüm bağımlı değişkenlerin gerçekçi WHO birimleri ve aralıkları içinde yer aldığı doğrulanmıştır. Özellikle `diabetes_pct` değerlerinin 7.17–80.91 aralığında olması *(Avrupa ortalaması ~%60, Afrika ~%24)* göstergenin prevalans değil **diyabet tedavi kapsayıcılığı (%)** olduğunu verinin kendisiyle de teyit etmektedir.
+Ham veri seti **`r nrow(ham_veri)`** satır × **`r ncol(ham_veri)`** sütundan oluşmaktadır; 2021 tek kesitinde coğrafi sınıfı tanımlı **`r nrow(veri_2021)`** ülke elde edilmiştir. Tüm bağımlı değişkenlerin WHO göstergeleriyle uyumlu aralıklarda olduğu doğrulanmıştır. Özellikle `diabetes_pct` değişkeninin **`r diab_min`–`r diab_max`** aralığında yer alması ve Avrupa’da ortalama **%`r diab_eur`**, Afrika’da ise **%`r diab_afr`** olması göstergenin prevalans değil **diyabet tedavi kapsayıcılığı (%)** olduğunu verinin kendisiyle de teyit etmektedir.
 :::
+
+---
 
 # 1. Tek Yönlü ANOVA
 
-## 1.1. Amaç, Model ve Hipotezler {.smaller}
+## 1.1. Amaç, Model ve Hipotezler
 
-**Amaç:** 2021 yılında 100.000 kişi başına tahmini trafik kazası ölüm hızının (*karekök dönüşümlü*: $y = \sqrt{\text{road\_death\_rate\_per\_100k}}$) 6 WHO bölgesi (AFR, AMR, EMR, EUR, SEAR, WPR) arasında anlamlı farklılık gösterip göstermediğini incelemek.
+**Amaç:** 2021 yılında 100.000 kişi başına tahmini trafik kazası ölüm hızının (`road_death_rate_per_100k`, WHO kodu: `RS_198`) 6 WHO bölgesi (AFR, AMR, EMR, EUR, SEAR, WPR) arasında anlamlı farklılık gösterip göstermediğini incelemek.
 
-**Model Denklemi:**
-$$Y_{ij} = \mu + \tau_i + \varepsilon_{ij}, \qquad i = 1,\dots,6; \quad j = 1,\dots,n_i$$
+**Sabit Etkili Tek Yönlü ANOVA Model Denklemi:**
+$$y_{ij} = \mu + \tau_j + \varepsilon_{ij}, \qquad i = 1,\dots,n_j; \quad j = 1,\dots,6$$
 
-* $Y_{ij}$: $i$. WHO bölgesindeki $j$. ülkenin karekök trafik kazası ölüm hızı
-* $\mu$: Genel ortalama &nbsp;|&nbsp; $\tau_i$: $i$. bölgenin etkisi &nbsp;|&nbsp; $\varepsilon_{ij} \sim N(0, \sigma^2)$: Hata terimi
+* $y_{ij}$: $j$. WHO bölgesindeki $i$. ülkenin karekök dönüşümlü trafik kazası ölüm hızı
+* $\mu$: Kitle ortalaması &nbsp;|&nbsp; $\tau_j$: $j$. deneme (WHO bölgesi) etkisi ($\sum_{j=1}^{6} \tau_j = 0$) &nbsp;|&nbsp; $\varepsilon_{ij} \sim N(0, \sigma_\varepsilon^2)$: Hata terimi
 
 **Hipotezler ($\alpha = 0.05$):**
 
-* $H_0: \mu_1 = \mu_2 = \dots = \mu_6$ *(Tüm WHO bölgelerinin ortalama karekök trafik kazası ölüm hızları eşittir.)*
-* $H_S:$ En az bir WHO bölgesinin ortalaması diğerlerinden farklıdır.
+* $H_0: \mu_1 = \mu_2 = \mu_3 = \mu_4 = \mu_5 = \mu_6$ *(Trafik kazası ölüm hızı bakımından WHO bölgeleri arasında fark yoktur.)*
+* $H_S:$ En az bir $\mu_j$ diğerlerinden farklıdır.
 
-## 1.2. Veri Hazırlığı ve Tanımlayıcı İstatistikler {.smaller}
+## 1.2. Veri Hazırlığı ve Dönüşüm Kontrolü
 
 ```{r}
-#| label: a1-veri-tanim
+#| label: a1-veri
 
-veri1 <- veri_2021[!is.na(veri_2021$road_death_rate_per_100k),
+veri1 <- veri_2021[!is.na(veri_2021$road_death_rate_per_100k) &
+                   veri_2021$road_death_rate_per_100k >= 0,
                    c("country_code", "country_name", "who_region", "road_death_rate_per_100k")]
 veri1$who_region <- factor(veri1$who_region)
-veri1$y <- sqrt(veri1$road_death_rate_per_100k)  # Hiz verisi icin karekok donusumu
+veri1$y <- sqrt(veri1$road_death_rate_per_100k)  # Karekok donusumu
 
-# Ham ve donusturulmus tanimlayici istatistikler
-t1_ham <- aggregate(road_death_rate_per_100k ~ who_region, data = veri1,
-                    function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
-t1_sq  <- aggregate(y ~ who_region, data = veri1,
-                    function(x) c(mean = mean(x), sd = sd(x)))
+table(veri1$who_region)
 
-ozet1 <- data.frame(
-  WHO_Bolge = t1_ham$who_region,
-  n = as.integer(t1_ham$road_death_rate_per_100k[, "n"]),
-  Ort_Ham = round(t1_ham$road_death_rate_per_100k[, "mean"], 2),
-  SS_Ham = round(t1_ham$road_death_rate_per_100k[, "sd"], 2),
-  Ort_Sqrt = round(t1_sq$y[, "mean"], 3),
-  SS_Sqrt = round(t1_sq$y[, "sd"], 3)
+# Ham olcek ile karekok donusumunun varsayim karsilastirmasi
+norm1_ham <- normallik_tablo(veri1$road_death_rate_per_100k, veri1$who_region)
+norm1_sq  <- normallik_tablo(veri1$y, veri1$who_region)
+lev1_ham  <- leveneTest(road_death_rate_per_100k ~ who_region, data = veri1, center = mean)
+lev1_sq   <- leveneTest(y ~ who_region, data = veri1, center = mean)
+
+donusum_tab1 <- data.frame(
+  Olcek = c("Ham (road_death_rate_per_100k)", "Karekök (sqrt)"),
+  Normal_Grup = c(paste0(sum(norm1_ham$p_num > 0.05), " / ", nrow(norm1_ham)),
+                  paste0(sum(norm1_sq$p_num > 0.05), " / ", nrow(norm1_sq))),
+  En_Kucuk_Norm_p = p_yaz(c(min(norm1_ham$p_num), min(norm1_sq$p_num))),
+  Levene_mean_p = p_yaz(c(lev1_ham[["Pr(>F)"]][1], lev1_sq[["Pr(>F)"]][1]))
 )
-kable(ozet1, caption = paste0("WHO Bölgelerine Göre Tanımlayıcı İstatistikler (Toplam n = ", nrow(veri1), ")"))
+kable(donusum_tab1, row.names = FALSE,
+      caption = "Ham ve Karekök Dönüşümlü Ölçeğin Varsayım Karşılaştırması")
 ```
 
 ::: {.yorum-kutu}
-Toplam **`r nrow(veri1)`** ülke analize dâhil edilmiştir (en küçük grup **`r min(ozet1$n)`**, en büyük grup **`r max(ozet1$n)`** ülke). Ham ölçekte en yüksek ortalama **`r ozet1$WHO_Bolge[which.max(ozet1$Ort_Ham)]`** (`r max(ozet1$Ort_Ham)`), en düşük ortalama ise **`r ozet1$WHO_Bolge[which.min(ozet1$Ort_Ham)]`** (`r min(ozet1$Ort_Ham)`) bölgesindedir.
+Hız verilerindeki çarpıklığı ve yayılım farkını azaltmak amacıyla karekök dönüşümü ($y = \sqrt{\text{road\_death\_rate\_per\_100k}}$) uygulanmıştır. Bundan sonraki test ve modeller dönüştürülmüş **`y`** değişkeni üzerinden yürütülmüş; yorum kolaylığı için özet tabloda ham ölçek ortalamaları da birlikte verilmiştir.
 :::
 
-## 1.3. Kutu ve Ortalama Grafikleri
+## 1.3. Tanımlayıcı İstatistikler (Özet Tablo)
+
+```{r}
+#| label: a1-tanimlayici
+
+t1_ham <- aggregate(road_death_rate_per_100k ~ who_region, data = veri1,
+                    function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
+t1_sq  <- aggregate(y ~ who_region, data = veri1,
+                    function(x) c(mean = mean(x), sd = sd(x),
+                                  min = min(x), med = median(x), max = max(x)))
+
+t1_ham
+t1_sq
+
+ozet1 <- data.frame(
+  WHO_Bolge = as.character(t1_ham$who_region),
+  N = as.integer(t1_ham$road_death_rate_per_100k[, "n"]),
+  Ort_Ham = round(t1_ham$road_death_rate_per_100k[, "mean"], 2),
+  SS_Ham = round(t1_ham$road_death_rate_per_100k[, "sd"], 2),
+  Ort_Sqrt = round(t1_sq$y[, "mean"], 3),
+  SS_Sqrt = round(t1_sq$y[, "sd"], 3),
+  Medyan_Sqrt = round(t1_sq$y[, "med"], 3),
+  stringsAsFactors = FALSE
+)
+
+toplam1 <- data.frame(
+  WHO_Bolge = "Toplam",
+  N = nrow(veri1),
+  Ort_Ham = round(mean(veri1$road_death_rate_per_100k), 2),
+  SS_Ham = round(sd(veri1$road_death_rate_per_100k), 2),
+  Ort_Sqrt = round(mean(veri1$y), 3),
+  SS_Sqrt = round(sd(veri1$y), 3),
+  Medyan_Sqrt = round(median(veri1$y), 3),
+  stringsAsFactors = FALSE
+)
+kable(rbind(ozet1, toplam1), row.names = FALSE,
+      caption = "WHO Bölgelerine Göre Tanımlayıcı İstatistikler (2021)")
+
+yuksek1 <- which.max(ozet1$Ort_Sqrt)
+dusuk1  <- which.min(ozet1$Ort_Sqrt)
+```
+
+::: {.yorum-kutu}
+Toplam **`r nrow(veri1)`** ülke analize dâhil edilmiştir (en küçük grup `n = `r min(ozet1$N)``, en büyük grup `n = `r max(ozet1$N)``). En yüksek ortalama **`r ozet1$WHO_Bolge[yuksek1]`** (ham: **`r ozet1$Ort_Ham[yuksek1]`**, karekök: **`r ozet1$Ort_Sqrt[yuksek1]`**), en düşük ortalama ise **`r ozet1$WHO_Bolge[dusuk1]`** (ham: **`r ozet1$Ort_Ham[dusuk1]`**, karekök: **`r ozet1$Ort_Sqrt[dusuk1]`**) bölgesindedir.
+:::
+
+## 1.4. Kutu ve Ortalama Grafikleri
 
 ```{r}
 #| label: a1-grafik
+#| fig-height: 4.3
 
 par(mfrow = c(1, 2))
-boxplot(y ~ who_region, data = veri1, xlab = "WHO Bölgesi",
-        ylab = "sqrt(Trafik Ölüm Hızı)", col = "lightgray",
-        main = "WHO Bölgesine Göre Kutu Grafiği")
-plotmeans(veri1$y ~ veri1$who_region, xlab = "WHO Bölgesi", ylab = "Means",
-          type = "b", main = "WHO Bölgesi Ortalama Grafiği")
-abline(h = c(mean(veri1$y)), col = "blue", lty = 2)
+boxplot(road_death_rate_per_100k ~ who_region, data = veri1,
+        xlab = "WHO Bölgesi", ylab = "Ölüm Hızı (/100.000)",
+        col = "lightgray", main = "Kutu Grafiği (Ham Ölçek)")
+boxplot(y ~ who_region, data = veri1,
+        xlab = "WHO Bölgesi", ylab = "sqrt(Ölüm Hızı)",
+        col = "lightblue", main = "Kutu Grafiği (Karekök Ölçeği)")
 par(mfrow = c(1, 1))
+
+plotmeans(veri1$y ~ veri1$who_region,
+          xlab = "WHO Bölgesi", ylab = "Means (sqrt)",
+          connect = TRUE, pch = 16, n.label = TRUE,
+          main = "WHO Bölgesine Göre Ortalama ve %95 Güven Aralıkları")
+abline(h = mean(veri1$y), col = "blue", lty = 2)
 ```
 
-Mavi kesikli çizgi genel ortalamayı (`r round(mean(veri1$y), 3)`) göstermektedir; bölge ortalamalarının ve güven aralıklarının genel ortalamadan belirgin biçimde ayrıştığı görülmektedir.
+Mavi kesikli çizgi genel karekök ortalamasını (**`r round(mean(veri1$y), 3)`**) göstermektedir; bölge ortalamalarının ve güven aralıklarının genel ortalamadan belirgin biçimde ayrıştığı görülmektedir.
 
-## 1.4. Varsayım Kontrolleri {.smaller}
+## 1.5. Varsayım Kontrolleri (Normallik, Q-Q Grafikleri ve Varyans Homojenliği)
 
-**Normallik Hipotezi:** $H_0$: Verilerin dağılımı ile normal dağılım arasında fark yoktur. &nbsp;|&nbsp; $H_S$: Fark vardır.
+**Normallik Hipotezi:**
 
-::: {.columns}
-::: {.column width="54%"}
+* $H_0:$ Verilerin dağılımı ile normal dağılım arasında fark yoktur.
+* $H_S:$ Verilerin dağılımı ile normal dağılım arasında fark vardır.
+
 ```{r}
 #| label: a1-normallik
+#| fig-height: 5.5
 
 norm1 <- normallik_tablo(veri1$y, veri1$who_region)
-kable(norm1)
+kable(norm1[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Grup İçi Normallik Testleri (nj < 50: Shapiro-Wilk, nj >= 50: Lilliefors KS)")
+
+par(mfrow = c(2, 3), mar = c(4, 4, 3, 1))
+for (g in levels(veri1$who_region)) {
+  xg <- veri1$y[veri1$who_region == g]
+  qqnorm(xg, main = paste("Normal Q-Q:", g),
+         xlab = "Teorik Kantiller", ylab = "Gözlem Kantilleri")
+  qqline(xg, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+min_p1 <- min(norm1$p_num)
+all_norm1 <- all(norm1$p_num > 0.05)
 ```
+
+::: {.yorum-kutu}
+Grup büyüklüklerine göre $n_j < 50$ olan gruplarda *Shapiro-Wilk*, $n_j \ge 50$ olan gruplarda *Lilliefors (KS)* testi yorumlanmıştır. En küçük $p$ değeri **`r p_yaz(min_p1)`** olup `r ifelse(all_norm1, "tüm gruplarda p > 0.05 olduğu için $H_0$ reddedilemez; karekök dönüşümlü trafik kazası ölüm hızlarının %5 anlamlılık düzeyinde normallik varsayımını sağladığı söylenebilir.", "en az bir grupta p <= 0.05 olduğu için normallik ihlali gözlenmektedir.")` Q-Q grafikleri de noktaların kırmızı doğru etrafındaki uyumunu göstermektedir.
 :::
-::: {.column width="46%"}
+
+**Varyansların Homojenliği Hipotezi:**
+
+* $H_0: \sigma_1^2 = \sigma_2^2 = \sigma_3^2 = \sigma_4^2 = \sigma_5^2 = \sigma_6^2$
+* $H_S:$ En az bir $\sigma_j^2$ diğerlerinden farklıdır ($j = 1,\dots,6$).
+
 ```{r}
 #| label: a1-varyans
 
@@ -300,21 +451,27 @@ lev1_mean <- leveneTest(y ~ who_region, data = veri1, center = mean)
 lev1_med  <- leveneTest(y ~ who_region, data = veri1, center = median)
 bart1     <- bartlett.test(y ~ who_region, data = veri1)
 
-var1_tab <- data.frame(
-  Test = c("Levene (mean)", "Levene (median)", "Bartlett"),
-  Istatistik = round(c(lev1_mean$`F value`[1], lev1_med$`F value`[1], bart1$statistic), 4),
-  p_degeri = p_yaz(c(lev1_mean$`Pr(>F)`[1], lev1_med$`Pr(>F)`[1], bart1$p.value))
-)
-kable(var1_tab)
+lev1_mean
+lev1_med
+bart1
+
+var1_tab <- varyans_ozet(lev1_mean, lev1_med, bart1)
+kable(var1_tab, row.names = FALSE, caption = "Varyansların Homojenliği Testleri Özeti")
+
+F_lev1_mean <- lev1_mean$`F value`[1]
+p_lev1_mean <- lev1_mean[["Pr(>F)"]][1]
+df1_lev     <- lev1_mean$Df[1]
+df2_lev     <- lev1_mean$Df[2]
+F_lev1_tab  <- qf(0.95, df1_lev, df2_lev)
+p_lev1_med  <- lev1_med[["Pr(>F)"]][1]
+p_bart1     <- bart1$p.value
 ```
-:::
-:::
 
 ::: {.yorum-kutu}
-6 WHO bölgesinin tamamında normallik testi $p > 0.05$ (`min p = `r sprintf("%.4f", min(norm1$p_degeri))``) olduğu için $H_0$ reddedilemez; dağılımlar normal kabul edilir. Varyans homojenliğinde ise $H_0: \sigma_1^2 = \dots = \sigma_6^2$ hipotezi **Levene (mean)** ($p = `r sprintf("%.4f", lev1_mean[["Pr(>F)"]][1])`$), **Levene (median)** ($p = `r sprintf("%.4f", lev1_med[["Pr(>F)"]][1])`$) ve **Bartlett** ($p = `r sprintf("%.4f", bart1$p.value)`$) testlerinin tamamında reddedilemez. Dolayısıyla klasik tek yönlü ANOVA uygulanabilir.
+Levene (mean) testinin $p$ değeri ($p `r p_esit(p_lev1_mean)`$) ve kritik $F$ değeri ($F = `r round(F_lev1_mean, 3)`$, $F_{0.05;\,`r df1_lev`;\,`r df2_lev`} = `r round(F_lev1_tab, 2)`$) birlikte değerlendirildiğinde `r ifelse(p_lev1_mean > 0.05, "H0 reddedilemez; %5 anlamlılık düzeyinde deneme varyanslarının homojen olduğu söylenebilir.", "H0 reddedilir; varyans homojenliği ihlal edilmiştir.")` Levene (median) ($p `r p_esit(p_lev1_med)`$) ve Bartlett ($p `r p_esit(p_bart1)`$) sonuçları da tabloda özetlenmiştir.
 :::
 
-## 1.5. Tek Yönlü ANOVA Tablosu {.smaller}
+## 1.6. Tek Yönlü ANOVA Tablosu
 
 ```{r}
 #| label: a1-anova
@@ -325,116 +482,108 @@ anova1 <- summary(model1)
 anova1
 
 a1_tab <- anova1[[1]]
-F1 <- a1_tab[1, "F value"]
-df1_1 <- a1_tab[1, "Df"]
-df1_2 <- a1_tab[2, "Df"]
+F1     <- a1_tab[1, "F value"]
+df1_1  <- a1_tab[1, "Df"]
+df1_2  <- a1_tab[2, "Df"]
 F1_tab <- qf(0.95, df1_1, df1_2)
-p1 <- a1_tab[1, "Pr(>F)"]
+p1     <- a1_tab[1, "Pr(>F)"]
 eta2_1 <- a1_tab[1, "Sum Sq"] / sum(a1_tab[, "Sum Sq"])
-c(F_tablo = round(F1_tab, 2), Eta_kare = round(eta2_1, 4))
+
+c(F_hesap = round(F1, 2), F_tablo = round(F1_tab, 2), Eta_kare = round(eta2_1, 4))
 ```
 
 ::: {.yorum-kutu}
-$p = `r p_yaz(p1)` < \alpha = 0.05$ ve $F = `r round(F1, 2)` > F_{`r df1_1`, `r df1_2`; 0.05} = `r round(F1_tab, 2)`$ olduğu için $H_0$ reddedilir. **%5 anlamlılık düzeyinde** WHO bölgelerine göre ortalama karekök trafik kazası ölüm hızları arasında anlamlı farklılık olduğu söylenebilir ($\eta^2 = `r round(eta2_1, 4)`$, yani toplam değişkenliğin yaklaşık %`r round(eta2_1 * 100, 1)`'i bölge farkından kaynaklanmaktadır). Hangi gruplar arasında fark olduğunu görmek için çoklu karşılaştırma testi yapılır.
+$p `r p_esit(p1)`$ ve $F = `r round(F1, 2)`$ ile $F_{0.05;\,`r df1_1`;\,`r df1_2`} = `r round(F1_tab, 2)`$ karşılaştırıldığında `r ifelse(p1 < 0.05, "p < 0.05 (F > F_tablo) olduğu için $H_0$ reddedilir. %5 anlamlılık düzeyinde WHO bölgelerine göre ortalama karekök trafik kazası ölüm hızları arasında anlamlı farklılık olduğu söylenebilir.", "p >= 0.05 olduğu için $H_0$ reddedilemez.")` Etki büyüklüğü **$\eta^2 = `r round(eta2_1, 4)`$** olup toplam değişkenliğin yaklaşık **%`r round(eta2_1 * 100, 1)`**’i bölge farkından kaynaklanmaktadır.
 :::
 
-## 1.6. Artık Normalliği ve Tanı Grafikleri {.smaller}
+## 1.7. Artık Normalliği ve Tanı Grafikleri
 
-::: {.columns}
-::: {.column width="42%"}
 ```{r}
-#| label: a1-artik-test
+#| label: a1-artik
 
 artik1 <- residuals(model1)
 ad1 <- ad.test(artik1)
 sw1 <- shapiro.test(artik1)
 ad1
 sw1
-```
-:::
-::: {.column width="58%"}
-```{r}
-#| label: a1-artik-grafik
-#| echo: false
-#| fig-height: 4.0
-#| fig-width: 6.4
+
+p_ad1 <- ad1$p.value
+p_sw1 <- sw1$p.value
 
 par(mfrow = c(1, 2))
-hist(artik1, main = "Artıkların Histogramı", xlab = "Artıklar", col = "lightgray")
-qqnorm(artik1, main = "Normal Q-Q Grafiği")
+hist(artik1, main = "Artıkların Histogramı (1. Analiz)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik1, main = "Artıkların Normal Q-Q Grafiği (1. Analiz)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
 qqline(artik1, col = "red")
 par(mfrow = c(1, 1))
 ```
-:::
-:::
 
 ::: {.yorum-kutu}
-Model artıklarının normalliği için **Anderson-Darling** ($p = `r sprintf("%.4f", ad1$p.value)`$) ve **Shapiro-Wilk** ($p = `r sprintf("%.4f", sw1$p.value)`$) testlerinde $p > 0.05$ olduğundan $H_0$ reddedilemez. Histogram ve Normal Q-Q grafiği de noktaların referans doğrusuna yakın dağıldığını doğrulamaktadır.
+Model artıklarının normalliği için **Anderson-Darling** ($p `r p_esit(p_ad1)`$) ve **Shapiro-Wilk** ($p `r p_esit(p_sw1)`$) testleri `r ifelse(p_ad1 > 0.05 && p_sw1 > 0.05, "p > 0.05 verdiğinden $H_0$ reddedilemez; hata terimleri normallik varsayımını sağlamaktadır.", "en az bir testte p <= 0.05 verdiğinden artık dağılımı dikkatle incelenmelidir.")`
 :::
 
-## 1.7. Çoklu Karşılaştırma: Tukey-Kramer Testi {.smaller .kucuk-tablo}
+## 1.8. Çoklu Karşılaştırma Testleri (Tukey-Kramer ve SNK)
 
 ```{r}
-#| label: a1-tukey
+#| label: a1-posthoc
+#| fig-height: 5.0
 
 tukey1 <- TukeyHSD(model1, "who_region", conf.level = 0.95)
 tk1_df <- tukey_tablo(tukey1$who_region)
-kable(tk1_df, caption = "Tukey-Kramer İkili Karşılaştırma Tablosu (α = 0.05)")
-```
+kable(tk1_df, row.names = FALSE,
+      caption = "Tukey-Kramer İkili Karşılaştırma Tablosu (α = 0.05)")
 
-## 1.8. Tukey Güven Aralıkları ve SNK Gruplaması {.smaller}
-
-::: {.columns}
-::: {.column width="56%"}
-```{r}
-#| label: a1-tukey-plot
-#| fig-height: 4.2
-#| fig-width: 6.0
-
-par(mar = c(5, 8, 4, 2))
-plot(tukey1, las = 1, cex.axis = 0.75)
+par(mar = c(5, 8.5, 4, 2))
+plot(tukey1, las = 1, cex.axis = 0.78)
 par(mar = c(5, 4, 4, 2) + 0.1)
-```
-:::
-::: {.column width="44%"}
-```{r}
-#| label: a1-snk
 
 snk1 <- SNK.test(model1, "who_region", alpha = 0.05, group = TRUE, console = FALSE)
-kable(snk1$groups, caption = "SNK Homojen Alt Kümeleri")
+snk1$statistics
+kable(snk1$groups, caption = "SNK Homojen Alt Kümeleri (Aynı harfi paylaşmayanlar farklıdır)")
+
+anlamli1  <- sum(tk1_df$Karar == "Fark anlamlı")
+anlamsiz1 <- sum(tk1_df$Karar == "Fark anlamlı değil")
 ```
-*Not: Grup sayıları eşit olmadığından SNK testi harmonik ortalama örneklem büyüklüğünü kullanır; bu durumda I. Tip hata düzeyi kesin olarak garanti edilmediğinden esas yorum Tukey-Kramer ile desteklenmiştir.*
-:::
+
+::: {.yorum-kutu}
+* **Tukey-Kramer:** **`r nrow(tk1_df)`** bölge çiftinden **`r anlamli1`** tanesinde fark anlamlı, **`r anlamsiz1`** tanesinde anlamlı değildir.
+* **SNK Gruplaması:** **`r paste(rownames(snk1$groups), " (", snk1$groups$groups, ")", sep = "", collapse = ", ")`**. *(Not: Grup büyüklükleri eşit olmadığından SNK testi harmonik ortalama kullanır; bu durumda I. Tip hata düzeyi kesin olarak garanti edilmediğinden esas karar Tukey-Kramer üzerinden yorumlanmıştır.)*
 :::
 
-## 1.9. Bulgular ve Yorum {.smaller}
+## 1.9. Bulgular ve Yorum (1. Analiz)
 
-* **Varsayım Değerlendirmesi:** Karekök dönüşümü (`sqrt`) sonrasında 6 bölgenin tamamında grup içi normallik (`min p = `r sprintf("%.4f", min(norm1$p_degeri))``), artık normalliği (`AD p = `r sprintf("%.4f", ad1$p.value)``, `SW p = `r sprintf("%.4f", sw1$p.value)``) ve varyans homojenliği (`Levene mean p = `r sprintf("%.4f", lev1_mean[["Pr(>F)"]][1])``, `Bartlett p = `r sprintf("%.4f", bart1$p.value)``) %5 düzeyinde sağlanmıştır.
-* **Genel Test Kararı:** `r nrow(veri1)` ülke üzerinden yürütülen klasik tek yönlü ANOVA sonucunda $F = `r round(F1, 2)` > `r round(F1_tab, 2)`$ ve $p = `r p_yaz(p1)` < 0.05$ olduğundan $H_0$ reddedilmiş; bölge etkisi toplam varyansın %`r round(eta2_1 * 100, 1)`'ini açıklamıştır ($\eta^2 = `r round(eta2_1, 4)`$).
-* **İkili Karşılaştırma Yorumu:** Tukey-Kramer testindeki **15** bölge çiftinden **`r sum(tk1_df$Karar == "Fark anlamlı")`** tanesinde fark anlamlı, **`r sum(tk1_df$Karar == "Fark anlamlı değil")`** tanesinde ise anlamlı değildir. En yüksek ortalama **`r ozet1$WHO_Bolge[which.max(ozet1$Ort_Sqrt)]`** (`r max(ozet1$Ort_Ham)` ölüm/100 bin), en düşük ortalama **`r ozet1$WHO_Bolge[which.min(ozet1$Ort_Sqrt)]`** (`r min(ozet1$Ort_Ham)` ölüm/100 bin) bölgesinde gözlenmiştir.
-* **SNK Özeti *(aynı harfi paylaşmayan gruplar birbirinden anlamlı farklıdır)*:** `r paste(rownames(snk1$groups), " (", snk1$groups$groups, ")", sep = "", collapse = ", ")`.
+::: {.yorum-kutu}
+* **Örneklem ve Varsayımlar:** `r nrow(veri1)` ülke (en küçük grup `n = `r min(ozet1$N)``) üzerinde karekök dönüşümüyle grup içi normallik (`min p = `r p_yaz(min_p1)``), artık normalliği (`AD p `r p_esit(p_ad1)``, `SW p `r p_esit(p_sw1)``) ve varyans homojenliği (`Levene mean p `r p_esit(p_lev1_mean)``, `Bartlett p `r p_esit(p_bart1)``) %5 düzeyinde değerlendirilmiştir.
+* **Karar ve Etki Büyüklüğü:** $F = `r round(F1, 2)`$, $F_{\text{tablo}} = `r round(F1_tab, 2)`$, $p `r p_esit(p1)`$ ve $\eta^2 = `r round(eta2_1, 4)`$.
+* **Bölgesel Ayrışma:** En yüksek ortalama **`r ozet1$WHO_Bolge[yuksek1]`** (**`r ozet1$Ort_Ham[yuksek1]`** ölüm/100 bin), en düşük ortalama ise **`r ozet1$WHO_Bolge[dusuk1]`** (**`r ozet1$Ort_Ham[dusuk1]`** ölüm/100 bin) bölgesindedir. **`r anlamli1`/`r nrow(tk1_df)`** bölge çiftinde fark anlamlıdır.
+:::
+
+---
 
 # 2. Tekrarlı Ölçümlü ANOVA
 
-## 2.1. Amaç, Model ve Hipotezler {.smaller}
+## 2.1. Amaç, Model, Varsayımlar ve Hipotezler
 
-**Amaç:** Aynı ülkelerin cari sağlık harcamalarının GSYİH içindeki payının (*logaritmik dönüşümlü*: $y = \log(\text{health\_spend\_pct\_gdp})$) eşit 5'er yıllık aralıklarla ölçülen **2005, 2010, 2015 ve 2020** yılları arasında değişip değişmediğini incelemek.
+**Amaç:** Aynı ülkelerin cari sağlık harcamalarının GSYİH içindeki payının (`health_spend_pct_gdp`, WHO kodu: `GHED_CHEGDP_SHA2011`) eşit 5’er yıllık aralıklarla ölçülen **2005, 2010, 2015 ve 2020** yılları arasında değişip değişmediğini incelemek.
 
-**Model Denklemi:**
+**Tek Yönlü Tekrarlı Ölçümlü ANOVA Model Denklemi:**
 $$Y_{ij} = \mu + \tau_j + \beta_i + \varepsilon_{ij}, \qquad i = 1,\dots,n; \quad j = 1,\dots,4$$
 
-* $Y_{ij}$: $i$. ülkenin $j$. yıldaki logaritmik sağlık harcaması &nbsp;|&nbsp; $\mu$: Genel ortalama (sabit etki)
+* $Y_{ij}$: $i$. ülkenin $j$. yıldaki logaritmik sağlık harcaması payı &nbsp;|&nbsp; $\mu$: Genel ortalama (sabit etki)
 * $\tau_j$: $j$. deneme (yıl) etkisi &nbsp;|&nbsp; $\beta_i$: $i$. denek (ülke) etkisi &nbsp;|&nbsp; $\varepsilon_{ij} \sim N(0, \sigma_\varepsilon^2)$: Hata terimi
+
+**Varsayımlar:** (1) Hatalar normal dağılıma sahip olmalıdır, (2) Küresellik (*sphericity*) sağlanmalıdır, (3) Gözlemler aralıklı/oransal ölçekte elde edilmiş olmalıdır.
 
 **Hipotezler ($\alpha = 0.05$):**
 
 * $H_0: \sum_{j=1}^{4} \tau_j = 0$ *(Zaman noktaları arasında fark yoktur.)*
 * $H_S: \sum_{j=1}^{4} \tau_j \neq 0$ *(En az bir zaman noktası diğerlerinden farklıdır.)*
 
-## 2.2. Veri Hazırlığı ve Tanımlayıcı İstatistikler {.smaller}
+## 2.2. Dengeli Panel Veri Hazırlığı ve Dönüşüm Kontrolü
 
 ```{r}
-#| label: a2-veri-tanim
+#| label: a2-veri
 
 yillar <- c(2005, 2010, 2015, 2020)
 ham_veri2 <- ham_veri[ham_veri$year %in% yillar &
@@ -443,68 +592,108 @@ ham_veri2 <- ham_veri[ham_veri$year %in% yillar &
                       !is.na(ham_veri$health_spend_pct_gdp) &
                       ham_veri$health_spend_pct_gdp > 0, ]
 
-# Tum 4 yilda eksiksiz verisi bulunan dengeli panel ulkeleri
-ulke_say <- table(ham_veri2$country_code)
-tam_ulkeler <- names(ulke_say[ulke_say == 4])
+# Tum 4 yilda tam olarak 1 gozlemi bulunan dengeli panel ulkelerinin secimi
+yil_mat <- table(ham_veri2$country_code, ham_veri2$year)
+tam_ulkeler <- rownames(yil_mat)[rowSums(yil_mat == 1) == length(yillar)]
 
 veri2 <- ham_veri2[ham_veri2$country_code %in% tam_ulkeler,
                    c("country_code", "country_name", "year", "health_spend_pct_gdp")]
 veri2$country_code <- factor(veri2$country_code)
 veri2$year_f <- factor(veri2$year, levels = yillar)
 veri2$y <- log(veri2$health_spend_pct_gdp)
+
+# Eslesmeli t-testlerinin dogru ulkeleri eslestirmesi icin (year_f, country_code) siralamasi
 veri2 <- veri2[order(veri2$year_f, veri2$country_code), ]
+stopifnot(all(table(veri2$country_code, veri2$year_f) == 1))
+
+cat("Dengeli panel ulke sayisi (n):", nlevels(veri2$country_code),
+    "| Toplam satir:", nrow(veri2), "\n")
+
+# Ham ve log donusumlu olcekte yil ici normallik karsilastirmasi
+norm2_ham <- normallik_tablo(veri2$health_spend_pct_gdp, veri2$year_f)
+norm2_log <- normallik_tablo(veri2$y, veri2$year_f)
+
+donusum_tab2 <- data.frame(
+  Olcek = c("Ham (health_spend_pct_gdp, %)", "Logaritmik (log)"),
+  Normal_Yil = c(paste0(sum(norm2_ham$p_num > 0.05), " / 4"),
+                 paste0(sum(norm2_log$p_num > 0.05), " / 4")),
+  En_Kucuk_Norm_p = p_yaz(c(min(norm2_ham$p_num), min(norm2_log$p_num)))
+)
+kable(donusum_tab2, row.names = FALSE,
+      caption = "Ham ve Logaritmik Ölçeğin Yıl İçi Normallik Karşılaştırması")
+```
+
+## 2.3. Tanımlayıcı İstatistikler (Özet Tablo)
+
+```{r}
+#| label: a2-tanimlayici
 
 t2_ham <- aggregate(health_spend_pct_gdp ~ year_f, data = veri2,
                     function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
 t2_log <- aggregate(y ~ year_f, data = veri2,
-                    function(x) c(mean = mean(x), sd = sd(x)))
+                    function(x) c(mean = mean(x), sd = sd(x),
+                                  min = min(x), med = median(x), max = max(x)))
+
+t2_ham
+t2_log
 
 ozet2 <- data.frame(
-  Yil = t2_ham$year_f,
-  n = as.integer(t2_ham$health_spend_pct_gdp[, "n"]),
+  Yil = as.character(t2_ham$year_f),
+  N = as.integer(t2_ham$health_spend_pct_gdp[, "n"]),
   Ort_Yuzde = round(t2_ham$health_spend_pct_gdp[, "mean"], 2),
   SS_Yuzde = round(t2_ham$health_spend_pct_gdp[, "sd"], 2),
   Ort_Log = round(t2_log$y[, "mean"], 3),
-  SS_Log = round(t2_log$y[, "sd"], 3)
+  SS_Log = round(t2_log$y[, "sd"], 3),
+  Medyan_Log = round(t2_log$y[, "med"], 3),
+  stringsAsFactors = FALSE
 )
-kable(ozet2, caption = paste0("Yıllara Göre Tanımlayıcı İstatistikler (Dengeli Panel: ", nlevels(veri2$country_code), " ülke × 4 yıl)"))
+kable(ozet2, row.names = FALSE,
+      caption = paste0("Yıllara Göre Tanımlayıcı İstatistikler (n = ", nlevels(veri2$country_code), " ülke × 4 yıl)"))
 ```
 
-## 2.3. Kutu ve Ortalama Grafikleri
+## 2.4. Kutu ve Ortalama Grafikleri
 
 ```{r}
 #| label: a2-grafik
+#| fig-height: 4.3
 
 par(mfrow = c(1, 2))
-boxplot(y ~ year_f, data = veri2, xlab = "Yıl",
-        ylab = "log(Sağlık Harcaması % GSYİH)", col = "lightgray",
-        main = "Yıllara Göre Kutu Grafiği")
-plotmeans(veri2$y ~ veri2$year_f, xlab = "Yıl", ylab = "Means",
-          type = "b", main = "Yıllara Göre Ortalama Grafiği")
-abline(h = c(mean(veri2$y)), col = "blue", lty = 2)
+boxplot(health_spend_pct_gdp ~ year_f, data = veri2,
+        xlab = "Yıl", ylab = "Sağlık Harcaması (% GSYİH)",
+        col = "lightgray", main = "Kutu Grafiği (Ham Ölçek)")
+boxplot(y ~ year_f, data = veri2,
+        xlab = "Yıl", ylab = "log(Sağlık Harcaması % GSYİH)",
+        col = "lightblue", main = "Kutu Grafiği (Logaritmik Ölçek)")
 par(mfrow = c(1, 1))
+
+plotmeans(veri2$y ~ veri2$year_f,
+          xlab = "Yıl", ylab = "Means (log)",
+          connect = TRUE, pch = 16, n.label = TRUE,
+          main = "Yıllara Göre Ortalama ve %95 Güven Aralıkları")
+abline(h = mean(veri2$y), col = "blue", lty = 2)
 ```
 
-Ortalama grafiğinde sağlık harcamalarının GSYİH içindeki payının 2005'ten 2020'ye doğru belirgin bir artış eğilimi gösterdiği ve 2020'de (pandemi yılı) en yüksek düzeye ulaştığı görülmektedir.
+## 2.5. Normallik, Küresellik Testi ve Tekrarlı Ölçümlü ANOVA
 
-## 2.4. Varsayım Kontrolleri ve Küresellik Testi {.smaller}
-
-**Varsayımlar:** (1) Hatalar normal dağılmalıdır, (2) Küresellik (*sphericity*) sağlanmalıdır, (3) Gözlemler aralıklı/oransal ölçekte olmalıdır.
-
-::: {.columns}
-::: {.column width="54%"}
 ```{r}
-#| label: a2-normallik
+#| label: a2-anova
+#| fig-height: 5.0
 
 norm2 <- normallik_tablo(veri2$y, veri2$year_f)
-kable(norm2, caption = "Yıl Bazında Normallik (n >= 50 → Lilliefors)")
-```
-:::
-::: {.column width="46%"}
-```{r}
-#| label: a2-mauchly
+kable(norm2[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Yıl Bazında Normallik Testleri (nj >= 50 → Lilliefors KS)")
 
-# Kuresellik Varsayiminin Incelenmesi + Tekrarli Olcumlu ANOVA
+par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
+for (yr in levels(veri2$year_f)) {
+  xy <- veri2$y[veri2$year_f == yr]
+  qqnorm(xy, main = paste("Normal Q-Q:", yr),
+         xlab = " ", ylab = "Gözlem Kantilleri")
+  qqline(xy, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+# Tekrarli olcumlu ANOVA ve Mauchly kuresellik testi
 model2_ez <- ezANOVA(
   data = veri2,
   dv = y,
@@ -513,44 +702,47 @@ model2_ez <- ezANOVA(
   detailed = TRUE,
   return_aov = TRUE
 )
-m2_satir <- model2_ez$`Mauchly's Test for Sphericity`[1, ]
-model2_ez$`Mauchly's Test for Sphericity`
-```
-:::
-:::
-
-::: {.yorum-kutu}
-Dört ölçüm yılının tamamında Lilliefors testi $p > 0.05$ (`r sprintf("%.3f", min(norm2$p_degeri))` – `r sprintf("%.3f", max(norm2$p_degeri))`) olup normallik sağlanmaktadır. Ancak Mauchly küresellik testinde $W = `r sprintf("%.4f", m2_satir$W)`$, $p = `r p_yaz(m2_satir$p)` < 0.05$ olduğundan **küresellik varsayımı reddedilir**. Ders kuralına göre $\varepsilon$ değerine bakılır: $\varepsilon > 0.75$ ise *Huynh-Feldt*, $\varepsilon < 0.75$ ise *Greenhouse-Geisser* düzeltmesi kullanılır.
-:::
-
-## 2.5. Tekrarlı Ölçümlü ANOVA ve Düzeltilmiş Sonuçlar {.smaller}
-
-```{r}
-#| label: a2-anova
-
 model2_ez$ANOVA
-model2_ez$`Sphericity Corrections`
+model2_ez[["Mauchly's Test for Sphericity"]]
+model2_ez[["Sphericity Corrections"]]
 
-a2_satir <- model2_ez$ANOVA[model2_ez$ANOVA$Effect == "year_f", ]
-sc2_satir <- model2_ez$`Sphericity Corrections`[1, ]
-gg_eps <- sc2_satir$GGe
-df2_gg1 <- gg_eps * a2_satir$DFn
-df2_gg2 <- gg_eps * a2_satir$DFd
-F2_gg_tab <- qf(0.95, df2_gg1, df2_gg2)
-p2_gg <- sc2_satir[["p[GG]"]]
-c(sd_zaman_GG = round(df2_gg1, 2), sd_hata_GG = round(df2_gg2, 2), F_tablo_GG = round(F2_gg_tab, 2))
+m2_satir  <- model2_ez[["Mauchly's Test for Sphericity"]][1, ]
+a2_satir  <- model2_ez$ANOVA[model2_ez$ANOVA$Effect == "year_f", ]
+sc2_satir <- model2_ez[["Sphericity Corrections"]][1, ]
+
+# Ders kurali: Mauchly p < 0.05 ise eps < 0.75 -> GG, eps >= 0.75 -> HF
+if (m2_satir$p < 0.05 && sc2_satir$GGe < 0.75) {
+  duzeltme_adi <- "Greenhouse-Geisser"
+  eps_sec <- sc2_satir$GGe
+  p2_sec  <- sc2_satir[["p[GG]"]]
+} else if (m2_satir$p < 0.05) {
+  duzeltme_adi <- "Huynh-Feldt"
+  eps_sec <- sc2_satir$HFe
+  p2_sec  <- sc2_satir[["p[HF]"]]
+} else {
+  duzeltme_adi <- "Düzeltmesiz (Küresellik sağlandı)"
+  eps_sec <- 1
+  p2_sec  <- a2_satir$p
+}
+
+df2_sec1 <- eps_sec * a2_satir$DFn
+df2_sec2 <- eps_sec * a2_satir$DFd
+F2_tab   <- qf(0.95, df2_sec1, df2_sec2)
+c(secilen = duzeltme_adi,
+  eps = round(eps_sec, 4),
+  sd_zaman = round(df2_sec1, 2),
+  sd_hata = round(df2_sec2, 2),
+  F_tablo = round(F2_tab, 2))
 ```
 
 ::: {.yorum-kutu}
-$\varepsilon_{GG} = `r sprintf("%.4f", gg_eps)` < 0.75$ olduğundan **Greenhouse-Geisser** düzeltmesi uygulanmıştır ($sd_{\text{zaman}} = \varepsilon(k-1) = `r round(df2_gg1, 2)`$, $sd_{\text{hata}} = \varepsilon(n-1)(k-1) = `r round(df2_gg2, 2)`$). $p[GG] = `r p_yaz(p2_gg)` < \alpha = 0.05$ ve $F = `r round(a2_satir$F, 2)` > F_{\text{tablo}} = `r round(F2_gg_tab, 2)`$ olduğu için $H_0$ reddedilir. **%5 anlamlılık düzeyinde** ülkelerin sağlık harcaması payı ortalamalarının yıllar arasında anlamlı farklılık gösterdiği söylenebilir ($ges = `r round(a2_satir$ges, 4)`$).
+Dört ölçüm yılının tamamında Lilliefors normallik testi sonuçları `p_min = `r p_yaz(min(norm2$p_num))`` – `p_max = `r p_yaz(max(norm2$p_num))`` aralığındadır (`r ifelse(all(norm2$p_num > 0.05), "normallik sağlanmaktadır", "en az bir yılda sapma vardır")`). Mauchly küresellik testinde $W = `r sprintf("%.4f", m2_satir$W)`$, $p `r p_esit(m2_satir$p)`$ olduğundan **`r ifelse(m2_satir$p < 0.05, "küresellik varsayımı reddedilmiş", "küresellik varsayımı sağlanmış")`** ve **`r duzeltme_adi`** yaklaşımı esas alınmıştır ($sd_{\text{zaman}} = \varepsilon(k-1) = `r round(df2_sec1, 2)`$, $sd_{\text{hata}} = \varepsilon(n-1)(k-1) = `r round(df2_sec2, 2)`$). $F = `r round(a2_satir$F, 2)`$, $F_{\text{tablo}} = `r round(F2_tab, 2)`$ ve $p `r p_esit(p2_sec)`$ olduğundan **`r ifelse(p2_sec < 0.05, "H0 reddedilir; %5 anlamlılık düzeyinde ülkelerin sağlık harcaması payı ortalamalarının yıllar arasında anlamlı farklılık gösterdiği söylenebilir", "H0 reddedilemez")`**.
 :::
 
-## 2.6. Artık Analizi ve Q-Q Grafiği {.smaller}
+## 2.6. Artık Analizi ve Aykırı Değer Duyarlılık Kontrolü (`|z| > 3`)
 
-::: {.columns}
-::: {.column width="42%"}
 ```{r}
-#| label: a2-artik-test
+#| label: a2-artik-duyarlilik
 
 model2_lm <- aov(y ~ country_code + year_f, data = veri2)
 artik2 <- residuals(model2_lm)
@@ -558,64 +750,64 @@ ad2 <- ad.test(artik2)
 sw2 <- shapiro.test(artik2)
 ad2
 sw2
-c(carpiklik = round(carpiklik(artik2), 3),
-  basiklik = round(basiklik(artik2), 3))
-```
-:::
-::: {.column width="58%"}
-```{r}
-#| label: a2-artik-grafik
-#| echo: false
-#| fig-height: 4.0
-#| fig-width: 6.4
+
+carp2 <- round(carpiklik(artik2), 3)
+bas2  <- round(basiklik(artik2), 3)
+c(carpiklik = carp2, basiklik = bas2)
 
 par(mfrow = c(1, 2))
-hist(artik2, main = "Artıkların Histogramı", xlab = "Artıklar", col = "lightgray")
-qqnorm(artik2, main = "Normal Q-Q Grafiği")
+hist(artik2, main = "Artıkların Histogramı (2. Analiz)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik2, main = "Artıkların Normal Q-Q Grafiği (2. Analiz)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
 qqline(artik2, col = "red")
 par(mfrow = c(1, 1))
-```
-:::
-:::
 
-::: {.yorum-kutu}
-Artık dağılımının çarpıklığı düşük (`r round(carpiklik(artik2), 3)`), ancak basıklığı yüksektir (`r round(basiklik(artik2), 3)` — kalın kuyruk). Büyük örneklemde ($N = `r nrow(veri2)`$) uç gözlemler nedeniyle artık normallik testleri anlamlı çıkmıştır; bu nedenle bir sonraki slaytta aykırı değer duyarlılık kontrolü uygulanmıştır.
-:::
-
-## 2.7. Aykırı Değer Duyarlılık Analizi (`|z| > 3`) {.smaller}
-
-```{r}
-#| label: a2-duyarlilik
-
+# |z| > 3 artik ureten ulkelerin dengeli paneli korumak icin 4 yildan birlikte cikarilmasi
 z_artik2 <- as.numeric(scale(artik2))
 aykiri_satir <- which(abs(z_artik2) > 3)
 aykiri_ulkeler <- unique(as.character(veri2$country_code[aykiri_satir]))
 
-# Aykiri gozlem iceren ulkelerin tamami (dengeli paneli korumak icin 4 yildan birlikte cikarilir)
-p2_duy_gg <- NA; n2_temiz <- nlevels(veri2$country_code)
+n2_temiz <- nlevels(veri2$country_code)
+F2_duy <- NA_real_
+p2_duy_sec <- NA_real_
+duzeltme_duy <- NA_character_
+
 if (length(aykiri_ulkeler) > 0) {
-  aykiri_adlar <- unique(veri2$country_name[veri2$country_code %in% aykiri_ulkeler])
+  kable(veri2[aykiri_satir, c("country_code", "country_name", "year", "health_spend_pct_gdp")],
+        row.names = FALSE,
+        caption = paste0("|z| > 3 Artık Üreten Gözlemler (", length(aykiri_ulkeler), " farklı ülke)"))
+
   veri2_temiz <- veri2[!(veri2$country_code %in% aykiri_ulkeler), ]
   veri2_temiz$country_code <- factor(veri2_temiz$country_code)
   veri2_temiz <- veri2_temiz[order(veri2_temiz$year_f, veri2_temiz$country_code), ]
   n2_temiz <- nlevels(veri2_temiz$country_code)
 
-  model2_duyarli <- ezANOVA(data = veri2_temiz, dv = y, wid = country_code,
-                            within = year_f, detailed = TRUE)
-  p2_duy_gg <- model2_duyarli$`Sphericity Corrections`[1, "p[GG]"]
-  print(paste("Çıkarılan ülke sayısı:", length(aykiri_ulkeler)))
-  print(paste(aykiri_ulkeler, collapse = ", "))
-  model2_duyarli$`Sphericity Corrections`
+  model2_duyarli <- ezANOVA(
+    data = veri2_temiz, dv = y, wid = country_code, within = year_f, detailed = TRUE
+  )
+  m2_duy <- model2_duyarli[["Mauchly's Test for Sphericity"]][1, ]
+  a2_duy <- model2_duyarli$ANOVA[model2_duyarli$ANOVA$Effect == "year_f", ]
+  sc2_duy <- model2_duyarli[["Sphericity Corrections"]][1, ]
+  F2_duy <- a2_duy$F
+
+  if (m2_duy$p < 0.05 && sc2_duy$GGe < 0.75) {
+    duzeltme_duy <- "Greenhouse-Geisser"
+    p2_duy_sec <- sc2_duy[["p[GG]"]]
+  } else if (m2_duy$p < 0.05) {
+    duzeltme_duy <- "Huynh-Feldt"
+    p2_duy_sec <- sc2_duy[["p[HF]"]]
+  } else {
+    duzeltme_duy <- "Düzeltmesiz"
+    p2_duy_sec <- a2_duy$p
+  }
+
+  model2_duyarli$ANOVA
+  model2_duyarli[["Sphericity Corrections"]]
 }
 ```
 
-::: {.yorum-kutu}
-Kriz/şok etkisiyle $\vert{}z\vert{} > 3$ artık üreten **`r length(aykiri_ulkeler)`** ülke çıkarıldığında (`n = `r n2_temiz``) Greenhouse-Geisser düzeltmeli anlamlılık $p[GG] = `r p_yaz(p2_duy_gg)`$ olarak **`r ifelse(!is.na(p2_duy_gg) && p2_duy_gg < 0.05, "anlamlı kalmaya devam etmektedir", "değişmektedir")`**. Bu durum ana kararın uç ülkelerden kaynaklanmadığını göstermektedir.
-:::
-
-## 2.8. Çoklu Karşılaştırma: Bonferroni Düzeltmeli Testler {.smaller}
-
-Hangi yıllar arasında fark olduğunu görmek için **Bonferroni** düzeltmeli eşleştirilmiş t-testleri uygulanmıştır:
+## 2.7. İkili Karşılaştırmalar (Bonferroni Düzeltmeli)
 
 ```{r}
 #| label: a2-pairwise
@@ -623,46 +815,67 @@ Hangi yıllar arasında fark olduğunu görmek için **Bonferroni** düzeltmeli 
 pt2 <- pairwise.t.test(veri2$y, veri2$year_f, paired = TRUE, p.adjust.method = "bonferroni")
 pt2
 
+# Sunuma aktarmaya hazir duzenli ciftler tablosu
 pt2_mat <- pt2$p.value
-anlamli_cift2 <- sum(pt2_mat < 0.05, na.rm = TRUE)
-toplam_cift2 <- sum(!is.na(pt2_mat))
-anlamsiz_idx2 <- which(pt2_mat >= 0.05, arr.ind = TRUE)
-anlamsiz_metin2 <- if (nrow(anlamsiz_idx2) > 0) {
-  paste(rownames(pt2_mat)[anlamsiz_idx2[, 1]], "-", colnames(pt2_mat)[anlamsiz_idx2[, 2]], collapse = ", ")
-} else {
-  "Yok (tüm yıl çiftleri anlamlı farklıdır)"
+cift_list2 <- list()
+idx_k <- 1
+for (r in seq_len(nrow(pt2_mat))) {
+  for (c_i in seq_len(ncol(pt2_mat))) {
+    pv <- pt2_mat[r, c_i]
+    if (!is.na(pv)) {
+      cift_list2[[idx_k]] <- data.frame(
+        Yil_Cifti = paste(colnames(pt2_mat)[c_i], "-", rownames(pt2_mat)[r]),
+        p_Bonferroni = p_yaz(pv),
+        Karar = ifelse(pv < 0.05, "Fark anlamlı", "Fark anlamlı değil"),
+        stringsAsFactors = FALSE
+      )
+      idx_k <- idx_k + 1
+    }
+  }
 }
+pt2_df <- do.call(rbind, cift_list2)
+kable(pt2_df, row.names = FALSE,
+      caption = "Bonferroni Düzeltmeli Eşleştirilmiş t-Testi Karşılaştırmaları (α = 0.05)")
+
+anlamli_cift2  <- sum(pt2_df$Karar == "Fark anlamlı")
+toplam_cift2   <- nrow(pt2_df)
+anlamsiz_cift2 <- pt2_df$Yil_Cifti[pt2_df$Karar == "Fark anlamlı değil"]
+anlamsiz_metin2 <- if (length(anlamsiz_cift2) > 0) paste(anlamsiz_cift2, collapse = ", ") else "Yok (tüm çiftler anlamlı farklıdır)"
 ```
 
+## 2.8. Bulgular ve Yorum (2. Analiz)
+
 ::: {.yorum-kutu}
-İncelenen **`r toplam_cift2`** yıl çiftinden **`r anlamli_cift2`** tanesinde %5 anlamlılık düzeyinde fark anlamlı bulunmuştur. **Fark anlamlı olmayan çift(ler):** `r anlamsiz_metin2`.
+* **Örneklem ve Eğilim:** 4 yılda eksiksiz verisi bulunan **`r nlevels(veri2$country_code)`** ülke analiz edilmiştir. Ham sağlık harcaması payı ortalaması 2005’te **%`r ozet2$Ort_Yuzde[1]`** iken 2020’de **%`r ozet2$Ort_Yuzde[4]`** düzeyine ulaşmıştır.
+* **Varsayımlar:** Yıl içi Lilliefors normalliği sağlanıp sağlanmadığı yukarıda doğrulanmıştır (`min p = `r p_yaz(min(norm2$p_num))``). Artık dağılımının çarpıklığı **`r carp2`**, basıklığı **`r bas2`** olup kalın kuyruk yapısı büyük örneklemde ($N = `r nrow(veri2)`$) artık normallik testlerini hassaslaştırmaktadır. Küresellik testi sonucuna göre **`r duzeltme_adi`** düzeltmesi esas alınmıştır.
+* **Genel Karar ve Duyarlılık:** $F = `r round(a2_satir$F, 2)`$, $p `r p_esit(p2_sec)`$, $ges = `r round(a2_satir$ges, 4)`$. `r if (length(aykiri_ulkeler) > 0) paste0("|z| > 3 artık üreten ", length(aykiri_ulkeler), " ülke çıkarıldığında (n = ", n2_temiz, ") ", duzeltme_duy, " düzeltmeli F = ", round(F2_duy, 2), ", p ", p_esit(p2_duy_sec), " olarak bulunmuş; ana karar ", ifelse((p2_sec < 0.05) == (p2_duy_sec < 0.05), "değişmemiştir.", "farklılaşmıştır.")) else "|z| > 3 artık üreten ülke bulunmamıştır."`
+* **Bonferroni İkili Karşılaştırmalar:** **`r toplam_cift2`** yıl çiftinden **`r anlamli_cift2`** tanesinde fark anlamlıdır. Anlamlı olmayan çift(ler): **`r anlamsiz_metin2`**.
 :::
 
-## 2.9. Bulgular ve Yorum {.smaller}
-
-* **Varsayımlar ve Düzeltme:** 4 yılın tamamında Lilliefors normalliği sağlanmış (`p = `r sprintf("%.3f", min(norm2$p_degeri))`–`r sprintf("%.3f", max(norm2$p_degeri))``), ancak kalın kuyrukluluk (`basıklık = `r round(basiklik(artik2), 3)``) nedeniyle büyük örneklemdeki artık testleri anlamlı çıkmıştır. Mauchly küresellik testi reddedildiğinden ($W = `r sprintf("%.4f", m2_satir$W)`$, $p = `r p_yaz(m2_satir$p)`$) ve $\varepsilon_{GG} = `r sprintf("%.4f", gg_eps)` < 0.75$ olduğundan **Greenhouse-Geisser** düzeltmesi kullanılmıştır.
-* **Genel Test Kararı:** `r nlevels(veri2$country_code)` ülkenin 2005–2020 dönemi ortalamaları arasında %5 anlamlılık düzeyinde anlamlı farklılık vardır ($F = `r round(a2_satir$F, 2)`$, $p[GG] = `r p_yaz(p2_gg)`$).
-* **Eğilim ve Duyarlılık:** Ham ölçekte ortalama sağlık harcaması payı 2005'te **%`r ozet2$Ort_Yuzde[1]`** iken 2020'de **%`r ozet2$Ort_Yuzde[4]`** düzeyine yükselmiştir. `r length(aykiri_ulkeler)` uç ülke çıkarıldığında da karar değişmemektedir ($p[GG] = `r p_yaz(p2_duy_gg)`$).
-* **İkili Karşılaştırma Özeti:** **`r anlamli_cift2`/`r toplam_cift2`** yıl çifti arasındaki fark anlamlıdır; anlamlı olmayan çift(ler): `r anlamsiz_metin2`.
+---
 
 # 3. Rastgele Blok Deney Düzeni (RCBD)
 
-## 3.1. Amaç, Model ve Hipotezler {.smaller}
+## 3.1. Amaç, Model, Varsayımlar ve Hipotezler
 
-**Amaç:** 2021 yılında yetişkin diyabet tedavi kapsayıcılığı (`diabetes_pct`, % — *WHO: `NCD_DIABETES_TREATMENT_AGESTD`*) düzeylerinde kıtalar (`continent`, 5 blok) kontrol altında tutulduğunda sağlık harcaması bantları (`harcama_3`, 3 deneme) arasında fark olup olmadığını incelemek.
+**Amaç:** 2021 yılında yetişkin diyabet tedavi kapsayıcılığı (`diabetes_pct`, % — *WHO: `NCD_DIABETES_TREATMENT_AGESTD`*) üzerinde kıtalar (`continent`, 5 blok) kontrol altında tutulduğunda sağlık harcaması bantları (`harcama_3`, 3 deneme) arasında fark olup olmadığını incelemek.
 
-**Toplamsal Sabit Etkili Model Denklemi:**
-$$Y_{ij} = \mu + \tau_j + \beta_i + \varepsilon_{ij}, \qquad i = 1,\dots,5 \text{ (blok)}; \quad j = 1,\dots,3 \text{ (deneme)}$$
+**Sabit Etkili Toplamsal RCBD Model Denklemi:**
+$$y_{ij} = \mu + \tau_j + \beta_i + \varepsilon_{ij}, \qquad i = 1,\dots,b \;(b=5 \text{ blok}); \quad j = 1,\dots,k \;(k=3 \text{ deneme})$$
 
-* $Y_{ij}$: $i$. kıta ve $j$. harcama bandındaki ülkelerin ortalama diyabet tedavi kapsayıcılığı (%)
-* $\tau_j$: $j$. deneme (`harcama_3`) etkisi &nbsp;|&nbsp; $\beta_i$: $i$. blok (`continent`) etkisi &nbsp;|&nbsp; $\varepsilon_{ij} \sim N(0, \sigma^2)$
+* $y_{ij}$: $i$. kıta ve $j$. harcama bandındaki ülkelerin ortalama diyabet tedavi kapsayıcılığı (%)
+* $\mu$: Kitle ortalaması &nbsp;|&nbsp; $\tau_j$: $j$. deneme (`harcama_3`) etkisi &nbsp;|&nbsp; $\beta_i$: $i$. blok (`continent`) etkisi &nbsp;|&nbsp; $\varepsilon_{ij} \sim N(0, \sigma_\varepsilon^2)$: Hata terimi
+
+*(Tüm 5 kıta ve 3 harcama bandı hedef evreni doğrudan tanımladığından sabit etkili model kurulmuş olup anlamlı fark durumunda Post-Hoc testleri uygulanır.)*
+
+**Varsayımlar:** (1) Hatalar normal dağılıma sahip olmalıdır, (2) Gruplar arası varyanslar eşit olmalıdır, (3) Gözlemler aralıklı/oransal ölçekte elde edilmiş olmalıdır.
 
 **Hipotezler ($\alpha = 0.05$):**
 
 * **Deneme:** $H_0: \tau_1 = \tau_2 = \tau_3 = 0$ &nbsp;|&nbsp; $H_S:$ En az bir $\tau_j \neq 0$
-* **Blok:** $H_0: \beta_1 = \beta_2 = \dots = \beta_5 = 0$ &nbsp;|&nbsp; $H_S:$ En az bir $\beta_i \neq 0$
+* **Blok:** $H_0: \beta_1 = \beta_2 = \beta_3 = \beta_4 = \beta_5 = 0$ &nbsp;|&nbsp; $H_S:$ En az bir $\beta_i \neq 0$
 
-## 3.2. Ülke Sayıları Çapraz Tablosu ve Hücre Özetleri {.smaller}
+## 3.2. Ülke Sayıları Çapraz Tablosu ve Hücre Özetleri
 
 ```{r}
 #| label: a3-capraz-hucre
@@ -671,13 +884,15 @@ veri3_ham <- veri_2021[!is.na(veri_2021$harcama_3) & !is.na(veri_2021$diabetes_p
                        c("country_code", "country_name", "continent", "harcama_3", "diabetes_pct")]
 veri3_ham$continent <- factor(veri3_ham$continent)
 
-# Hocanin geri bildirimi geregi: kita x saglik harcamasi ulke sayilari (n_ij)
-capraz3 <- addmargins(table(veri3_ham$continent, veri3_ham$harcama_3))
-kable(capraz3, caption = "Kıta × Sağlık Harcaması Ülke Sayıları Çapraz Tablosu (0 Boş Hücre)")
+# Kita x harcama bandi ulke sayilari (n_ij)
+tab3_nij <- table(veri3_ham$continent, veri3_ham$harcama_3)
+bos_hucre3 <- sum(tab3_nij == 0)
+kable(as.data.frame.matrix(addmargins(tab3_nij)),
+      caption = paste0("Kıta × Sağlık Harcaması Ülke Sayıları Çapraz Tablosu (Boş hücre: ", bos_hucre3, ")"))
 
 hucre3 <- aggregate(diabetes_pct ~ continent + harcama_3, data = veri3_ham,
                     function(x) c(n = length(x), mean = mean(x), sd = sd(x),
-                                  se = sd(x) / sqrt(length(x))))
+                                  se = ifelse(length(x) > 1, sd(x) / sqrt(length(x)), NA_real_)))
 veri3 <- data.frame(
   continent = hucre3$continent,
   harcama_3 = hucre3$harcama_3,
@@ -686,83 +901,88 @@ veri3 <- data.frame(
   sd_hucre = as.numeric(hucre3$diabetes_pct[, "sd"]),
   se_hucre = as.numeric(hucre3$diabetes_pct[, "se"])
 )
+kable(veri3, digits = 2, row.names = FALSE,
+      caption = "15 Hücre Özeti (Ülke Sayısı n_ij, Ortalama %, SS ve Standart Hata)")
+
+b3 <- nlevels(veri3$continent)
+k3 <- nlevels(veri3$harcama_3)
+sd3_hata <- (b3 - 1) * (k3 - 1) - bos_hucre3
+cat("Blok (b):", b3, "| Deneme (k):", k3, "| Hata sd (b-1)(k-1) - kayıp:", sd3_hata, "\n")
 ```
 
-Kayıp gözlem yoktur; ders kuralına göre $sd_{\text{Hata}} = (b-1)(k-1) - 0 = (5-1)(3-1) = 8 \ge 3$ koşulu sağlanmaktadır. **Sınırlılık notu:** Hücre başına düşen ülke sayısı **`r min(veri3$n)`** ile **`r max(veri3$n)`** arasında değişmektedir; bu durum Bölüm 3.8'de ağırlıklı duyarlılık modeliyle ayrıca kontrol edilmiştir.
+::: {.not-kutu}
+Hücrelerde kayıp gözlem yoktur ve $sd_{\text{Hata}} = (b-1)(k-1) - 0 = `r sd3_hata` \ge 3$ koşulu sağlanmaktadır. Öte yandan **`r nrow(veri3_ham)`** ülkeden türetilen 15 hücre ortalaması **`r min(veri3$n)`** ile **`r max(veri3$n)`** arasında değişen farklı sayıda ülkeye dayanmaktadır. Eşit ağırlıklı klasik RCBD modelinin bu sınırlılığı Bölüm **3.7**’de ülke sayısı ağırlıklı (`weights = n`) duyarlılık analiziyle ayrıca test edilmiştir.
+:::
 
-## 3.3. Tanımlayıcı İstatistikler ve Ortalama Grafikleri {.smaller}
+## 3.3. Tanımlayıcı İstatistikler ve Ortalama Grafikleri
 
-::: {.columns}
-::: {.column width="42%"}
 ```{r}
-#| label: a3-tanim
+#| label: a3-tanim-grafik
 
 t3_den <- aggregate(y ~ harcama_3, data = veri3, function(x) c(mean = mean(x), sd = sd(x)))
 t3_blk <- aggregate(y ~ continent, data = veri3, function(x) c(mean = mean(x), sd = sd(x)))
-ozet3_den <- data.frame(Harcama = t3_den$harcama_3,
-                        Ort = round(t3_den$y[, "mean"], 2), SS = round(t3_den$y[, "sd"], 2))
-ozet3_blk <- data.frame(Kita = t3_blk$continent,
-                        Ort = round(t3_blk$y[, "mean"], 2), SS = round(t3_blk$y[, "sd"], 2))
-kable(ozet3_den, caption = "Deneme Ortalamaları (15 Hücre)")
-kable(ozet3_blk, caption = "Blok (Kıta) Ortalamaları")
-```
-:::
-::: {.column width="58%"}
-```{r}
-#| label: a3-grafik
-#| echo: false
-#| fig-height: 4.1
-#| fig-width: 6.4
+t3_den
+t3_blk
+
+ozet3_den <- data.frame(Harcama = as.character(t3_den$harcama_3),
+                        Ort = round(t3_den$y[, "mean"], 2),
+                        SS = round(t3_den$y[, "sd"], 2),
+                        stringsAsFactors = FALSE)
+ozet3_blk <- data.frame(Kita = as.character(t3_blk$continent),
+                        Ort = round(t3_blk$y[, "mean"], 2),
+                        SS = round(t3_blk$y[, "sd"], 2),
+                        stringsAsFactors = FALSE)
+kable(ozet3_den, row.names = FALSE, caption = "Deneme (Sağlık Harcaması) Ortalamaları – 15 Hücre")
+kable(ozet3_blk, row.names = FALSE, caption = "Blok (Kıta) Ortalamaları – 15 Hücre")
 
 par(mfrow = c(1, 2), oma = c(0, 0, 2, 0))
-plotmeans(veri3$y ~ veri3$harcama_3, xlab = "Sağlık Harcaması", ylab = "Means",
-          type = "b", cex.axis = 0.72)
-abline(h = c(mean(veri3$y)), col = "blue", lty = 2)
-plotmeans(veri3$y ~ veri3$continent, xlab = "Kıta (Blok)", ylab = "Means",
-          type = "b", cex.axis = 0.72)
-abline(h = c(mean(veri3$y)), col = "blue", lty = 2)
-mtext("RCBD Ortalama Grafikleri", side = 3, line = 0.2, outer = TRUE)
+plotmeans(veri3$y ~ veri3$harcama_3, xlab = "Sağlık Harcaması", ylab = "Means (%)",
+          connect = TRUE, pch = 16, n.label = TRUE, cex.axis = 0.78)
+abline(h = mean(veri3$y), col = "blue", lty = 2)
+plotmeans(veri3$y ~ veri3$continent, xlab = "Kıta (Blok)", ylab = "Means (%)",
+          connect = TRUE, pch = 16, n.label = TRUE, cex.axis = 0.78)
+abline(h = mean(veri3$y), col = "blue", lty = 2)
+mtext("RCBD Ortalama Grafikleri (Diyabet Tedavi Kapsayıcılığı, %)", side = 3, line = 0.2, outer = TRUE)
 par(mfrow = c(1, 1))
 ```
-:::
-:::
 
-Sağlık harcaması düzeylerinin ortalamaları birbirine oldukça yakın seyrederken, kıtalar (bloklar) arasında belirgin düzey farkı görülmektedir.
+## 3.4. Varsayım Kontrolleri (Normallik, Q-Q Grafikleri ve Varyans Homojenliği)
 
-## 3.4. Varsayım Kontrolleri {.smaller}
-
-::: {.columns}
-::: {.column width="54%"}
 ```{r}
-#| label: a3-normallik
+#| label: a3-varsayim
+#| fig-height: 3.6
 
 norm3 <- normallik_tablo(veri3$y, veri3$harcama_3)
-kable(norm3, caption = "Deneme Gruplarında Normallik (Shapiro-Wilk)")
-```
-:::
-::: {.column width="46%"}
-```{r}
-#| label: a3-varyans
+kable(norm3[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Deneme Gruplarında Normallik Testleri (nj < 50 → Shapiro-Wilk)")
+
+par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
+for (g in levels(veri3$harcama_3)) {
+  xg <- veri3$y[veri3$harcama_3 == g]
+  qqnorm(xg, main = paste("Q-Q:", g),
+         xlab = "Teorik Kantiller", ylab = "Gözlem Kantilleri")
+  qqline(xg, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
 
 lev3_mean <- leveneTest(y ~ harcama_3, data = veri3, center = mean)
 lev3_med  <- leveneTest(y ~ harcama_3, data = veri3, center = median)
 bart3     <- bartlett.test(y ~ harcama_3, data = veri3)
 
-var3_tab <- data.frame(
-  Test = c("Levene (mean)", "Levene (median)", "Bartlett"),
-  Istatistik = round(c(lev3_mean$`F value`[1], lev3_med$`F value`[1], bart3$statistic), 4),
-  p_degeri = p_yaz(c(lev3_mean$`Pr(>F)`[1], lev3_med$`Pr(>F)`[1], bart3$p.value))
-)
-kable(var3_tab)
+var3_tab <- varyans_ozet(lev3_mean, lev3_med, bart3)
+kable(var3_tab, row.names = FALSE, caption = "Varyansların Homojenliği Testleri Özeti (Ham Ölçek)")
+
+p_lev3_mean <- lev3_mean[["Pr(>F)"]][1]
+p_lev3_med  <- lev3_med[["Pr(>F)"]][1]
+p_bart3     <- bart3$p.value
 ```
-:::
-:::
 
 ::: {.yorum-kutu}
-Tüm deneme gruplarında normallik ($p > 0.05$, `min p = `r sprintf("%.4f", min(norm3$p_degeri))``) ve varyans homojenliği (**Levene mean** $p = `r sprintf("%.4f", lev3_mean[["Pr(>F)"]][1])`$, **Bartlett** $p = `r sprintf("%.4f", bart3$p.value)`$) varsayımları sağlanmaktadır. Ham veri ölçeğinde herhangi bir dönüşüm gerekmemiştir.
+Deneme gruplarının tamamında Shapiro-Wilk normallik testi (`min p = `r p_yaz(min(norm3$p_num))``) ve varyans homojenliği testleri (**Levene mean** $p `r p_esit(p_lev3_mean)`$, **Levene median** $p `r p_esit(p_lev3_med)`$, **Bartlett** $p `r p_esit(p_bart3)`$) `r ifelse(all(norm3$p_num > 0.05) && p_lev3_mean > 0.05 && p_bart3 > 0.05, "sağlandığından ek bir dönüşüm gerekmeden ham yüzde ölçeğinde RCBD uygulanmıştır.", "kontrol edilmelidir.")`
 :::
 
-## 3.5. Klasik RCBD ANOVA Tablosu {.smaller}
+## 3.5. Klasik RCBD ANOVA Tablosu
 
 ```{r}
 #| label: a3-anova
@@ -775,77 +995,68 @@ anova3
 a3_tab <- anova3[[1]]
 F3_den <- a3_tab[1, "F value"]; p3_den <- a3_tab[1, "Pr(>F)"]
 F3_blk <- a3_tab[2, "F value"]; p3_blk <- a3_tab[2, "Pr(>F)"]
-F3_den_tab <- qf(0.95, a3_tab[1, "Df"], a3_tab[3, "Df"])
-F3_blk_tab <- qf(0.95, a3_tab[2, "Df"], a3_tab[3, "Df"])
-c(F_tablo_deneme = round(F3_den_tab, 2), F_tablo_blok = round(F3_blk_tab, 2))
+df3_den <- a3_tab[1, "Df"]; df3_blk <- a3_tab[2, "Df"]; df3_res <- a3_tab[3, "Df"]
+F3_den_tab <- qf(0.95, df3_den, df3_res)
+F3_blk_tab <- qf(0.95, df3_blk, df3_res)
+eta3_den <- a3_tab[1, "Sum Sq"] / sum(a3_tab[, "Sum Sq"])
+eta3_blk <- a3_tab[2, "Sum Sq"] / sum(a3_tab[, "Sum Sq"])
+
+c(F_tablo_deneme = round(F3_den_tab, 2),
+  F_tablo_blok = round(F3_blk_tab, 2),
+  eta2_deneme = round(eta3_den, 4),
+  eta2_blok = round(eta3_blk, 4))
 ```
 
 ::: {.yorum-kutu}
-* **Deneme (`harcama_3`):** $p = `r p_yaz(p3_den)` > 0.05$ ve $F = `r round(F3_den, 2)` < F_{2, 8; 0.05} = `r round(F3_den_tab, 2)`$ olduğundan $H_0$ **reddedilemez**. %5 anlamlılık düzeyinde kıta etkisi kontrol edildiğinde sağlık harcaması bantları arasında diyabet tedavi kapsayıcılığı bakımından anlamlı fark olmadığı söylenebilir.
-* **Blok (`continent`):** $p = `r p_yaz(p3_blk)` < 0.05$ ve $F = `r round(F3_blk, 2)` > F_{4, 8; 0.05} = `r round(F3_blk_tab, 2)`$ olduğundan $H_0$ **reddedilir**. Bloklama etkili olmuştur; kıtalar arasında anlamlı farklılık vardır.
+* **Deneme (`harcama_3`):** $F = `r round(F3_den, 2)`$, $F_{0.05;\,`r df3_den`;\,`r df3_res`} = `r round(F3_den_tab, 2)`$, $p `r p_esit(p3_den)`$ → **`r ifelse(p3_den < 0.05, "$H_0$ reddedilir (deneme etkisi anlamlıdır).", "$H_0$ reddedilemez (kıta etkisi kontrol altında tutulduğunda harcama bantları arasında anlamlı fark yoktur).")`**
+* **Blok (`continent`):** $F = `r round(F3_blk, 2)`$, $F_{0.05;\,`r df3_blk`;\,`r df3_res`} = `r round(F3_blk_tab, 2)`$, $p `r p_esit(p3_blk)`$ → **`r ifelse(p3_blk < 0.05, "$H_0$ reddedilir (blok etkisi önemlidir; kıtalar arasında anlamlı fark vardır).", "$H_0$ reddedilemez (bloklama etkili değildir).")`**
 :::
 
-## 3.6. Artık Normalliği ve Tanı Grafikleri {.smaller}
+## 3.6. Artık Normalliği ve Çoklu Karşılaştırma Testleri
 
-::: {.columns}
-::: {.column width="42%"}
 ```{r}
-#| label: a3-artik-test
+#| label: a3-artik-posthoc
 
 artik3 <- residuals(model3)
 sw3 <- shapiro.test(artik3)
 ad3 <- ad.test(artik3)
 sw3
 ad3
-```
-:::
-::: {.column width="58%"}
-```{r}
-#| label: a3-artik-grafik
-#| echo: false
-#| fig-height: 4.0
-#| fig-width: 6.4
 
 par(mfrow = c(1, 2))
-hist(artik3, main = "Artıkların Histogramı (RCBD)", xlab = "Artıklar", col = "lightgray")
-qqnorm(artik3, main = "Normal Q-Q Grafiği")
+hist(artik3, main = "Artıkların Histogramı (3. Analiz - RCBD)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik3, main = "Normal Q-Q Grafiği (RCBD)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
 qqline(artik3, col = "red")
 par(mfrow = c(1, 1))
+
+# Anlamli cikan deneme veya blok etkisi icin Post-Hoc (Tukey HSD ve SNK)
+if (p3_den < 0.05) {
+  tk3_den <- TukeyHSD(model3, "harcama_3", conf.level = 0.95)
+  kable(tukey_tablo(tk3_den$harcama_3), row.names = FALSE,
+        caption = "Deneme (harcama_3) Tukey HSD Sonuçları")
+  snk3_den <- SNK.test(model3, "harcama_3", alpha = 0.05, group = TRUE, console = FALSE)
+  kable(snk3_den$groups, caption = "Deneme (harcama_3) SNK Homojen Alt Kümeleri")
+}
+
+snk3_blk <- NULL
+if (p3_blk < 0.05) {
+  tk3_blk <- TukeyHSD(model3, "continent", conf.level = 0.95)
+  tk3_blk_df <- tukey_tablo(tk3_blk$continent)
+  kable(tk3_blk_df, row.names = FALSE,
+        caption = "Blok (Kıta) Tukey HSD Sonuçları (α = 0.05)")
+
+  par(mar = c(5, 8.5, 4, 2))
+  plot(tk3_blk, las = 1, cex.axis = 0.78)
+  par(mar = c(5, 4, 4, 2) + 0.1)
+
+  snk3_blk <- SNK.test(model3, "continent", alpha = 0.05, group = TRUE, console = FALSE)
+  kable(snk3_blk$groups, caption = "Blok (Kıta) SNK Homojen Alt Kümeleri")
+}
 ```
-:::
-:::
 
-::: {.yorum-kutu}
-RCBD modelinin 15 artığı için **Shapiro-Wilk** ($p = `r sprintf("%.4f", sw3$p.value)`$) ve **Anderson-Darling** ($p = `r sprintf("%.4f", ad3$p.value)`$) testlerinde $p > 0.05$ olduğundan hata terimlerinin normal dağılım varsayımı sağlanmaktadır.
-:::
-
-## 3.7. Blok Çoklu Karşılaştırmaları (Tukey ve SNK) {.smaller}
-
-Blok (`continent`) etkisi anlamlı çıktığı için kıtalar arası ikili karşılaştırmalar yapılmıştır:
-
-::: {.columns}
-::: {.column width="60%"}
-```{r}
-#| label: a3-tukey
-
-tk3_blk <- TukeyHSD(model3, "continent", conf.level = 0.95)
-tk3_df <- tukey_tablo(tk3_blk$continent)
-kable(tk3_df, caption = "Kıta (Blok) Tukey HSD Sonuçları")
-```
-:::
-::: {.column width="40%"}
-```{r}
-#| label: a3-snk
-
-snk3 <- SNK.test(model3, "continent", alpha = 0.05, group = TRUE, console = FALSE)
-kable(snk3$groups, caption = "Kıta SNK Homojen Alt Kümeleri")
-```
-:::
-:::
-
-## 3.8. Duyarlılık Analizi: Ağırlıklı RCBD (`weights = n`) {.smaller}
-
-Farklı sayıda ülkeden ($n_{ij}$) elde edilen hücre ortalamalarının eşit ağırlıklı girilmesinin sonucu etkileyip etkilemediğini kontrol etmek için ülke sayısı ağırlıklı model kurulmuştur:
+## 3.7. Duyarlılık Analizi: Ülke Sayısı Ağırlıklı RCBD (`weights = n`)
 
 ```{r}
 #| label: a3-agirlikli
@@ -856,141 +1067,212 @@ a3_agir <- Anova(model3_agir, type = 3)
 a3_agir
 options(contrasts = c("contr.treatment", "contr.poly"))
 
+F3_agir_den <- a3_agir["harcama_3", "F value"]
 p3_agir_den <- a3_agir["harcama_3", "Pr(>F)"]
+F3_agir_blk <- a3_agir["continent", "F value"]
 p3_agir_blk <- a3_agir["continent", "Pr(>F)"]
+
+kars3_tab <- data.frame(
+  Kaynak = c("harcama_3 (Deneme)", "continent (Blok)"),
+  Klasik_F = round(c(F3_den, F3_blk), 2),
+  Klasik_p = p_yaz(c(p3_den, p3_blk)),
+  Agirlikli_F = round(c(F3_agir_den, F3_agir_blk), 2),
+  Agirlikli_p = p_yaz(c(p3_agir_den, p3_agir_blk)),
+  Tutarlilik = ifelse((c(p3_den, p3_blk) < 0.05) == (c(p3_agir_den, p3_agir_blk) < 0.05),
+                      "Aynı karar", "Karar değişti"),
+  stringsAsFactors = FALSE
+)
+kable(kars3_tab, row.names = FALSE,
+      caption = "Klasik (Eşit Ağırlıklı) ve Ağırlıklı (weights = n) RCBD Karşılaştırması")
 ```
 
+## 3.8. Bulgular, Sınırlılıklar ve Yorum (3. Analiz)
+
 ::: {.yorum-kutu}
-* **Eşit ağırlıklı klasik RCBD:** `harcama_3` $p = `r p_yaz(p3_den)`$, `continent` $p = `r p_yaz(p3_blk)`$.
-* **Ülke sayısı ağırlıklı RCBD (`weights = n`):** `harcama_3` $p = `r p_yaz(p3_agir_den)`$, `continent` $p = `r p_yaz(p3_agir_blk)`$.
-* Sonuç: Her iki model karşılaştırıldığında sağlık harcaması kararının **`r ifelse((p3_den < 0.05) == (p3_agir_den < 0.05), "aynı kaldığı", "değiştiği (ağırlıklandırmaya duyarlı olduğu)")`** ve kıta (blok) etkisinin **`r ifelse(p3_agir_blk < 0.05, "her iki yaklaşımda da anlamlı olduğu", "ağırlıklı modelde farklılaştığı")`** görülmektedir.
+* **Varsayımlar:** Deneme içi normallik (`min SW p = `r p_yaz(min(norm3$p_num))``), artık normalliği (`SW p `r p_esit(sw3$p.value)``, `AD p `r p_esit(ad3$p.value)``) ve varyans homojenliği (`Levene mean p `r p_esit(p_lev3_mean)``, `Bartlett p `r p_esit(p_bart3)``) sağlanmıştır.
+* **Klasik Eşit Ağırlıklı Karar:** `harcama_3` için $F = `r round(F3_den, 2)`$, $p `r p_esit(p3_den)`$ ($\eta^2 = `r round(eta3_den, 4)`$); `continent` için $F = `r round(F3_blk, 2)`$, $p `r p_esit(p3_blk)`$ ($\eta^2 = `r round(eta3_blk, 4)`$). En yüksek ortalama **`r ozet3_blk$Kita[which.max(ozet3_blk$Ort)]`** (%`r max(ozet3_blk$Ort)`), en düşük ortalama ise **`r ozet3_blk$Kita[which.min(ozet3_blk$Ort)]`** (%`r min(ozet3_blk$Ort)`) kıtasındadır. `r if (!is.null(snk3_blk)) paste0("Kıta SNK gruplaması: ", paste(rownames(snk3_blk$groups), " (", snk3_blk$groups$groups, ")", sep = "", collapse = ", "), ".") else ""`
+* **Sınırlılık ve Duyarlılık:** **`r nrow(veri3_ham)`** ülkeden türetilen 15 hücre **`r min(veri3$n)`–`r max(veri3$n)`** arası farklı sayıda ülkeye dayanmaktadır. Ağırlıklı RCBD duyarlılık modelinde (`weights = n`) `harcama_3` için $p `r p_esit(p3_agir_den)`$, `continent` için $p `r p_esit(p3_agir_blk)`$ bulunmuş; deneme kararı **`r kars3_tab$Tutarlilik[1]`**, blok kararı **`r kars3_tab$Tutarlilik[2]`** olarak gözlenmiştir.
 :::
 
-## 3.9. Bulgular, Sınırlılıklar ve Yorum {.smaller}
-
-* **Varsayımlar:** Deneme içi normallik (`min SW p = `r sprintf("%.4f", min(norm3$p_degeri))``), artık normalliği (`SW p = `r sprintf("%.4f", sw3$p.value)``) ve varyans homojenliği (`Levene mean p = `r sprintf("%.4f", lev3_mean[["Pr(>F)"]][1])``) sağlanmıştır.
-* **Ana Karar:** Klasik RCBD modelinde deneme (`harcama_3`) etkisi **anlamsız** ($p = `r p_yaz(p3_den)`$), blok (`continent`) etkisi **anlamlı** ($p = `r p_yaz(p3_blk)`$) bulunmuştur. En yüksek diyabet tedavi kapsayıcılığı **`r ozet3_blk$Kita[which.max(ozet3_blk$Ort)]`** (`r max(ozet3_blk$Ort)`%), en düşük ise **`r ozet3_blk$Kita[which.min(ozet3_blk$Ort)]`** (`r min(ozet3_blk$Ort)`%) kıtasındadır.
-* **SNK Kıta Gruplaması:** `r paste(rownames(snk3$groups), " (", snk3$groups$groups, ")", sep = "", collapse = ", ")`.
-* **Sınırlılık Değerlendirmesi:** Toplam **`r nrow(veri3_ham)`** ülkeden türetilen 15 hücre ortalaması **`r min(veri3$n)`–`r max(veri3$n)`** arası farklı sayıda ülkeye dayanmaktadır. Eşit ağırlık varsayımı bir metodolojik sınırlılık olmakla birlikte, ülke sayısı ağırlıklı duyarlılık analizi (`weights = n`: deneme $p = `r p_yaz(p3_agir_den)`$, blok $p = `r p_yaz(p3_agir_blk)`$) sonuçlarla birlikte şeffaf biçimde raporlanmıştır.
+---
 
 # 4. Çok Etkenli Deney Düzeni (2×3 Faktöriyel)
 
-## 4.1. Amaç, Model ve Hipotezler {.smaller}
+## 4.1. Amaç, Model ve Hipotezler
 
-**Amaç:** 2021 yılında 10.000 kişi başına hastane yatağı sayısı (*logaritmik dönüşümlü*: $y = \log(\text{hospital\_beds\_per\_10k})$) üzerinde sağlık harcaması (`harcama_2`: `<%6`, `%6+`) ve 5 yaş altı çocuk ölümlülüğünün (`cocuk_olum_3`: `<15`, `15–30`, `30+`) ana etkilerini ve etkileşimini incelemek.
+**Amaç:** 2021 yılında 10.000 kişi başına hastane yatağı sayısı (`hospital_beds_per_10k`, WHO kodu: `WHS6_102`, logaritmik dönüşümlü: $y = \log(\text{hospital\_beds\_per\_10k})$) üzerinde sağlık harcaması (`harcama_2`: `<%6`, `%6+`) ve 5 yaş altı çocuk ölümlülüğünün (`cocuk_olum_3`: `Dusuk (<15)`, `Orta (15-30)`, `Yuksek (30+)`) ana etkilerini ve etkileşimini incelemek.
 
-**Sabit Etkili 2×3 Faktöriyel Model:**
+**Sabit Etkili 2×3 Faktöriyel Model Denklemi:**
 $$Y_{ijk} = \mu + \alpha_i + \beta_j + (\alpha\beta)_{ij} + \varepsilon_{ijk}, \qquad i = 1,2; \quad j = 1,2,3; \quad k = 1,\dots,n_{ij}$$
 
-* $\alpha_i$: $i$. sağlık harcaması etkisi &nbsp;|&nbsp; $\beta_j$: $j$. çocuk ölümlülüğü etkisi &nbsp;|&nbsp; $(\alpha\beta)_{ij}$: İki etken etkileşimi &nbsp;|&nbsp; $\varepsilon_{ijk} \sim N(0, \sigma^2)$
+* $\alpha_i$: $i$. sağlık harcaması düzeyi etkisi &nbsp;|&nbsp; $\beta_j$: $j$. çocuk ölümlülüğü düzeyi etkisi
+* $(\alpha\beta)_{ij}$: İki etken etkileşimi &nbsp;|&nbsp; $\varepsilon_{ijk} \sim N(0, \sigma_\varepsilon^2)$: Hata terimi
 
 **Hipotezler ($\alpha = 0.05$):**
 
-* $H_{0A}: \alpha_1 = \alpha_2 = 0$ *(Sağlık harcaması ana etkisi yoktur.)* &nbsp;|&nbsp; $H_{SA}:$ En az biri farklıdır.
-* $H_{0B}: \beta_1 = \beta_2 = \beta_3 = 0$ *(Çocuk ölümlülüğü ana etkisi yoktur.)* &nbsp;|&nbsp; $H_{SB}:$ En az biri farklıdır.
+* $H_{0A}: \alpha_1 = \alpha_2 = 0$ *(Sağlık harcaması ana etkisi önemsizdir.)* &nbsp;|&nbsp; $H_{SA}:$ Önemlidir.
+* $H_{0B}: \beta_1 = \beta_2 = \beta_3 = 0$ *(Çocuk ölümlülüğü ana etkisi önemsizdir.)* &nbsp;|&nbsp; $H_{SB}:$ Önemlidir.
 * $H_{0AB}: (\alpha\beta)_{ij} = 0$ *(İki etken arasında etkileşim yoktur.)* &nbsp;|&nbsp; $H_{SAB}:$ Etkileşim vardır.
 
-## 4.2. Hücre Dağılımı ve Tanımlayıcı İstatistikler {.smaller}
+## 4.2. Hücre Gözlem Sayıları, Dönüşüm Kontrolü ve Tanımlayıcı İstatistikler
 
 ```{r}
 #| label: a4-veri-tanim
 
 veri4 <- veri_2021[!is.na(veri_2021$harcama_2) &
                    !is.na(veri_2021$cocuk_olum_3) &
-                   !is.na(veri_2021$hospital_beds_per_10k),
+                   !is.na(veri_2021$hospital_beds_per_10k) &
+                   veri_2021$hospital_beds_per_10k > 0,
                    c("country_code", "country_name", "harcama_2", "cocuk_olum_3", "hospital_beds_per_10k")]
 veri4$y <- log(veri4$hospital_beds_per_10k)
 veri4$hucre <- interaction(veri4$harcama_2, veri4$cocuk_olum_3, drop = TRUE)
 
-# Hucre gozlem sayilari (en kucuk hucre n = 7, df_Hata = 119 -> hata terimi tahmini icin yeterli)
 hucre_tab4 <- table(veri4$harcama_2, veri4$cocuk_olum_3)
-kable(addmargins(hucre_tab4), caption = "Faktör Kombinasyonu Hücre Gözlem Sayıları (n = 125)")
+df4_beklenen <- nrow(veri4) - length(levels(veri4$hucre))
+kable(as.data.frame.matrix(addmargins(hucre_tab4)),
+      caption = paste0("Hücre Gözlem Sayıları (n = ", nrow(veri4),
+                       ", en küçük hücre = ", min(hucre_tab4),
+                       ", df_Hata = ", df4_beklenen, ")"))
+
+# Ham vs. log olcegi varsayim karsilastirmasi
+norm4_ham <- normallik_tablo(veri4$hospital_beds_per_10k, veri4$hucre)
+norm4_log <- normallik_tablo(veri4$y, veri4$hucre)
+lev4_ham  <- leveneTest(hospital_beds_per_10k ~ hucre, data = veri4, center = mean)
+lev4_log  <- leveneTest(y ~ hucre, data = veri4, center = mean)
+
+donusum_tab4 <- data.frame(
+  Olcek = c("Ham (hospital_beds_per_10k)", "Logaritmik (log)"),
+  Normal_Hucre = c(paste0(sum(norm4_ham$p_num > 0.05), " / 6"),
+                   paste0(sum(norm4_log$p_num > 0.05), " / 6")),
+  En_Kucuk_Norm_p = p_yaz(c(min(norm4_ham$p_num), min(norm4_log$p_num))),
+  Levene_mean_p = p_yaz(c(lev4_ham[["Pr(>F)"]][1], lev4_log[["Pr(>F)"]][1]))
+)
+kable(donusum_tab4, row.names = FALSE,
+      caption = "Ham ve Logaritmik Ölçeğin Hücre İçi Varsayım Karşılaştırması")
+
+# Ana etki ve hucre bazinda tanimlayici istatistikler
+aggregate(hospital_beds_per_10k ~ harcama_2, data = veri4,
+          function(x) c(n = length(x), mean = round(mean(x), 2), sd = round(sd(x), 2)))
+aggregate(hospital_beds_per_10k ~ cocuk_olum_3, data = veri4,
+          function(x) c(n = length(x), mean = round(mean(x), 2), sd = round(sd(x), 2)))
 
 t4_ham <- aggregate(hospital_beds_per_10k ~ harcama_2 + cocuk_olum_3, data = veri4,
                     function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
 t4_log <- aggregate(y ~ harcama_2 + cocuk_olum_3, data = veri4,
                     function(x) c(mean = mean(x), sd = sd(x)))
+
 ozet4 <- data.frame(
-  Harcama = t4_ham$harcama_2,
-  Cocuk_Olum = t4_ham$cocuk_olum_3,
-  n = as.integer(t4_ham$hospital_beds_per_10k[, "n"]),
+  Harcama = as.character(t4_ham$harcama_2),
+  Cocuk_Olum = as.character(t4_ham$cocuk_olum_3),
+  N = as.integer(t4_ham$hospital_beds_per_10k[, "n"]),
   Ort_Yatak = round(t4_ham$hospital_beds_per_10k[, "mean"], 1),
   SS_Yatak = round(t4_ham$hospital_beds_per_10k[, "sd"], 1),
   Ort_Log = round(t4_log$y[, "mean"], 3),
-  SS_Log = round(t4_log$y[, "sd"], 3)
+  SS_Log = round(t4_log$y[, "sd"], 3),
+  stringsAsFactors = FALSE
 )
-kable(ozet4, caption = "6 Hücre Tanımlayıcı İstatistikleri (Ham ve log Ölçeği)")
+kable(ozet4, row.names = FALSE,
+      caption = "6 Hücre Tanımlayıcı İstatistikleri (Ham ve log Ölçeği)")
+
+# Yorum kutusunda kullanilacak hucre ortalamalari
+y_d_az  <- ozet4$Ort_Yatak[ozet4$Harcama == "<%6" & ozet4$Cocuk_Olum == "Dusuk (<15)"]
+y_d_cok <- ozet4$Ort_Yatak[ozet4$Harcama == "%6+" & ozet4$Cocuk_Olum == "Dusuk (<15)"]
+y_o_az  <- ozet4$Ort_Yatak[ozet4$Harcama == "<%6" & ozet4$Cocuk_Olum == "Orta (15-30)"]
+y_o_cok <- ozet4$Ort_Yatak[ozet4$Harcama == "%6+" & ozet4$Cocuk_Olum == "Orta (15-30)"]
+y_y_az  <- ozet4$Ort_Yatak[ozet4$Harcama == "<%6" & ozet4$Cocuk_Olum == "Yuksek (30+)"]
+y_y_cok <- ozet4$Ort_Yatak[ozet4$Harcama == "%6+" & ozet4$Cocuk_Olum == "Yuksek (30+)"]
 ```
 
-## 4.3. Ana Etki Grafikleri
+## 4.3. Ana Etki ve Etkileşim Grafikleri
 
 ```{r}
-#| label: a4-ana-etki
+#| label: a4-grafik
+#| fig-width: 10.2
+#| fig-height: 4.5
 
-par(mfrow = c(1, 2), oma = c(0, 0, 2, 0))
-plotmeans(veri4$y ~ veri4$harcama_2, xlab = "Sağlık Harcaması", ylab = "Means", type = "b")
-abline(h = c(mean(veri4$y)), col = "blue", lty = 2)
-plotmeans(veri4$y ~ veri4$cocuk_olum_3, xlab = "Çocuk Ölümlülüğü", ylab = "Means", type = "b")
-abline(h = c(mean(veri4$y)), col = "blue", lty = 2)
-mtext("Main effect Plots", side = 3, line = 0.2, outer = TRUE)
-par(mfrow = c(1, 1))
-```
-
-Çocuk ölümlülüğü arttıkça hastane yatağı ortalamasında keskin ve düzenli bir düşüş görülürken, sağlık harcaması ana etki çizgisi çocuk ölümlülüğüne kıyasla daha sınırlı bir değişim göstermektedir.
-
-## 4.4. Etkileşim Grafikleri
-
-```{r}
-#| label: a4-etkilesim
-
+# Ana Etki Grafikleri (tapply + plot + axis + abline)
 par(mfrow = c(1, 2))
-interaction.plot(veri4$cocuk_olum_3, veri4$harcama_2, veri4$y, fun = mean,
-                 type = "b", xlab = "Çocuk Ölümlülüğü", ylab = "Means",
-                 trace.lab = "Harcama", pch = c(16, 17), col = c("blue", "red"),
-                 lwd = 2, fixed = FALSE)
-interaction.plot(veri4$harcama_2, veri4$cocuk_olum_3, veri4$y, fun = mean,
-                 type = "b", xlab = "Sağlık Harcaması", ylab = "Means",
-                 trace.lab = "Çocuk Ölüm", pch = c(16, 15, 17),
-                 col = c("blue", "red", "darkgreen"), lwd = 2, fixed = FALSE)
+mean_harcama <- tapply(veri4$y, veri4$harcama_2, mean)
+x_harcama <- seq_along(mean_harcama)
+plot(x = x_harcama, y = mean_harcama, type = "b", pch = 16, col = "blue",
+     lwd = 2, xaxt = "n", xlab = "Sağlık Harcaması",
+     ylab = "Mean of log(yatak)", main = "Main Effect Plot (harcama_2)")
+axis(1, at = x_harcama, labels = levels(veri4$harcama_2))
+abline(h = mean(veri4$y), lty = 2)
+
+mean_cocuk <- tapply(veri4$y, veri4$cocuk_olum_3, mean)
+x_cocuk <- seq_along(mean_cocuk)
+plot(x = x_cocuk, y = mean_cocuk, type = "b", pch = 16, col = "red",
+     lwd = 2, xaxt = "n", xlab = "Çocuk Ölümlülüğü",
+     ylab = "Mean of log(yatak)", main = "Main Effect Plot (cocuk_olum_3)")
+axis(1, at = x_cocuk, labels = levels(veri4$cocuk_olum_3))
+abline(h = mean(veri4$y), lty = 2)
+par(mfrow = c(1, 1))
+
+# Etkilesim Grafikleri (iki yonden)
+par(mfrow = c(1, 2))
+interaction.plot(
+  x.factor = veri4$cocuk_olum_3,
+  trace.factor = veri4$harcama_2,
+  response = veri4$y,
+  type = "b", pch = c(16, 17), col = c("blue", "red"), lwd = 2,
+  xlab = "Çocuk Ölümlülüğü", ylab = "Mean of log(yatak)",
+  trace.label = "harcama_2", main = "Interaction Plot (cocuk_olum × harcama)"
+)
+interaction.plot(
+  x.factor = veri4$harcama_2,
+  trace.factor = veri4$cocuk_olum_3,
+  response = veri4$y,
+  type = "b", pch = c(16, 15, 17), col = c("blue", "red", "darkgreen"), lwd = 2,
+  xlab = "Sağlık Harcaması", ylab = "Mean of log(yatak)",
+  trace.label = "cocuk_olum", main = "Interaction Plot (harcama × cocuk_olum)"
+)
 par(mfrow = c(1, 1))
 ```
 
-Çizgilerin paralellikten ayrılması dikkat çekmektedir: düşük çocuk ölümlülüğünde (`<15`) `%6+` harcama yapan ülkeler (**46.9** yatak/10 bin) `<%6` grubundan (**25.7**) ayrışırken, orta (`15–30`) ve yüksek (`30+`) ölümlülükte iki harcama bandı neredeyse çakışmaktadır (**13.5–13.9**).
+## 4.4. Varsayım Kontrolleri (Genel ve Hücre Bazlı Normallik, Q-Q ve Varyans Homojenliği)
 
-## 4.5. Varsayım Kontrolleri {.smaller}
-
-::: {.columns}
-::: {.column width="54%"}
 ```{r}
-#| label: a4-normallik
+#| label: a4-varsayim
+#| fig-height: 5.5
 
+# 1. Yol: Tum gozlemler uzerinden genel normallik (Anderson-Darling)
+ad4_genel <- ad.test(veri4$y)
+ad4_genel
+
+# 2. Yol: Her bir alt grup (6 hucre) icin normallik (nj < 50: SW, nj >= 50: Lilliefors KS)
 norm4 <- normallik_tablo(veri4$y, veri4$hucre)
-kable(norm4, caption = "Hücre İçi Normallik (n < 50: SW, n >= 50: KS)")
-```
-:::
-::: {.column width="46%"}
-```{r}
-#| label: a4-varyans
+kable(norm4[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Hücre İçi Normallik Testleri (nj < 50: Shapiro-Wilk, nj >= 50: Lilliefors KS)")
 
+par(mfrow = c(2, 3), mar = c(4, 4, 3, 1))
+for (h in levels(veri4$hucre)) {
+  xh <- veri4$y[veri4$hucre == h]
+  qqnorm(xh, main = paste("Q-Q:", h), cex.main = 0.9,
+         xlab = " ", ylab = "Gözlem")
+  qqline(xh, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+# Varyanslarin homojenligi
 lev4_mean <- leveneTest(y ~ hucre, data = veri4, center = mean)
 lev4_med  <- leveneTest(y ~ hucre, data = veri4, center = median)
 bart4     <- bartlett.test(y ~ hucre, data = veri4)
 
-var4_tab <- data.frame(
-  Test = c("Levene (mean)", "Levene (median)", "Bartlett"),
-  Istatistik = round(c(lev4_mean$`F value`[1], lev4_med$`F value`[1], bart4$statistic), 4),
-  p_degeri = p_yaz(c(lev4_mean$`Pr(>F)`[1], lev4_med$`Pr(>F)`[1], bart4$p.value))
-)
-kable(var4_tab)
+var4_tab <- varyans_ozet(lev4_mean, lev4_med, bart4)
+kable(var4_tab, row.names = FALSE, caption = "Hücre Varyanslarının Homojenliği Testleri Özeti")
+
+p_lev4_mean <- lev4_mean[["Pr(>F)"]][1]
+p_lev4_med  <- lev4_med[["Pr(>F)"]][1]
+p_bart4     <- bart4$p.value
 ```
-:::
-:::
 
 ::: {.yorum-kutu}
-6 hücrenin tamamında normallik (`min p = `r sprintf("%.4f", min(norm4$p_degeri))``) ve varyans homojenliği (**Levene mean** $p = `r sprintf("%.4f", lev4_mean[["Pr(>F)"]][1])`$, **Levene median** $p = `r sprintf("%.4f", lev4_med[["Pr(>F)"]][1])`$, **Bartlett** $p = `r sprintf("%.4f", bart4$p.value)`$) varsayımları %5 düzeyinde geniş güvenlik payıyla sağlanmıştır.
+6 hücrenin tamamında normallik (`min p = `r p_yaz(min(norm4$p_num))``) ve varyans homojenliği (**Levene mean** $p `r p_esit(p_lev4_mean)`$, **Levene median** $p `r p_esit(p_lev4_med)`$, **Bartlett** $p `r p_esit(p_bart4)`$) %5 anlamlılık düzeyinde sağlanmaktadır. *(Not: Genel dağılım testi `AD p `r p_esit(ad4_genel$p.value)`` alt grup ortalamalarının farklılığından etkilenebileceği için esas değerlendirme hücre içi testler ve Bölüm 4.6’daki model artıkları üzerinden yapılır.)*
 :::
 
-## 4.6. Çok Etkenli ANOVA Tablosu (Tip III) {.smaller}
+## 4.5. Çok Etkenli ANOVA Tablosu (Tip III)
 
 Hücre gözlem sayıları dengesiz olduğundan `contr.sum` kodlaması ile **Tip III Kareler Toplamı** kullanılmıştır:
 
@@ -1005,124 +1287,119 @@ options(contrasts = c("contr.treatment", "contr.poly"))
 
 ss_hata4 <- anova4_t3["Residuals", "Sum Sq"]
 df4_hata <- anova4_t3["Residuals", "Df"]
-F4_A <- anova4_t3["harcama_2", "F value"]; p4_A <- anova4_t3["harcama_2", "Pr(>F)"]
-F4_B <- anova4_t3["cocuk_olum_3", "F value"]; p4_B <- anova4_t3["cocuk_olum_3", "Pr(>F)"]
-F4_AB <- anova4_t3["harcama_2:cocuk_olum_3", "F value"]; p4_AB <- anova4_t3["harcama_2:cocuk_olum_3", "Pr(>F)"]
+F4_A  <- anova4_t3["harcama_2", "F value"];               p4_A  <- anova4_t3["harcama_2", "Pr(>F)"]
+F4_B  <- anova4_t3["cocuk_olum_3", "F value"];            p4_B  <- anova4_t3["cocuk_olum_3", "Pr(>F)"]
+F4_AB <- anova4_t3["harcama_2:cocuk_olum_3", "F value"];  p4_AB <- anova4_t3["harcama_2:cocuk_olum_3", "Pr(>F)"]
 
-F4_A_tab <- qf(0.95, anova4_t3["harcama_2", "Df"], df4_hata)
-F4_B_tab <- qf(0.95, anova4_t3["cocuk_olum_3", "Df"], df4_hata)
+F4_A_tab  <- qf(0.95, anova4_t3["harcama_2", "Df"], df4_hata)
+F4_B_tab  <- qf(0.95, anova4_t3["cocuk_olum_3", "Df"], df4_hata)
+F4_AB_tab <- qf(0.95, anova4_t3["harcama_2:cocuk_olum_3", "Df"], df4_hata)
+
 eta4 <- c(
-  harcama_2 = anova4_t3["harcama_2", "Sum Sq"] / (anova4_t3["harcama_2", "Sum Sq"] + ss_hata4),
+  harcama_2    = anova4_t3["harcama_2", "Sum Sq"] / (anova4_t3["harcama_2", "Sum Sq"] + ss_hata4),
   cocuk_olum_3 = anova4_t3["cocuk_olum_3", "Sum Sq"] / (anova4_t3["cocuk_olum_3", "Sum Sq"] + ss_hata4),
-  etkilesim = anova4_t3["harcama_2:cocuk_olum_3", "Sum Sq"] / (anova4_t3["harcama_2:cocuk_olum_3", "Sum Sq"] + ss_hata4)
+  etkilesim    = anova4_t3["harcama_2:cocuk_olum_3", "Sum Sq"] / (anova4_t3["harcama_2:cocuk_olum_3", "Sum Sq"] + ss_hata4)
 )
-round(c(kismi_eta2 = eta4), 4)
+
+ozet4_anova <- data.frame(
+  Kaynak = c("harcama_2 (A)", "cocuk_olum_3 (B)", "harcama_2 × cocuk_olum_3 (AB)"),
+  sd = c(anova4_t3["harcama_2", "Df"],
+         anova4_t3["cocuk_olum_3", "Df"],
+         anova4_t3["harcama_2:cocuk_olum_3", "Df"]),
+  F_hesap = round(c(F4_A, F4_B, F4_AB), 2),
+  F_tablo = round(c(F4_A_tab, F4_B_tab, F4_AB_tab), 2),
+  p_degeri = p_yaz(c(p4_A, p4_B, p4_AB)),
+  Kismi_Eta2 = round(as.numeric(eta4), 4),
+  Karar_0.05 = ifelse(c(p4_A, p4_B, p4_AB) < 0.05, "H0 red (Anlamlı)", "H0 reddedilemez"),
+  stringsAsFactors = FALSE
+)
+kable(ozet4_anova, row.names = FALSE,
+      caption = paste0("Tip III ANOVA Özet Tablosu (df_Hata = ", df4_hata, ")"))
 ```
 
-::: {.yorum-kutu}
-**`harcama_2`:** $p = `r p_yaz(p4_A)` > 0.05$ ($H_{0A}$ reddedilemez). &nbsp;|&nbsp; **`cocuk_olum_3`:** $p = `r p_yaz(p4_B)` < 0.05$, $F = `r round(F4_B, 2)` > `r round(F4_B_tab, 2)`$ ($H_{0B}$ **reddedilir**). &nbsp;|&nbsp; **Etkileşim:** $p = `r p_yaz(p4_AB)` > 0.05$ (sınırda; $\alpha = 0.05$ düzeyinde $H_{0AB}$ reddedilemez, ancak $\alpha = 0.10$ düzeyinde anlamlıdır).
-:::
+## 4.6. Artık Normalliği ve Tanı Grafikleri
 
-## 4.7. Artık Normalliği ve Tanı Grafikleri {.smaller}
-
-::: {.columns}
-::: {.column width="42%"}
 ```{r}
-#| label: a4-artik-test
+#| label: a4-artik
 
 artik4 <- residuals(model4)
 ad4 <- ad.test(artik4)
 sw4 <- shapiro.test(artik4)
 ad4
 sw4
-```
-:::
-::: {.column width="58%"}
-```{r}
-#| label: a4-artik-grafik
-#| echo: false
-#| fig-height: 4.0
-#| fig-width: 6.4
 
 par(mfrow = c(1, 2))
-hist(artik4, main = "Artıkların Histogramı", xlab = "Artıklar", col = "lightgray")
-qqnorm(artik4, main = "Normal Q-Q Grafiği")
+hist(artik4, main = "Artıkların Histogramı (4. Analiz)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik4, main = "Artıkların Normal Q-Q Grafiği (4. Analiz)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
 qqline(artik4, col = "red")
 par(mfrow = c(1, 1))
 ```
-:::
-:::
 
 ::: {.yorum-kutu}
-Model artıklarının normalliği için **Anderson-Darling** ($p = `r sprintf("%.4f", ad4$p.value)`$) ve **Shapiro-Wilk** ($p = `r sprintf("%.4f", sw4$p.value)`$) testlerinin ikisinde de $p > 0.05$ olduğundan $H_0$ reddedilemez; grafiksel kontroller de normallikle uyumludur.
+Model artıklarının normalliği için **Anderson-Darling** ($p `r p_esit(ad4$p.value)`$) ve **Shapiro-Wilk** ($p `r p_esit(sw4$p.value)`$) testleri `r ifelse(ad4$p.value > 0.05 && sw4$p.value > 0.05, "p > 0.05 verdiğinden H0 reddedilemez; hata terimleri normallik varsayımını sağlamaktadır.", "sapma işaret etmektedir.")`
 :::
 
-## 4.8. Çoklu Karşılaştırma: Çocuk Ölümlülüğü (Tukey ve SNK) {.smaller}
+## 4.7. Çoklu Karşılaştırma Testleri (Tukey-Kramer ve SNK)
 
 ```{r}
-#| label: a4-posthoc-b
+#| label: a4-posthoc
+#| fig-height: 5.2
 
 model4_aov <- aov(y ~ harcama_2 * cocuk_olum_3, data = veri4)
-tk4_b <- TukeyHSD(model4_aov, "cocuk_olum_3", conf.level = 0.95)
-kable(tukey_tablo(tk4_b$cocuk_olum_3), caption = "Çocuk Ölümlülüğü Tukey-Kramer Sonuçları")
 
-snk4_b <- SNK.test(model4_aov, "cocuk_olum_3", alpha = 0.05, group = TRUE, console = FALSE)
-kable(snk4_b$groups, caption = "Çocuk Ölümlülüğü SNK Homojen Alt Kümeleri (harmonik ortalama ile)")
+# B ana etkisi (cocuk_olum_3) icin Tukey-Kramer ve SNK
+snk4_b <- NULL
+if (p4_B < 0.05) {
+  tk4_b <- TukeyHSD(model4_aov, "cocuk_olum_3", conf.level = 0.95)
+  kable(tukey_tablo(tk4_b$cocuk_olum_3), row.names = FALSE,
+        caption = "Çocuk Ölümlülüğü Tukey-Kramer Sonuçları (α = 0.05)")
+
+  snk4_b <- SNK.test(model4_aov, "cocuk_olum_3", alpha = 0.05, group = TRUE, console = FALSE)
+  kable(snk4_b$groups,
+        caption = "Çocuk Ölümlülüğü SNK Homojen Alt Kümeleri (harmonik ortalama ile)")
+}
+
+# Etkilesim anlamli veya sinirda (p < 0.10) ise 6 hucrenin ikili karsilastirmasi
+tk4_ab_df <- NULL
+if (p4_AB < 0.10) {
+  tk4_ab <- TukeyHSD(model4_aov, "harcama_2:cocuk_olum_3", conf.level = 0.95)
+  tk4_ab_df <- tukey_tablo(tk4_ab$`harcama_2:cocuk_olum_3`)
+  kable(tk4_ab_df, row.names = FALSE,
+        caption = "6 Hücre (harcama_2 × cocuk_olum_3) Tukey-Kramer Sonuçları")
+
+  par(mar = c(5, 14, 4, 2))
+  plot(tk4_ab, las = 1, cex.axis = 0.68)
+  par(mar = c(5, 4, 4, 2) + 0.1)
+}
 ```
 
-*Aynı harfi paylaşmayan çocuk ölümlülüğü grupları birbirinden anlamlı biçimde farklıdır.*
+*(Not: Dengesiz faktöriyel tasarımda `aov()` tabanlı `TukeyHSD` ve `SNK.test` ortak hata kareler ortalamasını (`MSE`) kullanır; `SNK.test` ayrıca harmonik ortalama örneklem büyüklüğü ile çalışır.)*
 
-## 4.9. Etkileşim İncelemesi: 6 Hücre Tukey Testi {.smaller .kucuk-tablo}
+## 4.8. Bulgular ve Yorum (4. Analiz)
 
-Etkileşim %5 sınırında ($p = `r p_yaz(p4_AB)`$) kaldığından, etkileşim grafiğinde görülen ayrışmayı ayrıntılandırmak üzere 6 hücrenin ikili Tukey-Kramer karşılaştırmaları aşağıda verilmiştir:
+::: {.yorum-kutu}
+* **Hücre Yeterliliği ve Varsayımlar:** Analiz **`r nrow(veri4)`** ülke ile yürütülmüş; en küçük hücre **`r min(hucre_tab4)`** ülke ve hata serbestlik derecesi **`r df4_hata`** olduğundan hata terimi tahmini güvenilirdir. Hücre içi normallik (`min p = `r p_yaz(min(norm4$p_num))``), artık normalliği (`AD p `r p_esit(ad4$p.value)``, `SW p `r p_esit(sw4$p.value)``) ve varyans homojenliği (`Levene mean p `r p_esit(p_lev4_mean)``, `Bartlett p `r p_esit(p_bart4)``) sağlanmıştır.
+* **Ana Etkiler:** `harcama_2` için $F = `r round(F4_A, 2)`$, $p `r p_esit(p4_A)`$, kısmi $\eta^2 = `r round(eta4["harcama_2"], 4)`$ (**`r ifelse(p4_A < 0.05, "anlamlı", "anlamsız")`**); `cocuk_olum_3` için $F = `r round(F4_B, 2)`$, $p `r p_esit(p4_B)`$, kısmi $\eta^2 = `r round(eta4["cocuk_olum_3"], 4)`$ (**`r ifelse(p4_B < 0.05, "anlamlı", "anlamsız")`**). `r if (!is.null(snk4_b)) paste0("cocuk_olum_3 SNK gruplaması: ", paste(rownames(snk4_b$groups), " (", snk4_b$groups$groups, ")", sep = "", collapse = ", "), ".") else ""`
+* **Etkileşim:** $F = `r round(F4_AB, 2)`$, $p `r p_esit(p4_AB)`$, kısmi $\eta^2 = `r round(eta4["etkilesim"], 4)`$ (`r ifelse(p4_AB < 0.05, "%5 düzeyinde anlamlıdır.", ifelse(p4_AB < 0.10, "%5 düzeyinde sınırda kalmaktadır (α = 0.10 düzeyinde anlamlı).", "%5 düzeyinde anlamlı değildir."))`). Ham ölçekte düşük (`<15`) ölümlülükte `<%6` ve `%6+` harcama ortalamaları **`r y_d_az`** vs. **`r y_d_cok`**, orta (`15–30`) ölümlülükte **`r y_o_az`** vs. **`r y_o_cok`**, yüksek (`30+`) ölümlülükte ise **`r y_y_az`** vs. **`r y_y_cok`** yatak/10 bin düzeyindedir. `r if (!is.null(tk4_ab_df)) paste0("15 hücre çiftinden ", sum(tk4_ab_df$Karar == "Fark anlamlı"), " tanesinde fark anlamlıdır.") else ""`
+:::
 
-```{r}
-#| label: a4-posthoc-ab
+---
 
-tk4_ab <- TukeyHSD(model4_aov, "harcama_2:cocuk_olum_3", conf.level = 0.95)
-tk4_ab_df <- tukey_tablo(tk4_ab$`harcama_2:cocuk_olum_3`)
-kable(tk4_ab_df)
-```
+## Genel Değerlendirme
 
-## 4.10. Bulgular ve Yorum {.smaller}
+* **1. Tek Yönlü ANOVA:** Küresel ölçekte trafik kazası ölüm hızları WHO bölgeleri arasında anlamlı bir farklılık sergilemektedir ($\eta^2 = `r round(eta2_1, 4)`$).
+* **2. Tekrarlı Ölçümlü ANOVA:** Ülkelerin GSYİH içindeki sağlık harcaması payı 2005–2020 döneminde %`r ozet2$Ort_Yuzde[1]` düzeyinden %`r ozet2$Ort_Yuzde[4]` düzeyine anlamlı bir değişim göstermiş; karar küresellik düzeltmesi ve aykırı değer duyarlılık testi altında değerlendirilmiştir.
+* **3. RCBD:** Kıta (blok) etkisi kontrol altında tutulduğunda diyabet tedavi kapsayıcılığı üzerinde harcama bandından çok coğrafi/bölgesel yapı belirleyici rol oynamıştır *(hücre ülke sayıları dengesizliği ağırlıklı modelle ayrıca kontrol edilmiştir)*.
+* **4. Çok Etkenli (2×3) Düzen:** Hastane yatağı yoğunluğunda çocuk ölümlülüğü ana etkisi belirgindir; sağlık harcamasının yatak kapasitesine yansıması ise özellikle düşük çocuk ölümlülüğüne sahip ülkelerde ayrışmaktadır.
+* **Genel Kısıt:** Veriler gözlemseldir (deneysel rastgeleleştirme yoktur) ve WHO serilerinin bir bölümü model tabanlı tahminler içermektedir; bulgular nedensellikten ziyade istatistiksel ilişki ve grup farkı olarak yorumlanmalıdır.
 
-* **Hücre Yeterliliği ve Varsayımlar:** Analiz `r nrow(veri4)` ülke ile yürütülmüştür; en küçük hücre **`r min(hucre_tab4)`** ülke ve hata serbestlik derecesi **`r df4_hata`** olduğundan hata terimi tahmini güvenilirdir. Hücre içi normallik (`min p = `r sprintf("%.4f", min(norm4$p_degeri))``), artık normalliği (`AD p = `r sprintf("%.4f", ad4$p.value)``, `SW p = `r sprintf("%.4f", sw4$p.value)``) ve varyans homojenliği (`Levene mean p = `r sprintf("%.4f", lev4_mean[["Pr(>F)"]][1])``, `Bartlett p = `r sprintf("%.4f", bart4$p.value)``) eksiksiz sağlanmıştır.
-* **Ana Etkiler:** Sağlık harcaması tek başına anlamlı değilken ($F = `r round(F4_A, 2)`$, $p = `r p_yaz(p4_A)`$, kısmi $\eta^2 = `r round(eta4["harcama_2"], 4)`$), çocuk ölümlülüğü düzeyi yatak yoğunluğu üzerinde güçlü bir ana etkiye sahiptir ($F = `r round(F4_B, 2)`$, $p = `r p_yaz(p4_B)`$, kısmi $\eta^2 = `r round(eta4["cocuk_olum_3"], 4)`$).
-* **Etkileşim Yorumu:** Etkileşim terimi %5 düzeyinde sınırda kalmıştır ($F = `r round(F4_AB, 2)`$, $p = `r p_yaz(p4_AB)`$, kısmi $\eta^2 = `r round(eta4["etkilesim"], 4)`$). Pratik olarak yüksek (`30+`) çocuk ölümlülüğünde yatak kapasitesi harcama bandından bağımsız biçimde düşük kalırken (`13.5–13.9`), düşük (`<15`) ölümlülükte `%6+` harcama yapan ülkeler belirgin biçimde ayrışmaktadır (`46.9` vs. `25.7`).
-* **İkili Karşılaştırma Özeti:** 15 hücre çiftinden **`r sum(tk4_ab_df$Karar == "Fark anlamlı")`** tanesinde fark anlamlıdır; `cocuk_olum_3` SNK gruplaması: `r paste(rownames(snk4_b$groups), " (", snk4_b$groups$groups, ")", sep = "", collapse = ", ")`.
+## Kaynaklar
 
-## Genel Değerlendirme {.smaller}
-
-* **1. Tek Yönlü ANOVA:** Küresel ölçekte trafik kazası ölüm hızları WHO bölgeleri arasında güçlü ve istatistiksel olarak anlamlı bir farklılık sergilemektedir ($\eta^2 = `r round(eta2_1, 4)`$).
-* **2. Tekrarlı Ölçümlü ANOVA:** Ülkelerin GSYİH içindeki sağlık harcaması payları 2005–2020 döneminde anlamlı bir artış göstermiştir; karar küresellik düzeltmesi (`GG`) ve aykırı değer duyarlılık kontrolü altında sağlamdır.
-* **3. RCBD:** Kıta farkı kontrol altına alındığında diyabet tedavi kapsayıcılığı üzerinde harcama bandından çok **coğrafi/bölgesel (blok)** yapı belirleyici çıkmıştır *(hücre ülke sayıları dengesizliği ağırlıklı modelle ayrıca test edilmiştir)*.
-* **4. Çok Etkenli (2×3) Düzen:** Hastane yatağı yoğunluğu üzerinde çocuk ölümlülüğü ana etkisi çok belirgindir; sağlık harcamasının yatak kapasitesine yansıması ise özellikle düşük çocuk ölümlülüğüne sahip ülkelerde görünür hâle gelmektedir *(etkileşim $\alpha = 0.05$ sınırındadır)*.
-* **Genel Kısıt:** Veriler gözlemseldir (deneysel rastgeleleştirme yoktur) ve WHO serilerinin bir kısmı model tabanlı tahminler içermektedir; bu nedenle bulgular nedensellikten ziyade istatistiksel ilişki ve grup farkı olarak yorumlanmalıdır.
-
-## Kaynak {.smaller}
-
-* **Veri Kaynağı:** World Health Organization (WHO) Global Health Observatory OData API & World Bank — *Global Health Panel 2000–2025* (Kaggle: `edudev-commons-org/global-health-panel`, CC BY-NC-SA 3.0 IGO).
-* **Ders ve Başvuru Kaynakları:**
-  * Prof. Dr. Serpil Aktaş Altunay — *İST367 İstatistiksel Yöntemler II Ders Notları*, Hacettepe Üniversitesi İstatistik Bölümü.
-  * Muluk, Z., Kurt, S., Toktamış, Ö., & Karaoğlu, E. (2009). *Deney Düzenlemede İstatistiksel Yöntemler*. Akademi Yayınevi.
-  * Montgomery, D. C. (2001). *Design and Analysis of Experiments*. John Wiley & Sons.
-  * Erbaş, S. O., & Olmuş, H. (2006). *Deney Düzenleri ve İstatistik Analizleri*. Gazi Kitabevi.
-  * Şenoğlu, B., & Acıtaş, Ş. (2011). *İstatistiksel Deney Tasarımı*. Nobel Yayınevi.
-
-# Ek: R Kodları
-
-## Ek 2: Tek Yönlü ANOVA Kodları {.smaller .kod-ek}
-
-```{r}
-#| ref.label:
-#|   - a1-veri-tanim
-#|   - a1-grafik
-#|   - a1-normallik
-#|   - a1-varyans
-#|   - a1-anova
-#|   - a1-artik-test
-#|   - a1-tukey
-#|   - a1-snk
-#| echo: true
-#| eval: false
-```
+* World Health Organization (WHO) Global Health Observatory OData API & World Bank — *Global Health Panel 2000–2025* (CC BY-NC-SA 3.0 IGO).
+* Prof. Dr. Serpil Aktaş Altunay — *İST367 İstatistiksel Yöntemler II Ders Notları*, Hacettepe Üniversitesi İstatistik Bölümü.
+* Muluk, Z., Kurt, S., Toktamış, Ö., & Karaoğlu, E. (2009). *Deney Düzenlemede İstatistiksel Yöntemler*. Akademi Yayınevi.
+* Montgomery, D. C. (2001). *Design and Analysis of Experiments*. John Wiley & Sons.
+* Erbaş, S. O., & Olmuş, H. (2006). *Deney Düzenleri ve İstatistik Analizleri*. Gazi Kitabevi.
+* Şenoğlu, B., & Acıtaş, Ş. (2011). *İstatistiksel Deney Tasarımı*. Nobel Yayınevi.
