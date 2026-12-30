@@ -577,8 +577,8 @@ $$Y_{ij} = \mu + \tau_j + \beta_i + \varepsilon_{ij}, \qquad i = 1,\dots,n; \qua
 
 **Hipotezler ($\alpha = 0.05$):**
 
-* $H_0: \sum_{j=1}^{4} \tau_j = 0$ *(Zaman noktaları arasında fark yoktur.)*
-* $H_S: \sum_{j=1}^{4} \tau_j \neq 0$ *(En az bir zaman noktası diğerlerinden farklıdır.)*
+* $H_0:  \tau_1 = \tau_2 = \tau_3 = \tau_4$ *(Zaman noktaları arasında fark yoktur.)*
+* $H_S:$  En az bir $\tau_j$ farklıdır *(En az bir zaman noktası diğerlerinden farklıdır.)*
 
 ## 2.2. Dengeli Panel Veri Hazırlığı ve Dönüşüm Kontrolü
 
@@ -1382,20 +1382,20 @@ if (p4_AB < 0.10) {
 ::: {.yorum-kutu}
 * **Hücre Yeterliliği ve Varsayımlar:** Analiz **`r nrow(veri4)`** ülke ile yürütülmüş; en küçük hücre **`r min(hucre_tab4)`** ülke ve hata serbestlik derecesi **`r df4_hata`** olduğundan hata terimi tahmini güvenilirdir. Hücre içi normallik (`min p = `r p_yaz(min(norm4$p_num))``), artık normalliği (`AD p `r p_esit(ad4$p.value)``, `SW p `r p_esit(sw4$p.value)``) ve varyans homojenliği (`Levene mean p `r p_esit(p_lev4_mean)``, `Bartlett p `r p_esit(p_bart4)``) sağlanmıştır.
 * **Ana Etkiler:** `harcama_2` için $F = `r round(F4_A, 2)`$, $p `r p_esit(p4_A)`$, kısmi $\eta^2 = `r round(eta4["harcama_2"], 4)`$ (**`r ifelse(p4_A < 0.05, "anlamlı", "anlamsız")`**); `cocuk_olum_3` için $F = `r round(F4_B, 2)`$, $p `r p_esit(p4_B)`$, kısmi $\eta^2 = `r round(eta4["cocuk_olum_3"], 4)`$ (**`r ifelse(p4_B < 0.05, "anlamlı", "anlamsız")`**). `r if (!is.null(snk4_b)) paste0("cocuk_olum_3 SNK gruplaması: ", paste(rownames(snk4_b$groups), " (", snk4_b$groups$groups, ")", sep = "", collapse = ", "), ".") else ""`
-* **Etkileşim:** $F = `r round(F4_AB, 2)`$, $p `r p_esit(p4_AB)`$, kısmi $\eta^2 = `r round(eta4["etkilesim"], 4)`$ (`r ifelse(p4_AB < 0.05, "%5 düzeyinde anlamlıdır.", ifelse(p4_AB < 0.10, "%5 düzeyinde sınırda kalmaktadır (α = 0.10 düzeyinde anlamlı).", "%5 düzeyinde anlamlı değildir."))`). Ham ölçekte düşük (`<15`) ölümlülükte `<%6` ve `%6+` harcama ortalamaları **`r y_d_az`** vs. **`r y_d_cok`**, orta (`15–30`) ölümlülükte **`r y_o_az`** vs. **`r y_o_cok`**, yüksek (`30+`) ölümlülükte ise **`r y_y_az`** vs. **`r y_y_cok`** yatak/10 bin düzeyindedir. `r if (!is.null(tk4_ab_df)) paste0("15 hücre çiftinden ", sum(tk4_ab_df$Karar == "Fark anlamlı"), " tanesinde fark anlamlıdır.") else ""`
+* **Etkileşim:** $F = `r round(F4_AB, 2)`$, $p `r p_esit(p4_AB)`$, kısmi $\eta^2 = `r round(eta4["etkilesim"], 4)`$ (`r ifelse(p4_AB < 0.05, "%5 düzeyinde anlamlıdır.", ifelse(p4_AB < 0.10, "%5 düzeyinde sınırda kalmaktadır (α = 0.10 düzeyinde anlamlı).", "%5 düzeyinde anlamlı değildir."))`). Ham ölçekte düşük (`<15`) ölümlülükte `<%6` ve `%6+` harcama ortalamaları **`r y_d_az`** vs. **`r y_d_cok`**, orta (`15–30`) ölümlülükte **`r y_o_az`** vs. **`r y_o_cok`**, yüksek (`30+`) ölümlülükte ise **`r y_y_az`** vs. **`r y_y_cok`** yatak/10 bin düzeyindedir.
 :::
 
 ---
 
-## Genel Değerlendirme
+# Genel Değerlendirme
 
 * **1. Tek Yönlü ANOVA:** Küresel ölçekte trafik kazası ölüm hızları WHO bölgeleri arasında anlamlı bir farklılık sergilemektedir ($\eta^2 = `r round(eta2_1, 4)`$).
 * **2. Tekrarlı Ölçümlü ANOVA:** Ülkelerin GSYİH içindeki sağlık harcaması payı 2005–2020 döneminde %`r ozet2$Ort_Yuzde[1]` düzeyinden %`r ozet2$Ort_Yuzde[4]` düzeyine anlamlı bir değişim göstermiş; karar küresellik düzeltmesi ve aykırı değer duyarlılık testi altında değerlendirilmiştir.
 * **3. RCBD:** Kıta (blok) etkisi kontrol altında tutulduğunda diyabet tedavi kapsayıcılığı üzerinde harcama bandından çok coğrafi/bölgesel yapı belirleyici rol oynamıştır *(hücre ülke sayıları dengesizliği ağırlıklı modelle ayrıca kontrol edilmiştir)*.
 * **4. Çok Etkenli (2×3) Düzen:** Hastane yatağı yoğunluğunda çocuk ölümlülüğü ana etkisi belirgindir; sağlık harcamasının yatak kapasitesine yansıması ise özellikle düşük çocuk ölümlülüğüne sahip ülkelerde ayrışmaktadır.
-* **Genel Kısıt:** Veriler gözlemseldir (deneysel rastgeleleştirme yoktur) ve WHO serilerinin bir bölümü model tabanlı tahminler içermektedir; bulgular nedensellikten ziyade istatistiksel ilişki ve grup farkı olarak yorumlanmalıdır.
+* **Genel Kısıt:** Veriler gözlemseldir (deneysel rastgeleleştirme yoktur) ve WHO serilerinin bir bölümü model tabanlı tahminler içermektedir; bulgular nedensellikten ziyade istatistiksel ilişki ve grup farkı olarak yorumlanmalıdır.($\alpha = 0.05$'de sınırda$\alpha = 0.10$'da anlamlıdır. %95 güven düzeyinde sınırda o yüzden %90 güven düzeyine göre anlamlıdır demek daha sağlıklıdı.)
 
-## Kaynaklar
+# Kaynaklar
 
 * World Health Organization (WHO) Global Health Observatory OData API & World Bank — *Global Health Panel 2000–2025* (CC BY-NC-SA 3.0 IGO).
 * Prof. Dr. Serpil Aktaş Altunay — *İST367 İstatistiksel Yöntemler II Ders Notları*, Hacettepe Üniversitesi İstatistik Bölümü.

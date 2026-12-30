@@ -2389,9 +2389,9 @@ window.Quarto = {
   <li><a href="#artık-normalliği-ve-tanı-grafikleri-1" id="toc-artık-normalliği-ve-tanı-grafikleri-1" class="nav-link" data-scroll-target="#artık-normalliği-ve-tanı-grafikleri-1">4.6. Artık Normalliği ve Tanı Grafikleri</a></li>
   <li><a href="#çoklu-karşılaştırma-testleri-tukey-kramer-ve-snk-1" id="toc-çoklu-karşılaştırma-testleri-tukey-kramer-ve-snk-1" class="nav-link" data-scroll-target="#çoklu-karşılaştırma-testleri-tukey-kramer-ve-snk-1">4.7. Çoklu Karşılaştırma Testleri (Tukey-Kramer ve SNK)</a></li>
   <li><a href="#bulgular-ve-yorum-4.-analiz" id="toc-bulgular-ve-yorum-4.-analiz" class="nav-link" data-scroll-target="#bulgular-ve-yorum-4.-analiz">4.8. Bulgular ve Yorum (4. Analiz)</a></li>
+  </ul></li>
   <li><a href="#genel-değerlendirme" id="toc-genel-değerlendirme" class="nav-link" data-scroll-target="#genel-değerlendirme">Genel Değerlendirme</a></li>
   <li><a href="#kaynaklar" id="toc-kaynaklar" class="nav-link" data-scroll-target="#kaynaklar">Kaynaklar</a></li>
-  </ul></li>
   </ul>
 </nav>
 </div>
@@ -3448,8 +3448,8 @@ W = 0.99467, p-value = 0.7549</code></pre>
 <p><strong>Varsayımlar:</strong> (1) Hatalar normal dağılıma sahip olmalıdır, (2) Küresellik (<em>sphericity</em>) sağlanmalıdır, (3) Gözlemler aralıklı/oransal ölçekte elde edilmiş olmalıdır.</p>
 <p><strong>Hipotezler (<span class="math inline">\(\alpha = 0.05\)</span>):</strong></p>
 <ul>
-<li><span class="math inline">\(H_0: \sum_{j=1}^{4} \tau_j = 0\)</span> <em>(Zaman noktaları arasında fark yoktur.)</em></li>
-<li><span class="math inline">\(H_S: \sum_{j=1}^{4} \tau_j \neq 0\)</span> <em>(En az bir zaman noktası diğerlerinden farklıdır.)</em></li>
+<li><span class="math inline">\(H_0:  \tau_1 = \tau_2 = \tau_3 = \tau_4\)</span> <em>(Zaman noktaları arasında fark yoktur.)</em></li>
+<li><span class="math inline">\(H_S:\)</span> En az bir <span class="math inline">\(\tau_j\)</span> farklıdır <em>(En az bir zaman noktası diğerlerinden farklıdır.)</em></li>
 </ul>
 </section>
 <section id="dengeli-panel-veri-hazırlığı-ve-dönüşüm-kontrolü" class="level2">
@@ -5415,23 +5415,24 @@ W = 0.99238, p-value = 0.732</code></pre>
 <ul>
 <li><strong>Hücre Yeterliliği ve Varsayımlar:</strong> Analiz <strong>125</strong> ülke ile yürütülmüş; en küçük hücre <strong>7</strong> ülke ve hata serbestlik derecesi <strong>119</strong> olduğundan hata terimi tahmini güvenilirdir. Hücre içi normallik (<code>min p = 0.2522</code>), artık normalliği (<code>AD p = 0.5923</code>, <code>SW p = 0.7320</code>) ve varyans homojenliği (<code>Levene mean p = 0.5085</code>, <code>Bartlett p = 0.5199</code>) sağlanmıştır.</li>
 <li><strong>Ana Etkiler:</strong> <code>harcama_2</code> için <span class="math inline">\(F = 1.23\)</span>, <span class="math inline">\(p = 0.2705\)</span>, kısmi <span class="math inline">\(\eta^2 = 0.0102\)</span> (<strong>anlamsız</strong>); <code>cocuk_olum_3</code> için <span class="math inline">\(F = 22.01\)</span>, <span class="math inline">\(p &lt; 0.0001\)</span>, kısmi <span class="math inline">\(\eta^2 = 0.27\)</span> (<strong>anlamlı</strong>). cocuk_olum_3 SNK gruplaması: Dusuk (&lt;15) (a), Orta (15-30) (b), Yuksek (30+) (c).</li>
-<li><strong>Etkileşim:</strong> <span class="math inline">\(F = 3.05\)</span>, <span class="math inline">\(p = 0.0511\)</span>, kısmi <span class="math inline">\(\eta^2 = 0.0488\)</span> (%5 düzeyinde sınırda kalmaktadır (α = 0.10 düzeyinde anlamlı).). Ham ölçekte düşük (<code>&lt;15</code>) ölümlülükte <code>&lt;%6</code> ve <code>%6+</code> harcama ortalamaları <strong>25.7</strong> vs. <strong>46.9</strong>, orta (<code>15–30</code>) ölümlülükte <strong>22.9</strong> vs. <strong>21.2</strong>, yüksek (<code>30+</code>) ölümlülükte ise <strong>13.9</strong> vs. <strong>13.5</strong> yatak/10 bin düzeyindedir. 15 hücre çiftinden 7 tanesinde fark anlamlıdır.</li>
+<li><strong>Etkileşim:</strong> <span class="math inline">\(F = 3.05\)</span>, <span class="math inline">\(p = 0.0511\)</span>, kısmi <span class="math inline">\(\eta^2 = 0.0488\)</span> (%5 düzeyinde sınırda kalmaktadır (α = 0.10 düzeyinde anlamlı).). Ham ölçekte düşük (<code>&lt;15</code>) ölümlülükte <code>&lt;%6</code> ve <code>%6+</code> harcama ortalamaları <strong>25.7</strong> vs. <strong>46.9</strong>, orta (<code>15–30</code>) ölümlülükte <strong>22.9</strong> vs. <strong>21.2</strong>, yüksek (<code>30+</code>) ölümlülükte ise <strong>13.9</strong> vs. <strong>13.5</strong> yatak/10 bin düzeyindedir.</li>
 </ul>
 </div>
 <hr>
 </section>
-<section id="genel-değerlendirme" class="level2">
-<h2 class="anchored" data-anchor-id="genel-değerlendirme">Genel Değerlendirme</h2>
+</section>
+<section id="genel-değerlendirme" class="level1">
+<h1>Genel Değerlendirme</h1>
 <ul>
 <li><strong>1. Tek Yönlü ANOVA:</strong> Küresel ölçekte trafik kazası ölüm hızları WHO bölgeleri arasında anlamlı bir farklılık sergilemektedir (<span class="math inline">\(\eta^2 = 0.4167\)</span>).</li>
 <li><strong>2. Tekrarlı Ölçümlü ANOVA:</strong> Ülkelerin GSYİH içindeki sağlık harcaması payı 2005–2020 döneminde %5.88 düzeyinden %7.15 düzeyine anlamlı bir değişim göstermiş; karar küresellik düzeltmesi ve aykırı değer duyarlılık testi altında değerlendirilmiştir.</li>
 <li><strong>3. RCBD:</strong> Kıta (blok) etkisi kontrol altında tutulduğunda diyabet tedavi kapsayıcılığı üzerinde harcama bandından çok coğrafi/bölgesel yapı belirleyici rol oynamıştır <em>(hücre ülke sayıları dengesizliği ağırlıklı modelle ayrıca kontrol edilmiştir)</em>.</li>
 <li><strong>4. Çok Etkenli (2×3) Düzen:</strong> Hastane yatağı yoğunluğunda çocuk ölümlülüğü ana etkisi belirgindir; sağlık harcamasının yatak kapasitesine yansıması ise özellikle düşük çocuk ölümlülüğüne sahip ülkelerde ayrışmaktadır.</li>
-<li><strong>Genel Kısıt:</strong> Veriler gözlemseldir (deneysel rastgeleleştirme yoktur) ve WHO serilerinin bir bölümü model tabanlı tahminler içermektedir; bulgular nedensellikten ziyade istatistiksel ilişki ve grup farkı olarak yorumlanmalıdır.</li>
+<li><strong>Genel Kısıt:</strong> Veriler gözlemseldir (deneysel rastgeleleştirme yoktur) ve WHO serilerinin bir bölümü model tabanlı tahminler içermektedir; bulgular nedensellikten ziyade istatistiksel ilişki ve grup farkı olarak yorumlanmalıdır.(<span class="math inline">\(\alpha = 0.05\)</span>’de sınırda<span class="math inline">\(\alpha = 0.10\)</span>’da anlamlıdır. %95 güven düzeyinde sınırda o yüzden %90 güven düzeyine göre anlamlıdır demek daha sağlıklıdı.)</li>
 </ul>
 </section>
-<section id="kaynaklar" class="level2">
-<h2 class="anchored" data-anchor-id="kaynaklar">Kaynaklar</h2>
+<section id="kaynaklar" class="level1">
+<h1>Kaynaklar</h1>
 <ul>
 <li>World Health Organization (WHO) Global Health Observatory OData API &amp; World Bank — <em>Global Health Panel 2000–2025</em> (CC BY-NC-SA 3.0 IGO).</li>
 <li>Prof. Dr. Serpil Aktaş Altunay — <em>İST367 İstatistiksel Yöntemler II Ders Notları</em>, Hacettepe Üniversitesi İstatistik Bölümü.</li>
@@ -5440,7 +5441,6 @@ W = 0.99238, p-value = 0.732</code></pre>
 <li>Erbaş, S. O., &amp; Olmuş, H. (2006). <em>Deney Düzenleri ve İstatistik Analizleri</em>. Gazi Kitabevi.</li>
 <li>Şenoğlu, B., &amp; Acıtaş, Ş. (2011). <em>İstatistiksel Deney Tasarımı</em>. Nobel Yayınevi.</li>
 </ul>
-</section>
 </section>
 
 </main>

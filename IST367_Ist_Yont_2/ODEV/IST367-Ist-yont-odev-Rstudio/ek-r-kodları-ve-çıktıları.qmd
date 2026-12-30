@@ -1,0 +1,1104 @@
+---
+title: "Ek - R Kodları Çıktıları"
+author: "Hasan Efe Kocasu - 2240329066"
+date: "2027-01-03"
+date-format: "DD MMMM YYYY"
+lang: tr
+format:
+  html:
+    theme: flatly
+    toc: true
+    toc-location: left
+    toc-depth: 2
+    toc-title: "İçindekiler"
+    number-sections: false
+    code-fold: false
+    code-copy: false
+    code-overflow: wrap
+    embed-resources: true
+    df-print: default
+    fig-format: png
+    fig-dpi: 300
+    fig-align: center
+    fig-width: 9.5
+    fig-height: 4.5
+execute:
+  echo: true
+  warning: false
+  message: false
+---
+
+## Ek - R Kodları ve Çıktıları
+
+
+```{r}
+#| label: setup
+#| include: false
+
+# Eksik paket varsa R konsolunda bir kez calistir:
+# install.packages(c("nortest", "car", "agricolae", "gplots", "ez", "knitr"))
+
+library(nortest)
+library(car)
+library(agricolae)
+library(gplots)
+library(ez)
+library(knitr)
+
+
+
+# Tablo icin p-degeri bicimlendirme
+p_yaz <- function(p) {
+  sapply(p, function(x) {
+    if (is.na(x)) return("NA")
+    if (x < 0.0001) return("< 0.0001")
+    return(sprintf("%.4f", x))
+  })
+}
+
+# Metin ici matematiksel p-degeri ("= 0.1234" veya "< 0.0001")
+p_esit <- function(p) {
+  if (is.na(p)) return("= NA")
+  if (p < 0.0001) return("< 0.0001")
+  return(paste("=", sprintf("%.4f", p)))
+}
+
+# Grup buyuklugune gore normallik testi (nj < 50: Shapiro-Wilk, nj >= 50: Lilliefors KS)
+normallik_tablo <- function(deger, grup) {
+  grup <- factor(grup)
+  sonuc <- data.frame(
+    Grup = character(),
+    n = integer(),
+    Test = character(),
+    Istatistik = numeric(),
+    p_num = numeric(),
+    p_degeri = character(),
+    Karar = character(),
+    stringsAsFactors = FALSE
+  )
+  for (g in levels(grup)) {
+    x <- deger[grup == g & !is.na(deger)]
+    n <- length(x)
+    if (n < 3) {
+      t_adi <- "Yetersiz n"
+      ist <- NA_real_
+      pval <- NA_real_
+      karar <- "Test uygulanamadı"
+    } else if (n < 50) {
+      t_obj <- shapiro.test(x)
+      t_adi <- "Shapiro-Wilk"
+      ist <- round(as.numeric(t_obj$statistic), 4)
+      pval <- as.numeric(t_obj$p.value)
+      karar <- ifelse(pval > 0.05, "Normal (H0 reddedilemez)", "Normal değil (H0 red)")
+    } else {
+      t_obj <- lillie.test(x)
+      t_adi <- "Lilliefors (KS)"
+      ist <- round(as.numeric(t_obj$statistic), 4)
+      pval <- as.numeric(t_obj$p.value)
+      karar <- ifelse(pval > 0.05, "Normal (H0 reddedilemez)", "Normal değil (H0 red)")
+    }
+    sonuc <- rbind(sonuc, data.frame(
+      Grup = g,
+      n = n,
+      Test = t_adi,
+      Istatistik = ist,
+      p_num = pval,
+      p_degeri = p_yaz(pval),
+      Karar = karar,
+      stringsAsFactors = FALSE
+    ))
+  }
+  return(sonuc)
+}
+
+# Varyans homojenligi test ozet tablosu (Levene mean, Levene median, Bartlett)
+varyans_ozet <- function(lev_mean, lev_med, bart) {
+  p_vec <- c(lev_mean[["Pr(>F)"]][1], lev_med[["Pr(>F)"]][1], bart$p.value)
+  data.frame(
+    Test = c("Levene (mean)", "Levene (median)", "Bartlett"),
+    Istatistik = round(c(lev_mean$`F value`[1],
+                         lev_med$`F value`[1],
+                         as.numeric(bart$statistic)), 4),
+    sd = c(paste0(lev_mean$Df[1], "; ", lev_mean$Df[2]),
+           paste0(lev_med$Df[1], "; ", lev_med$Df[2]),
+           as.character(bart$parameter)),
+    p_degeri = p_yaz(p_vec),
+    Karar = ifelse(p_vec > 0.05, "Homojen (H0 reddedilemez)", "Homojen değil (H0 red)"),
+    stringsAsFactors = FALSE
+  )
+}
+
+# TukeyHSD ciktisini karar sutunlu tabloya cevirme
+tukey_tablo <- function(tk_mat) {
+  df_t <- as.data.frame(tk_mat)
+  data.frame(
+    Karsilastirma = rownames(df_t),
+    Fark = round(df_t$diff, 3),
+    Alt_95 = round(df_t$lwr, 3),
+    Ust_95 = round(df_t$upr, 3),
+    p_degeri = p_yaz(df_t[["p adj"]]),
+    Karar = ifelse(df_t[["p adj"]] < 0.05, "Fark anlamlı", "Fark anlamlı değil"),
+    row.names = NULL,
+    stringsAsFactors = FALSE
+  )
+}
+
+# Ek paket gerektirmeyen carpiklik ve basiklik (normal dagilim: 0 ve 3)
+carpiklik <- function(x) {
+  x <- x[is.finite(x)]
+  if (length(x) == 0) return(NA_real_)
+  m <- mean(x)
+  s <- sqrt(mean((x - m)^2))
+  if (s == 0) return(NA_real_)
+  mean(((x - m) / s)^3)
+}
+
+basiklik <- function(x) {
+  x <- x[is.finite(x)]
+  if (length(x) == 0) return(NA_real_)
+  m <- mean(x)
+  s <- sqrt(mean((x - m)^2))
+  if (s == 0) return(NA_real_)
+  mean(((x - m) / s)^4)
+}
+```
+
+```{r}
+#| label: veri-hazirlik
+
+# Ham panel verinin okunmasi
+ham_veri <- read.csv("who_health_panel.csv", na.strings = c("", "NA"))
+
+# Tek kesit analizleri (1, 3 ve 4) icin 2021 yili ve cografi sinifi tanimli ulkeler
+veri_2021 <- ham_veri[ham_veri$year == 2021 &
+                      !is.na(ham_veri$who_region) &
+                      !is.na(ham_veri$continent), ]
+
+# 3. analiz (RCBD) icin 3 duzeyli saglik harcamasi faktoru (Low + Medium birlestirildi)
+veri_2021$harcama_3 <- NA_character_
+veri_2021$harcama_3[veri_2021$health_spend_class %in% c("Low (<3% GDP)", "Medium (3-6% GDP)")] <- "Dusuk-Orta (<%6)"
+veri_2021$harcama_3[veri_2021$health_spend_class %in% "High (6-9% GDP)"] <- "Yuksek (%6-9)"
+veri_2021$harcama_3[veri_2021$health_spend_class %in% "Very high (9%+ GDP)"] <- "Cok Yuksek (%9+)"
+veri_2021$harcama_3 <- factor(
+  veri_2021$harcama_3,
+  levels = c("Dusuk-Orta (<%6)", "Yuksek (%6-9)", "Cok Yuksek (%9+)")
+)
+
+# 4. analiz (2x3) icin 2 duzeyli saglik harcamasi ve 3 duzeyli cocuk olumlulugu faktorleri
+veri_2021$harcama_2 <- NA_character_
+veri_2021$harcama_2[veri_2021$health_spend_class %in% c("Low (<3% GDP)", "Medium (3-6% GDP)")] <- "<%6"
+veri_2021$harcama_2[veri_2021$health_spend_class %in% c("High (6-9% GDP)", "Very high (9%+ GDP)")] <- "%6+"
+veri_2021$harcama_2 <- factor(veri_2021$harcama_2, levels = c("<%6", "%6+"))
+
+veri_2021$cocuk_olum_3 <- NA_character_
+veri_2021$cocuk_olum_3[veri_2021$child_mortality_class %in% c("Very low (<5)", "Low (5-15)")] <- "Dusuk (<15)"
+veri_2021$cocuk_olum_3[veri_2021$child_mortality_class %in% "Moderate (15-30)"] <- "Orta (15-30)"
+veri_2021$cocuk_olum_3[veri_2021$child_mortality_class %in% c("High (30-60)", "Very high (60+)")] <- "Yuksek (30+)"
+veri_2021$cocuk_olum_3 <- factor(
+  veri_2021$cocuk_olum_3,
+  levels = c("Dusuk (<15)", "Orta (15-30)", "Yuksek (30+)")
+)
+
+# Genel boyut kontrolu
+cat("Ham veri boyutu:", nrow(ham_veri), "satir x", ncol(ham_veri), "sutun\n")
+cat("2021 tek kesit ulke sayisi:", nrow(veri_2021), "\n")
+```
+
+```{r}
+#| label: birim-ozet
+
+degiskenler <- c("road_death_rate_per_100k", "health_spend_pct_gdp",
+                 "diabetes_pct", "hospital_beds_per_10k")
+birim_tab <- do.call(rbind, lapply(degiskenler, function(v) {
+  x <- veri_2021[[v]]
+  data.frame(
+    Degisken = v,
+    n = sum(!is.na(x)),
+    Min = round(min(x, na.rm = TRUE), 2),
+    Medyan = round(median(x, na.rm = TRUE), 2),
+    Ortalama = round(mean(x, na.rm = TRUE), 2),
+    Max = round(max(x, na.rm = TRUE), 2)
+  )
+}))
+kable(birim_tab, row.names = FALSE,
+      caption = "2021 Yılı Bağımlı Değişkenlerinin Aralık ve Birim Özeti")
+
+# diabetes_pct gostergesinin kita ortalamalariyla birim dogrulamasi
+diab_kita <- aggregate(diabetes_pct ~ continent, data = veri_2021, mean, na.rm = TRUE)
+diab_kita$diabetes_pct <- round(diab_kita$diabetes_pct, 1)
+kable(diab_kita, row.names = FALSE,
+      caption = "Kıtalara Göre diabetes_pct Ortalamaları (Tedavi Kapsayıcılığı Teyidi, %)")
+
+diab_min <- round(min(veri_2021$diabetes_pct, na.rm = TRUE), 2)
+diab_max <- round(max(veri_2021$diabetes_pct, na.rm = TRUE), 2)
+diab_eur <- diab_kita$diabetes_pct[diab_kita$continent == "Europe"]
+diab_afr <- diab_kita$diabetes_pct[diab_kita$continent == "Africa"]
+```
+
+```{r}
+#| label: a1-veri
+
+veri1 <- veri_2021[!is.na(veri_2021$road_death_rate_per_100k) &
+                   veri_2021$road_death_rate_per_100k >= 0,
+                   c("country_code", "country_name", "who_region", "road_death_rate_per_100k")]
+veri1$who_region <- factor(veri1$who_region)
+veri1$y <- sqrt(veri1$road_death_rate_per_100k)  # Karekok donusumu
+
+table(veri1$who_region)
+
+# Ham olcek ile karekok donusumunun varsayim karsilastirmasi
+norm1_ham <- normallik_tablo(veri1$road_death_rate_per_100k, veri1$who_region)
+norm1_sq  <- normallik_tablo(veri1$y, veri1$who_region)
+lev1_ham  <- leveneTest(road_death_rate_per_100k ~ who_region, data = veri1, center = mean)
+lev1_sq   <- leveneTest(y ~ who_region, data = veri1, center = mean)
+
+donusum_tab1 <- data.frame(
+  Olcek = c("Ham (road_death_rate_per_100k)", "Karekök (sqrt)"),
+  Normal_Grup = c(paste0(sum(norm1_ham$p_num > 0.05), " / ", nrow(norm1_ham)),
+                  paste0(sum(norm1_sq$p_num > 0.05), " / ", nrow(norm1_sq))),
+  En_Kucuk_Norm_p = p_yaz(c(min(norm1_ham$p_num), min(norm1_sq$p_num))),
+  Levene_mean_p = p_yaz(c(lev1_ham[["Pr(>F)"]][1], lev1_sq[["Pr(>F)"]][1]))
+)
+kable(donusum_tab1, row.names = FALSE,
+      caption = "Ham ve Karekök Dönüşümlü Ölçeğin Varsayım Karşılaştırması")
+```
+
+```{r}
+#| label: a1-tanimlayici
+
+t1_ham <- aggregate(road_death_rate_per_100k ~ who_region, data = veri1,
+                    function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
+t1_sq  <- aggregate(y ~ who_region, data = veri1,
+                    function(x) c(mean = mean(x), sd = sd(x),
+                                  min = min(x), med = median(x), max = max(x)))
+
+t1_ham
+t1_sq
+
+ozet1 <- data.frame(
+  WHO_Bolge = as.character(t1_ham$who_region),
+  N = as.integer(t1_ham$road_death_rate_per_100k[, "n"]),
+  Ort_Ham = round(t1_ham$road_death_rate_per_100k[, "mean"], 2),
+  SS_Ham = round(t1_ham$road_death_rate_per_100k[, "sd"], 2),
+  Ort_Sqrt = round(t1_sq$y[, "mean"], 3),
+  SS_Sqrt = round(t1_sq$y[, "sd"], 3),
+  Medyan_Sqrt = round(t1_sq$y[, "med"], 3),
+  stringsAsFactors = FALSE
+)
+
+toplam1 <- data.frame(
+  WHO_Bolge = "Toplam",
+  N = nrow(veri1),
+  Ort_Ham = round(mean(veri1$road_death_rate_per_100k), 2),
+  SS_Ham = round(sd(veri1$road_death_rate_per_100k), 2),
+  Ort_Sqrt = round(mean(veri1$y), 3),
+  SS_Sqrt = round(sd(veri1$y), 3),
+  Medyan_Sqrt = round(median(veri1$y), 3),
+  stringsAsFactors = FALSE
+)
+kable(rbind(ozet1, toplam1), row.names = FALSE,
+      caption = "WHO Bölgelerine Göre Tanımlayıcı İstatistikler (2021)")
+
+yuksek1 <- which.max(ozet1$Ort_Sqrt)
+dusuk1  <- which.min(ozet1$Ort_Sqrt)
+```
+
+```{r}
+#| label: a1-grafik
+#| fig-height: 4.3
+
+par(mfrow = c(1, 2))
+boxplot(road_death_rate_per_100k ~ who_region, data = veri1,
+        xlab = "WHO Bölgesi", ylab = "Ölüm Hızı (/100.000)",
+        col = "lightgray", main = "Kutu Grafiği (Ham Ölçek)")
+boxplot(y ~ who_region, data = veri1,
+        xlab = "WHO Bölgesi", ylab = "sqrt(Ölüm Hızı)",
+        col = "lightblue", main = "Kutu Grafiği (Karekök Ölçeği)")
+par(mfrow = c(1, 1))
+
+plotmeans(veri1$y ~ veri1$who_region,
+          xlab = "WHO Bölgesi", ylab = "Means (sqrt)",
+          connect = TRUE, pch = 16, n.label = TRUE,
+          main = "WHO Bölgesine Göre Ortalama ve %95 Güven Aralıkları")
+abline(h = mean(veri1$y), col = "blue", lty = 2)
+```
+
+```{r}
+#| label: a1-normallik
+#| fig-height: 5.5
+
+norm1 <- normallik_tablo(veri1$y, veri1$who_region)
+kable(norm1[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Grup İçi Normallik Testleri (nj < 50: Shapiro-Wilk, nj >= 50: Lilliefors KS)")
+
+par(mfrow = c(2, 3), mar = c(4, 4, 3, 1))
+for (g in levels(veri1$who_region)) {
+  xg <- veri1$y[veri1$who_region == g]
+  qqnorm(xg, main = paste("Normal Q-Q:", g),
+         xlab = "Teorik Kantiller", ylab = "Gözlem Kantilleri")
+  qqline(xg, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+min_p1 <- min(norm1$p_num)
+all_norm1 <- all(norm1$p_num > 0.05)
+```
+
+```{r}
+#| label: a1-varyans
+
+lev1_mean <- leveneTest(y ~ who_region, data = veri1, center = mean)
+lev1_med  <- leveneTest(y ~ who_region, data = veri1, center = median)
+bart1     <- bartlett.test(y ~ who_region, data = veri1)
+
+lev1_mean
+lev1_med
+bart1
+
+var1_tab <- varyans_ozet(lev1_mean, lev1_med, bart1)
+kable(var1_tab, row.names = FALSE, caption = "Varyansların Homojenliği Testleri Özeti")
+
+F_lev1_mean <- lev1_mean$`F value`[1]
+p_lev1_mean <- lev1_mean[["Pr(>F)"]][1]
+df1_lev     <- lev1_mean$Df[1]
+df2_lev     <- lev1_mean$Df[2]
+F_lev1_tab  <- qf(0.95, df1_lev, df2_lev)
+p_lev1_med  <- lev1_med[["Pr(>F)"]][1]
+p_bart1     <- bart1$p.value
+```
+
+```{r}
+#| label: a1-anova
+
+options(contrasts = c("contr.treatment", "contr.poly"))
+model1 <- aov(y ~ who_region, data = veri1)
+anova1 <- summary(model1)
+anova1
+
+a1_tab <- anova1[[1]]
+F1     <- a1_tab[1, "F value"]
+df1_1  <- a1_tab[1, "Df"]
+df1_2  <- a1_tab[2, "Df"]
+F1_tab <- qf(0.95, df1_1, df1_2)
+p1     <- a1_tab[1, "Pr(>F)"]
+eta2_1 <- a1_tab[1, "Sum Sq"] / sum(a1_tab[, "Sum Sq"])
+
+c(F_hesap = round(F1, 2), F_tablo = round(F1_tab, 2), Eta_kare = round(eta2_1, 4))
+```
+
+```{r}
+#| label: a1-artik
+
+artik1 <- residuals(model1)
+ad1 <- ad.test(artik1)
+sw1 <- shapiro.test(artik1)
+ad1
+sw1
+
+p_ad1 <- ad1$p.value
+p_sw1 <- sw1$p.value
+
+par(mfrow = c(1, 2))
+hist(artik1, main = "Artıkların Histogramı (1. Analiz)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik1, main = "Artıkların Normal Q-Q Grafiği (1. Analiz)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
+qqline(artik1, col = "red")
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#| label: a1-posthoc
+#| fig-height: 5.0
+
+tukey1 <- TukeyHSD(model1, "who_region", conf.level = 0.95)
+tk1_df <- tukey_tablo(tukey1$who_region)
+kable(tk1_df, row.names = FALSE,
+      caption = "Tukey-Kramer İkili Karşılaştırma Tablosu (α = 0.05)")
+
+par(mar = c(5, 8.5, 4, 2))
+plot(tukey1, las = 1, cex.axis = 0.78)
+par(mar = c(5, 4, 4, 2) + 0.1)
+
+snk1 <- SNK.test(model1, "who_region", alpha = 0.05, group = TRUE, console = FALSE)
+snk1$statistics
+kable(snk1$groups, caption = "SNK Homojen Alt Kümeleri (Aynı harfi paylaşmayanlar farklıdır)")
+
+anlamli1  <- sum(tk1_df$Karar == "Fark anlamlı")
+anlamsiz1 <- sum(tk1_df$Karar == "Fark anlamlı değil")
+```
+
+```{r}
+#| label: a2-veri
+
+yillar <- c(2005, 2010, 2015, 2020)
+ham_veri2 <- ham_veri[ham_veri$year %in% yillar &
+                      !is.na(ham_veri$who_region) &
+                      !is.na(ham_veri$continent) &
+                      !is.na(ham_veri$health_spend_pct_gdp) &
+                      ham_veri$health_spend_pct_gdp > 0, ]
+
+# Tum 4 yilda tam olarak 1 gozlemi bulunan dengeli panel ulkelerinin secimi
+yil_mat <- table(ham_veri2$country_code, ham_veri2$year)
+tam_ulkeler <- rownames(yil_mat)[rowSums(yil_mat == 1) == length(yillar)]
+
+veri2 <- ham_veri2[ham_veri2$country_code %in% tam_ulkeler,
+                   c("country_code", "country_name", "year", "health_spend_pct_gdp")]
+veri2$country_code <- factor(veri2$country_code)
+veri2$year_f <- factor(veri2$year, levels = yillar)
+veri2$y <- log(veri2$health_spend_pct_gdp)
+
+# Eslesmeli t-testlerinin dogru ulkeleri eslestirmesi icin (year_f, country_code) siralamasi
+veri2 <- veri2[order(veri2$year_f, veri2$country_code), ]
+stopifnot(all(table(veri2$country_code, veri2$year_f) == 1))
+
+cat("Dengeli panel ulke sayisi (n):", nlevels(veri2$country_code),
+    "| Toplam satir:", nrow(veri2), "\n")
+
+# Ham ve log donusumlu olcekte yil ici normallik karsilastirmasi
+norm2_ham <- normallik_tablo(veri2$health_spend_pct_gdp, veri2$year_f)
+norm2_log <- normallik_tablo(veri2$y, veri2$year_f)
+
+donusum_tab2 <- data.frame(
+  Olcek = c("Ham (health_spend_pct_gdp, %)", "Logaritmik (log)"),
+  Normal_Yil = c(paste0(sum(norm2_ham$p_num > 0.05), " / 4"),
+                 paste0(sum(norm2_log$p_num > 0.05), " / 4")),
+  En_Kucuk_Norm_p = p_yaz(c(min(norm2_ham$p_num), min(norm2_log$p_num)))
+)
+kable(donusum_tab2, row.names = FALSE,
+      caption = "Ham ve Logaritmik Ölçeğin Yıl İçi Normallik Karşılaştırması")
+```
+
+```{r}
+#| label: a2-tanimlayici
+
+t2_ham <- aggregate(health_spend_pct_gdp ~ year_f, data = veri2,
+                    function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
+t2_log <- aggregate(y ~ year_f, data = veri2,
+                    function(x) c(mean = mean(x), sd = sd(x),
+                                  min = min(x), med = median(x), max = max(x)))
+
+t2_ham
+t2_log
+
+ozet2 <- data.frame(
+  Yil = as.character(t2_ham$year_f),
+  N = as.integer(t2_ham$health_spend_pct_gdp[, "n"]),
+  Ort_Yuzde = round(t2_ham$health_spend_pct_gdp[, "mean"], 2),
+  SS_Yuzde = round(t2_ham$health_spend_pct_gdp[, "sd"], 2),
+  Ort_Log = round(t2_log$y[, "mean"], 3),
+  SS_Log = round(t2_log$y[, "sd"], 3),
+  Medyan_Log = round(t2_log$y[, "med"], 3),
+  stringsAsFactors = FALSE
+)
+kable(ozet2, row.names = FALSE,
+      caption = paste0("Yıllara Göre Tanımlayıcı İstatistikler (n = ", nlevels(veri2$country_code), " ülke × 4 yıl)"))
+```
+
+```{r}
+#| label: a2-grafik
+#| fig-height: 4.3
+
+par(mfrow = c(1, 2))
+boxplot(health_spend_pct_gdp ~ year_f, data = veri2,
+        xlab = "Yıl", ylab = "Sağlık Harcaması (% GSYİH)",
+        col = "lightgray", main = "Kutu Grafiği (Ham Ölçek)")
+boxplot(y ~ year_f, data = veri2,
+        xlab = "Yıl", ylab = "log(Sağlık Harcaması % GSYİH)",
+        col = "lightblue", main = "Kutu Grafiği (Logaritmik Ölçek)")
+par(mfrow = c(1, 1))
+
+plotmeans(veri2$y ~ veri2$year_f,
+          xlab = "Yıl", ylab = "Means (log)",
+          connect = TRUE, pch = 16, n.label = TRUE,
+          main = "Yıllara Göre Ortalama ve %95 Güven Aralıkları")
+abline(h = mean(veri2$y), col = "blue", lty = 2)
+```
+
+```{r}
+#| label: a2-anova
+#| fig-height: 5.0
+
+norm2 <- normallik_tablo(veri2$y, veri2$year_f)
+kable(norm2[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Yıl Bazında Normallik Testleri (nj >= 50 → Lilliefors KS)")
+
+par(mfrow = c(2, 2), mar = c(4, 4, 3, 1))
+for (yr in levels(veri2$year_f)) {
+  xy <- veri2$y[veri2$year_f == yr]
+  qqnorm(xy, main = paste("Normal Q-Q:", yr),
+         xlab = " ", ylab = "Gözlem Kantilleri")
+  qqline(xy, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+# Tekrarli olcumlu ANOVA ve Mauchly kuresellik testi
+model2_ez <- ezANOVA(
+  data = veri2,
+  dv = y,
+  wid = country_code,
+  within = year_f,
+  detailed = TRUE,
+  return_aov = TRUE
+)
+model2_ez$ANOVA
+model2_ez[["Mauchly's Test for Sphericity"]]
+model2_ez[["Sphericity Corrections"]]
+
+m2_satir  <- model2_ez[["Mauchly's Test for Sphericity"]][1, ]
+a2_satir  <- model2_ez$ANOVA[model2_ez$ANOVA$Effect == "year_f", ]
+sc2_satir <- model2_ez[["Sphericity Corrections"]][1, ]
+
+# Ders kurali: Mauchly p < 0.05 ise eps < 0.75 -> GG, eps >= 0.75 -> HF
+if (m2_satir$p < 0.05 && sc2_satir$GGe < 0.75) {
+  duzeltme_adi <- "Greenhouse-Geisser"
+  eps_sec <- sc2_satir$GGe
+  p2_sec  <- sc2_satir[["p[GG]"]]
+} else if (m2_satir$p < 0.05) {
+  duzeltme_adi <- "Huynh-Feldt"
+  eps_sec <- sc2_satir$HFe
+  p2_sec  <- sc2_satir[["p[HF]"]]
+} else {
+  duzeltme_adi <- "Düzeltmesiz (Küresellik sağlandı)"
+  eps_sec <- 1
+  p2_sec  <- a2_satir$p
+}
+
+df2_sec1 <- eps_sec * a2_satir$DFn
+df2_sec2 <- eps_sec * a2_satir$DFd
+F2_tab   <- qf(0.95, df2_sec1, df2_sec2)
+c(secilen = duzeltme_adi,
+  eps = round(eps_sec, 4),
+  sd_zaman = round(df2_sec1, 2),
+  sd_hata = round(df2_sec2, 2),
+  F_tablo = round(F2_tab, 2))
+```
+
+```{r}
+#| label: a2-artik-duyarlilik
+
+model2_lm <- aov(y ~ country_code + year_f, data = veri2)
+artik2 <- residuals(model2_lm)
+ad2 <- ad.test(artik2)
+sw2 <- shapiro.test(artik2)
+ad2
+sw2
+
+carp2 <- round(carpiklik(artik2), 3)
+bas2  <- round(basiklik(artik2), 3)
+c(carpiklik = carp2, basiklik = bas2)
+
+par(mfrow = c(1, 2))
+hist(artik2, main = "Artıkların Histogramı (2. Analiz)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik2, main = "Artıkların Normal Q-Q Grafiği (2. Analiz)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
+qqline(artik2, col = "red")
+par(mfrow = c(1, 1))
+
+# |z| > 3 artik ureten ulkelerin dengeli paneli korumak icin 4 yildan birlikte cikarilmasi
+z_artik2 <- as.numeric(scale(artik2))
+aykiri_satir <- which(abs(z_artik2) > 3)
+aykiri_ulkeler <- unique(as.character(veri2$country_code[aykiri_satir]))
+
+n2_temiz <- nlevels(veri2$country_code)
+F2_duy <- NA_real_
+p2_duy_sec <- NA_real_
+duzeltme_duy <- NA_character_
+
+if (length(aykiri_ulkeler) > 0) {
+  kable(veri2[aykiri_satir, c("country_code", "country_name", "year", "health_spend_pct_gdp")],
+        row.names = FALSE,
+        caption = paste0("|z| > 3 Artık Üreten Gözlemler (", length(aykiri_ulkeler), " farklı ülke)"))
+
+  veri2_temiz <- veri2[!(veri2$country_code %in% aykiri_ulkeler), ]
+  veri2_temiz$country_code <- factor(veri2_temiz$country_code)
+  veri2_temiz <- veri2_temiz[order(veri2_temiz$year_f, veri2_temiz$country_code), ]
+  n2_temiz <- nlevels(veri2_temiz$country_code)
+
+  model2_duyarli <- ezANOVA(
+    data = veri2_temiz, dv = y, wid = country_code, within = year_f, detailed = TRUE
+  )
+  m2_duy <- model2_duyarli[["Mauchly's Test for Sphericity"]][1, ]
+  a2_duy <- model2_duyarli$ANOVA[model2_duyarli$ANOVA$Effect == "year_f", ]
+  sc2_duy <- model2_duyarli[["Sphericity Corrections"]][1, ]
+  F2_duy <- a2_duy$F
+
+  if (m2_duy$p < 0.05 && sc2_duy$GGe < 0.75) {
+    duzeltme_duy <- "Greenhouse-Geisser"
+    p2_duy_sec <- sc2_duy[["p[GG]"]]
+  } else if (m2_duy$p < 0.05) {
+    duzeltme_duy <- "Huynh-Feldt"
+    p2_duy_sec <- sc2_duy[["p[HF]"]]
+  } else {
+    duzeltme_duy <- "Düzeltmesiz"
+    p2_duy_sec <- a2_duy$p
+  }
+
+  model2_duyarli$ANOVA
+  model2_duyarli[["Sphericity Corrections"]]
+}
+```
+
+```{r}
+#| label: a2-pairwise
+
+pt2 <- pairwise.t.test(veri2$y, veri2$year_f, paired = TRUE, p.adjust.method = "bonferroni")
+pt2
+
+# Sunuma aktarmaya hazir duzenli ciftler tablosu
+pt2_mat <- pt2$p.value
+cift_list2 <- list()
+idx_k <- 1
+for (r in seq_len(nrow(pt2_mat))) {
+  for (c_i in seq_len(ncol(pt2_mat))) {
+    pv <- pt2_mat[r, c_i]
+    if (!is.na(pv)) {
+      cift_list2[[idx_k]] <- data.frame(
+        Yil_Cifti = paste(colnames(pt2_mat)[c_i], "-", rownames(pt2_mat)[r]),
+        p_Bonferroni = p_yaz(pv),
+        Karar = ifelse(pv < 0.05, "Fark anlamlı", "Fark anlamlı değil"),
+        stringsAsFactors = FALSE
+      )
+      idx_k <- idx_k + 1
+    }
+  }
+}
+pt2_df <- do.call(rbind, cift_list2)
+kable(pt2_df, row.names = FALSE,
+      caption = "Bonferroni Düzeltmeli Eşleştirilmiş t-Testi Karşılaştırmaları (α = 0.05)")
+
+anlamli_cift2  <- sum(pt2_df$Karar == "Fark anlamlı")
+toplam_cift2   <- nrow(pt2_df)
+anlamsiz_cift2 <- pt2_df$Yil_Cifti[pt2_df$Karar == "Fark anlamlı değil"]
+anlamsiz_metin2 <- if (length(anlamsiz_cift2) > 0) paste(anlamsiz_cift2, collapse = ", ") else "Yok (tüm çiftler anlamlı farklıdır)"
+```
+
+```{r}
+#| label: a3-capraz-hucre
+
+veri3_ham <- veri_2021[!is.na(veri_2021$harcama_3) & !is.na(veri_2021$diabetes_pct),
+                       c("country_code", "country_name", "continent", "harcama_3", "diabetes_pct")]
+veri3_ham$continent <- factor(veri3_ham$continent)
+
+# Kita x harcama bandi ulke sayilari (n_ij)
+tab3_nij <- table(veri3_ham$continent, veri3_ham$harcama_3)
+bos_hucre3 <- sum(tab3_nij == 0)
+kable(as.data.frame.matrix(addmargins(tab3_nij)),
+      caption = paste0("Kıta × Sağlık Harcaması Ülke Sayıları Çapraz Tablosu (Boş hücre: ", bos_hucre3, ")"))
+
+hucre3 <- aggregate(diabetes_pct ~ continent + harcama_3, data = veri3_ham,
+                    function(x) c(n = length(x), mean = mean(x), sd = sd(x),
+                                  se = ifelse(length(x) > 1, sd(x) / sqrt(length(x)), NA_real_)))
+veri3 <- data.frame(
+  continent = hucre3$continent,
+  harcama_3 = hucre3$harcama_3,
+  n = as.integer(hucre3$diabetes_pct[, "n"]),
+  y = as.numeric(hucre3$diabetes_pct[, "mean"]),
+  sd_hucre = as.numeric(hucre3$diabetes_pct[, "sd"]),
+  se_hucre = as.numeric(hucre3$diabetes_pct[, "se"])
+)
+kable(veri3, digits = 2, row.names = FALSE,
+      caption = "15 Hücre Özeti (Ülke Sayısı n_ij, Ortalama %, SS ve Standart Hata)")
+
+b3 <- nlevels(veri3$continent)
+k3 <- nlevels(veri3$harcama_3)
+sd3_hata <- (b3 - 1) * (k3 - 1) - bos_hucre3
+cat("Blok (b):", b3, "| Deneme (k):", k3, "| Hata sd (b-1)(k-1) - kayıp:", sd3_hata, "\n")
+```
+
+```{r}
+#| label: a3-tanim-grafik
+
+t3_den <- aggregate(y ~ harcama_3, data = veri3, function(x) c(mean = mean(x), sd = sd(x)))
+t3_blk <- aggregate(y ~ continent, data = veri3, function(x) c(mean = mean(x), sd = sd(x)))
+t3_den
+t3_blk
+
+ozet3_den <- data.frame(Harcama = as.character(t3_den$harcama_3),
+                        Ort = round(t3_den$y[, "mean"], 2),
+                        SS = round(t3_den$y[, "sd"], 2),
+                        stringsAsFactors = FALSE)
+ozet3_blk <- data.frame(Kita = as.character(t3_blk$continent),
+                        Ort = round(t3_blk$y[, "mean"], 2),
+                        SS = round(t3_blk$y[, "sd"], 2),
+                        stringsAsFactors = FALSE)
+kable(ozet3_den, row.names = FALSE, caption = "Deneme (Sağlık Harcaması) Ortalamaları – 15 Hücre")
+kable(ozet3_blk, row.names = FALSE, caption = "Blok (Kıta) Ortalamaları – 15 Hücre")
+
+par(mfrow = c(1, 2), oma = c(0, 0, 2, 0))
+plotmeans(veri3$y ~ veri3$harcama_3, xlab = "Sağlık Harcaması", ylab = "Means (%)",
+          connect = TRUE, pch = 16, n.label = TRUE, cex.axis = 0.78)
+abline(h = mean(veri3$y), col = "blue", lty = 2)
+plotmeans(veri3$y ~ veri3$continent, xlab = "Kıta (Blok)", ylab = "Means (%)",
+          connect = TRUE, pch = 16, n.label = TRUE, cex.axis = 0.78)
+abline(h = mean(veri3$y), col = "blue", lty = 2)
+mtext("RCBD Ortalama Grafikleri (Diyabet Tedavi Kapsayıcılığı, %)", side = 3, line = 0.2, outer = TRUE)
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#| label: a3-varsayim
+#| fig-height: 3.6
+
+norm3 <- normallik_tablo(veri3$y, veri3$harcama_3)
+kable(norm3[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Deneme Gruplarında Normallik Testleri (nj < 50 → Shapiro-Wilk)")
+
+par(mfrow = c(1, 3), mar = c(4, 4, 3, 1))
+for (g in levels(veri3$harcama_3)) {
+  xg <- veri3$y[veri3$harcama_3 == g]
+  qqnorm(xg, main = paste("Q-Q:", g),
+         xlab = "Teorik Kantiller", ylab = "Gözlem Kantilleri")
+  qqline(xg, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+lev3_mean <- leveneTest(y ~ harcama_3, data = veri3, center = mean)
+lev3_med  <- leveneTest(y ~ harcama_3, data = veri3, center = median)
+bart3     <- bartlett.test(y ~ harcama_3, data = veri3)
+
+var3_tab <- varyans_ozet(lev3_mean, lev3_med, bart3)
+kable(var3_tab, row.names = FALSE, caption = "Varyansların Homojenliği Testleri Özeti (Ham Ölçek)")
+
+p_lev3_mean <- lev3_mean[["Pr(>F)"]][1]
+p_lev3_med  <- lev3_med[["Pr(>F)"]][1]
+p_bart3     <- bart3$p.value
+```
+
+```{r}
+#| label: a3-anova
+
+options(contrasts = c("contr.treatment", "contr.poly"))
+model3 <- aov(y ~ harcama_3 + continent, data = veri3)
+anova3 <- summary(model3)
+anova3
+
+a3_tab <- anova3[[1]]
+F3_den <- a3_tab[1, "F value"]; p3_den <- a3_tab[1, "Pr(>F)"]
+F3_blk <- a3_tab[2, "F value"]; p3_blk <- a3_tab[2, "Pr(>F)"]
+df3_den <- a3_tab[1, "Df"]; df3_blk <- a3_tab[2, "Df"]; df3_res <- a3_tab[3, "Df"]
+F3_den_tab <- qf(0.95, df3_den, df3_res)
+F3_blk_tab <- qf(0.95, df3_blk, df3_res)
+eta3_den <- a3_tab[1, "Sum Sq"] / sum(a3_tab[, "Sum Sq"])
+eta3_blk <- a3_tab[2, "Sum Sq"] / sum(a3_tab[, "Sum Sq"])
+
+c(F_tablo_deneme = round(F3_den_tab, 2),
+  F_tablo_blok = round(F3_blk_tab, 2),
+  eta2_deneme = round(eta3_den, 4),
+  eta2_blok = round(eta3_blk, 4))
+```
+
+```{r}
+#| label: a3-artik-posthoc
+
+artik3 <- residuals(model3)
+sw3 <- shapiro.test(artik3)
+ad3 <- ad.test(artik3)
+sw3
+ad3
+
+par(mfrow = c(1, 2))
+hist(artik3, main = "Artıkların Histogramı (3. Analiz - RCBD)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik3, main = "Normal Q-Q Grafiği (RCBD)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
+qqline(artik3, col = "red")
+par(mfrow = c(1, 1))
+
+# Anlamli cikan deneme veya blok etkisi icin Post-Hoc (Tukey HSD ve SNK)
+if (p3_den < 0.05) {
+  tk3_den <- TukeyHSD(model3, "harcama_3", conf.level = 0.95)
+  kable(tukey_tablo(tk3_den$harcama_3), row.names = FALSE,
+        caption = "Deneme (harcama_3) Tukey HSD Sonuçları")
+  snk3_den <- SNK.test(model3, "harcama_3", alpha = 0.05, group = TRUE, console = FALSE)
+  kable(snk3_den$groups, caption = "Deneme (harcama_3) SNK Homojen Alt Kümeleri")
+}
+
+snk3_blk <- NULL
+if (p3_blk < 0.05) {
+  tk3_blk <- TukeyHSD(model3, "continent", conf.level = 0.95)
+  tk3_blk_df <- tukey_tablo(tk3_blk$continent)
+  kable(tk3_blk_df, row.names = FALSE,
+        caption = "Blok (Kıta) Tukey HSD Sonuçları (α = 0.05)")
+
+  par(mar = c(5, 8.5, 4, 2))
+  plot(tk3_blk, las = 1, cex.axis = 0.78)
+  par(mar = c(5, 4, 4, 2) + 0.1)
+
+  snk3_blk <- SNK.test(model3, "continent", alpha = 0.05, group = TRUE, console = FALSE)
+  kable(snk3_blk$groups, caption = "Blok (Kıta) SNK Homojen Alt Kümeleri")
+}
+```
+
+```{r}
+#| label: a3-agirlikli
+
+options(contrasts = c("contr.sum", "contr.poly"))
+model3_agir <- lm(y ~ harcama_3 + continent, data = veri3, weights = n)
+a3_agir <- Anova(model3_agir, type = 3)
+a3_agir
+options(contrasts = c("contr.treatment", "contr.poly"))
+
+F3_agir_den <- a3_agir["harcama_3", "F value"]
+p3_agir_den <- a3_agir["harcama_3", "Pr(>F)"]
+F3_agir_blk <- a3_agir["continent", "F value"]
+p3_agir_blk <- a3_agir["continent", "Pr(>F)"]
+
+kars3_tab <- data.frame(
+  Kaynak = c("harcama_3 (Deneme)", "continent (Blok)"),
+  Klasik_F = round(c(F3_den, F3_blk), 2),
+  Klasik_p = p_yaz(c(p3_den, p3_blk)),
+  Agirlikli_F = round(c(F3_agir_den, F3_agir_blk), 2),
+  Agirlikli_p = p_yaz(c(p3_agir_den, p3_agir_blk)),
+  Tutarlilik = ifelse((c(p3_den, p3_blk) < 0.05) == (c(p3_agir_den, p3_agir_blk) < 0.05),
+                      "Aynı karar", "Karar değişti"),
+  stringsAsFactors = FALSE
+)
+kable(kars3_tab, row.names = FALSE,
+      caption = "Klasik (Eşit Ağırlıklı) ve Ağırlıklı (weights = n) RCBD Karşılaştırması")
+```
+
+```{r}
+#| label: a4-veri-tanim
+
+veri4 <- veri_2021[!is.na(veri_2021$harcama_2) &
+                   !is.na(veri_2021$cocuk_olum_3) &
+                   !is.na(veri_2021$hospital_beds_per_10k) &
+                   veri_2021$hospital_beds_per_10k > 0,
+                   c("country_code", "country_name", "harcama_2", "cocuk_olum_3", "hospital_beds_per_10k")]
+veri4$y <- log(veri4$hospital_beds_per_10k)
+veri4$hucre <- interaction(veri4$harcama_2, veri4$cocuk_olum_3, drop = TRUE)
+
+hucre_tab4 <- table(veri4$harcama_2, veri4$cocuk_olum_3)
+df4_beklenen <- nrow(veri4) - length(levels(veri4$hucre))
+kable(as.data.frame.matrix(addmargins(hucre_tab4)),
+      caption = paste0("Hücre Gözlem Sayıları (n = ", nrow(veri4),
+                       ", en küçük hücre = ", min(hucre_tab4),
+                       ", df_Hata = ", df4_beklenen, ")"))
+
+# Ham vs. log olcegi varsayim karsilastirmasi
+norm4_ham <- normallik_tablo(veri4$hospital_beds_per_10k, veri4$hucre)
+norm4_log <- normallik_tablo(veri4$y, veri4$hucre)
+lev4_ham  <- leveneTest(hospital_beds_per_10k ~ hucre, data = veri4, center = mean)
+lev4_log  <- leveneTest(y ~ hucre, data = veri4, center = mean)
+
+donusum_tab4 <- data.frame(
+  Olcek = c("Ham (hospital_beds_per_10k)", "Logaritmik (log)"),
+  Normal_Hucre = c(paste0(sum(norm4_ham$p_num > 0.05), " / 6"),
+                   paste0(sum(norm4_log$p_num > 0.05), " / 6")),
+  En_Kucuk_Norm_p = p_yaz(c(min(norm4_ham$p_num), min(norm4_log$p_num))),
+  Levene_mean_p = p_yaz(c(lev4_ham[["Pr(>F)"]][1], lev4_log[["Pr(>F)"]][1]))
+)
+kable(donusum_tab4, row.names = FALSE,
+      caption = "Ham ve Logaritmik Ölçeğin Hücre İçi Varsayım Karşılaştırması")
+
+# Ana etki ve hucre bazinda tanimlayici istatistikler
+aggregate(hospital_beds_per_10k ~ harcama_2, data = veri4,
+          function(x) c(n = length(x), mean = round(mean(x), 2), sd = round(sd(x), 2)))
+aggregate(hospital_beds_per_10k ~ cocuk_olum_3, data = veri4,
+          function(x) c(n = length(x), mean = round(mean(x), 2), sd = round(sd(x), 2)))
+
+t4_ham <- aggregate(hospital_beds_per_10k ~ harcama_2 + cocuk_olum_3, data = veri4,
+                    function(x) c(n = length(x), mean = mean(x), sd = sd(x)))
+t4_log <- aggregate(y ~ harcama_2 + cocuk_olum_3, data = veri4,
+                    function(x) c(mean = mean(x), sd = sd(x)))
+
+ozet4 <- data.frame(
+  Harcama = as.character(t4_ham$harcama_2),
+  Cocuk_Olum = as.character(t4_ham$cocuk_olum_3),
+  N = as.integer(t4_ham$hospital_beds_per_10k[, "n"]),
+  Ort_Yatak = round(t4_ham$hospital_beds_per_10k[, "mean"], 1),
+  SS_Yatak = round(t4_ham$hospital_beds_per_10k[, "sd"], 1),
+  Ort_Log = round(t4_log$y[, "mean"], 3),
+  SS_Log = round(t4_log$y[, "sd"], 3),
+  stringsAsFactors = FALSE
+)
+kable(ozet4, row.names = FALSE,
+      caption = "6 Hücre Tanımlayıcı İstatistikleri (Ham ve log Ölçeği)")
+
+# Yorum kutusunda kullanilacak hucre ortalamalari
+y_d_az  <- ozet4$Ort_Yatak[ozet4$Harcama == "<%6" & ozet4$Cocuk_Olum == "Dusuk (<15)"]
+y_d_cok <- ozet4$Ort_Yatak[ozet4$Harcama == "%6+" & ozet4$Cocuk_Olum == "Dusuk (<15)"]
+y_o_az  <- ozet4$Ort_Yatak[ozet4$Harcama == "<%6" & ozet4$Cocuk_Olum == "Orta (15-30)"]
+y_o_cok <- ozet4$Ort_Yatak[ozet4$Harcama == "%6+" & ozet4$Cocuk_Olum == "Orta (15-30)"]
+y_y_az  <- ozet4$Ort_Yatak[ozet4$Harcama == "<%6" & ozet4$Cocuk_Olum == "Yuksek (30+)"]
+y_y_cok <- ozet4$Ort_Yatak[ozet4$Harcama == "%6+" & ozet4$Cocuk_Olum == "Yuksek (30+)"]
+```
+
+```{r}
+#| label: a4-grafik
+#| fig-width: 10.2
+#| fig-height: 4.5
+
+# Ana Etki Grafikleri (tapply + plot + axis + abline)
+par(mfrow = c(1, 2))
+mean_harcama <- tapply(veri4$y, veri4$harcama_2, mean)
+x_harcama <- seq_along(mean_harcama)
+plot(x = x_harcama, y = mean_harcama, type = "b", pch = 16, col = "blue",
+     lwd = 2, xaxt = "n", xlab = "Sağlık Harcaması",
+     ylab = "Mean of log(yatak)", main = "Main Effect Plot (harcama_2)")
+axis(1, at = x_harcama, labels = levels(veri4$harcama_2))
+abline(h = mean(veri4$y), lty = 2)
+
+mean_cocuk <- tapply(veri4$y, veri4$cocuk_olum_3, mean)
+x_cocuk <- seq_along(mean_cocuk)
+plot(x = x_cocuk, y = mean_cocuk, type = "b", pch = 16, col = "red",
+     lwd = 2, xaxt = "n", xlab = "Çocuk Ölümlülüğü",
+     ylab = "Mean of log(yatak)", main = "Main Effect Plot (cocuk_olum_3)")
+axis(1, at = x_cocuk, labels = levels(veri4$cocuk_olum_3))
+abline(h = mean(veri4$y), lty = 2)
+par(mfrow = c(1, 1))
+
+# Etkilesim Grafikleri (iki yonden)
+par(mfrow = c(1, 2))
+interaction.plot(
+  x.factor = veri4$cocuk_olum_3,
+  trace.factor = veri4$harcama_2,
+  response = veri4$y,
+  type = "b", pch = c(16, 17), col = c("blue", "red"), lwd = 2,
+  xlab = "Çocuk Ölümlülüğü", ylab = "Mean of log(yatak)",
+  trace.label = "harcama_2", main = "Interaction Plot (cocuk_olum × harcama)"
+)
+interaction.plot(
+  x.factor = veri4$harcama_2,
+  trace.factor = veri4$cocuk_olum_3,
+  response = veri4$y,
+  type = "b", pch = c(16, 15, 17), col = c("blue", "red", "darkgreen"), lwd = 2,
+  xlab = "Sağlık Harcaması", ylab = "Mean of log(yatak)",
+  trace.label = "cocuk_olum", main = "Interaction Plot (harcama × cocuk_olum)"
+)
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#| label: a4-varsayim
+#| fig-height: 5.5
+
+# 1. Yol: Tum gozlemler uzerinden genel normallik (Anderson-Darling)
+ad4_genel <- ad.test(veri4$y)
+ad4_genel
+
+# 2. Yol: Her bir alt grup (6 hucre) icin normallik (nj < 50: SW, nj >= 50: Lilliefors KS)
+norm4 <- normallik_tablo(veri4$y, veri4$hucre)
+kable(norm4[, c("Grup", "n", "Test", "Istatistik", "p_degeri", "Karar")],
+      row.names = FALSE,
+      caption = "Hücre İçi Normallik Testleri (nj < 50: Shapiro-Wilk, nj >= 50: Lilliefors KS)")
+
+par(mfrow = c(2, 3), mar = c(4, 4, 3, 1))
+for (h in levels(veri4$hucre)) {
+  xh <- veri4$y[veri4$hucre == h]
+  qqnorm(xh, main = paste("Q-Q:", h), cex.main = 0.9,
+         xlab = " ", ylab = "Gözlem")
+  qqline(xh, col = "red")
+}
+par(mfrow = c(1, 1), mar = c(5, 4, 4, 2) + 0.1)
+
+# Varyanslarin homojenligi
+lev4_mean <- leveneTest(y ~ hucre, data = veri4, center = mean)
+lev4_med  <- leveneTest(y ~ hucre, data = veri4, center = median)
+bart4     <- bartlett.test(y ~ hucre, data = veri4)
+
+var4_tab <- varyans_ozet(lev4_mean, lev4_med, bart4)
+kable(var4_tab, row.names = FALSE, caption = "Hücre Varyanslarının Homojenliği Testleri Özeti")
+
+p_lev4_mean <- lev4_mean[["Pr(>F)"]][1]
+p_lev4_med  <- lev4_med[["Pr(>F)"]][1]
+p_bart4     <- bart4$p.value
+```
+
+```{r}
+#| label: a4-anova
+
+options(contrasts = c("contr.sum", "contr.poly"))
+model4 <- lm(y ~ harcama_2 * cocuk_olum_3, data = veri4)
+anova4_t3 <- Anova(model4, type = 3)
+anova4_t3
+options(contrasts = c("contr.treatment", "contr.poly"))
+
+ss_hata4 <- anova4_t3["Residuals", "Sum Sq"]
+df4_hata <- anova4_t3["Residuals", "Df"]
+F4_A  <- anova4_t3["harcama_2", "F value"];               p4_A  <- anova4_t3["harcama_2", "Pr(>F)"]
+F4_B  <- anova4_t3["cocuk_olum_3", "F value"];            p4_B  <- anova4_t3["cocuk_olum_3", "Pr(>F)"]
+F4_AB <- anova4_t3["harcama_2:cocuk_olum_3", "F value"];  p4_AB <- anova4_t3["harcama_2:cocuk_olum_3", "Pr(>F)"]
+
+F4_A_tab  <- qf(0.95, anova4_t3["harcama_2", "Df"], df4_hata)
+F4_B_tab  <- qf(0.95, anova4_t3["cocuk_olum_3", "Df"], df4_hata)
+F4_AB_tab <- qf(0.95, anova4_t3["harcama_2:cocuk_olum_3", "Df"], df4_hata)
+
+eta4 <- c(
+  harcama_2    = anova4_t3["harcama_2", "Sum Sq"] / (anova4_t3["harcama_2", "Sum Sq"] + ss_hata4),
+  cocuk_olum_3 = anova4_t3["cocuk_olum_3", "Sum Sq"] / (anova4_t3["cocuk_olum_3", "Sum Sq"] + ss_hata4),
+  etkilesim    = anova4_t3["harcama_2:cocuk_olum_3", "Sum Sq"] / (anova4_t3["harcama_2:cocuk_olum_3", "Sum Sq"] + ss_hata4)
+)
+
+ozet4_anova <- data.frame(
+  Kaynak = c("harcama_2 (A)", "cocuk_olum_3 (B)", "harcama_2 × cocuk_olum_3 (AB)"),
+  sd = c(anova4_t3["harcama_2", "Df"],
+         anova4_t3["cocuk_olum_3", "Df"],
+         anova4_t3["harcama_2:cocuk_olum_3", "Df"]),
+  F_hesap = round(c(F4_A, F4_B, F4_AB), 2),
+  F_tablo = round(c(F4_A_tab, F4_B_tab, F4_AB_tab), 2),
+  p_degeri = p_yaz(c(p4_A, p4_B, p4_AB)),
+  Kismi_Eta2 = round(as.numeric(eta4), 4),
+  Karar_0.05 = ifelse(c(p4_A, p4_B, p4_AB) < 0.05, "H0 red (Anlamlı)", "H0 reddedilemez"),
+  stringsAsFactors = FALSE
+)
+kable(ozet4_anova, row.names = FALSE,
+      caption = paste0("Tip III ANOVA Özet Tablosu (df_Hata = ", df4_hata, ")"))
+```
+
+```{r}
+#| label: a4-artik
+
+artik4 <- residuals(model4)
+ad4 <- ad.test(artik4)
+sw4 <- shapiro.test(artik4)
+ad4
+sw4
+
+par(mfrow = c(1, 2))
+hist(artik4, main = "Artıkların Histogramı (4. Analiz)",
+     xlab = "Artıklar", ylab = "Frekans", col = "lightgray")
+qqnorm(artik4, main = "Artıkların Normal Q-Q Grafiği (4. Analiz)",
+       xlab = "Teorik Kantiller", ylab = "Artık Kantilleri")
+qqline(artik4, col = "red")
+par(mfrow = c(1, 1))
+```
+
+```{r}
+#| label: a4-posthoc
+#| fig-height: 5.2
+
+model4_aov <- aov(y ~ harcama_2 * cocuk_olum_3, data = veri4)
+
+# B ana etkisi (cocuk_olum_3) icin Tukey-Kramer ve SNK
+snk4_b <- NULL
+if (p4_B < 0.05) {
+  tk4_b <- TukeyHSD(model4_aov, "cocuk_olum_3", conf.level = 0.95)
+  kable(tukey_tablo(tk4_b$cocuk_olum_3), row.names = FALSE,
+        caption = "Çocuk Ölümlülüğü Tukey-Kramer Sonuçları (α = 0.05)")
+
+  snk4_b <- SNK.test(model4_aov, "cocuk_olum_3", alpha = 0.05, group = TRUE, console = FALSE)
+  kable(snk4_b$groups,
+        caption = "Çocuk Ölümlülüğü SNK Homojen Alt Kümeleri (harmonik ortalama ile)")
+}
+
+# Etkilesim anlamli veya sinirda (p < 0.10) ise 6 hucrenin ikili karsilastirmasi
+tk4_ab_df <- NULL
+if (p4_AB < 0.10) {
+  tk4_ab <- TukeyHSD(model4_aov, "harcama_2:cocuk_olum_3", conf.level = 0.95)
+  tk4_ab_df <- tukey_tablo(tk4_ab$`harcama_2:cocuk_olum_3`)
+  kable(tk4_ab_df, row.names = FALSE,
+        caption = "6 Hücre (harcama_2 × cocuk_olum_3) Tukey-Kramer Sonuçları")
+
+  par(mar = c(5, 14, 4, 2))
+  plot(tk4_ab, las = 1, cex.axis = 0.68)
+  par(mar = c(5, 4, 4, 2) + 0.1)
+}
+```
+
+
