@@ -1,6 +1,6 @@
 ---
 title: "İST347 Quiz 1: New York Hava Kalitesi Raporu"
-author: "Hasan Efe Kocasu (2240329066)"
+author: " Ad Soyad (Ogrenci No)"
 date: today
 lang: tr
 format:
